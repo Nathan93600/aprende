@@ -516,3 +516,57 @@ Object.assign(CRS_FB.es, {
   "tip": "Atrapar = un t, un r. Me atrapó el tráfico = je suis resté coincé dans les bouchons."
  }
 });
+
+// ── Génère du 27/11/2026 ──
+Object.assign(CRS_FB.es, {
+ "de entrada": {"reg": "esp", "alt": [["para empezar", "général"], ["de buenas a primeras", "d'emblée, soudain"]], "err": [["*de entrée", "Pas de calque : de entrada."]], "tip": "De entrada = dès l'entrée, d'emblée. Très espagnol à l'oral : de entrada, no me gustó (d'emblée, ça ne m'a pas plu)."},
+ "primero que nada": {"reg": "latam", "alt": [["antes que nada", "général"], ["ante todo", "avant tout, soutenu"]], "err": [["*primero de todo", "On dit primero que nada ou antes que nada."]], "tip": "Primero que nada = avant toute chose. En Espagne on dit plutôt antes que nada ou ante todo."},
+ "para empezar": {
+  "reg": "gen",
+  "alt": [
+   [
+    "de entrada",
+    "Espagne, familier"
+   ],
+   [
+    "primero que nada",
+    "Amérique latine"
+   ],
+   [
+    "para comenzar",
+    "plus soutenu"
+   ]
+  ],
+  "err": [
+   [
+    "*ya (pour « alors déjà »)",
+    "Ya = déjà (temps). « Alors déjà » = para empezar / de entrada."
+   ]
+  ],
+  "tip": "« Alors déjà… » = Pues, para empezar… En Espagne : de entrada. En Amérique latine : primero que nada."
+ },
+ "atar cabos": {
+  "reg": "gen",
+  "alt": [
+   [
+    "relacionar",
+    "faire le lien"
+   ],
+   [
+    "sacar conclusiones",
+    "tirer des conclusions"
+   ],
+   [
+    "hacer de enlace",
+    "servir d'intermédiaire (Espagne)"
+   ]
+  ],
+  "err": [
+   [
+    "*hacer el lazo",
+    "Calque. On dit atar cabos ou relacionar."
+   ]
+  ],
+  "tip": "Atar cabos = nouer les bouts de corde : on relie les indices. Atar cabos sueltos = régler les derniers détails."
+ }
+});

@@ -172,6 +172,37 @@ const STORIES = {
     },
   ],
   en: [
+    { id: 'boss-rush', title: '⚔️ Boss Rush Night', desc: 'Une soirée jeux qui dérape : un boss trop costaud, un pote qui râle, et des traînards.', level: 'C1',
+      chars: { Y: ['🧑', 'You'], M: ['🧔', 'Marcus'] },
+      steps: [
+        { type: 'line', who: 'M', text: 'Dude, this boss is way too beefy. I\'ve been hitting him for ten minutes.', tr: 'Mec, ce boss est bien trop costaud. Ça fait dix minutes que je le tape.' },
+        { type: 'choice', who: 'Y', prompt: 'Tu le calmes et tu proposes un plan :', opts: [
+          { text: 'First off, stop spamming. Let\'s connect the dots: he always heals after his third attack.', tr: 'Alors déjà, arrête de spammer. Faisons le lien : il se soigne toujours après sa troisième attaque.', best: true, note: 'First off pour « alors déjà », connect the dots pour « faire le lien ». Deux tournures de la semaine.',
+            then: [{ type: 'line', who: 'M', text: 'Oh. I never noticed that. Okay, genius.', tr: 'Oh. Je n\'avais jamais remarqué. OK, génie.' }] },
+          { text: 'Already, stop. We must make the link between his attacks.', tr: '(calques) Alors déjà, arrête. On doit faire le lien entre ses attaques.', ok: false, note: 'Already = déjà (temps), pas « alors déjà » : first off. Et « faire le lien » = connect the dots.',
+            then: [{ type: 'line', who: 'M', text: 'Already? You mean first off? Fine, what\'s the pattern?', tr: 'Already ? Tu veux dire first off ? Bon, c\'est quoi le schéma ?' }] },
+          { text: 'Stop attacking all the time. Look at his pattern.', tr: 'Arrête d\'attaquer tout le temps. Regarde son schéma.', note: 'Correct et clair, mais moins naturel qu\'un « first off… ».',
+            then: [{ type: 'line', who: 'M', text: 'What pattern? He just hits hard.', tr: 'Quel schéma ? Il tape fort, c\'est tout.' }] },
+        ] },
+        { type: 'line', who: 'M', text: 'Ugh, he flattened me again. I swear this game hates me.', tr: 'Argh, il m\'a encore écrasé. Je te jure, ce jeu me déteste.' },
+        { type: 'q', prompt: '« He flattened me » veut dire…', opts: ['Il m\'a écrasé', 'Il m\'a soigné', 'Il m\'a ignoré'], ans: 0 },
+        { type: 'choice', who: 'Y', prompt: 'Marcus se plaint depuis une heure. Tu lui dis d\'arrêter :', opts: [
+          { text: 'Give it a rest, man. You complain, but you\'re still trailing behind me by two levels.', tr: 'Lâche l\'affaire, mec. Tu te plains, mais tu as toujours deux niveaux de retard sur moi.', best: true, note: 'Give it a rest (avec it) + trail behind (être à la traîne). Très naturel entre amis.',
+            then: [{ type: 'line', who: 'M', text: 'Wow. Okay, that hurt. But fair.', tr: 'Waouh. OK, ça fait mal. Mais c\'est vrai.' }] },
+          { text: 'Give a rest. You are trampling behind me.', tr: '(erreurs) Donne un repos. Tu piétines derrière moi.', ok: false, note: 'Il faut give IT a rest. Et trample = piétiner : être à la traîne = trail behind.',
+            then: [{ type: 'line', who: 'M', text: 'Trampling? I\'m not stepping on anything. You mean trailing, right?', tr: 'Je piétine ? Je ne marche sur rien. Tu veux dire à la traîne, non ?' }] },
+        ] },
+        { type: 'line', who: 'M', text: 'Fine. I vow to beat this boss tonight. Nothing will stand in my way.', tr: 'Bon. Je jure de battre ce boss ce soir. Rien ne m\'arrêtera.' },
+        { type: 'q', prompt: '« I vow to beat this boss » veut dire…', opts: ['Je jure de battre ce boss', 'J\'abandonne ce boss', 'Je regarde ce boss'], ans: 0 },
+        { type: 'line', who: 'M', text: 'And… he\'s down! It went off without a hitch!', tr: 'Et… il est à terre ! Ça s\'est passé sans accroc !' },
+        { type: 'choice', who: 'Y', prompt: 'Le boss est vaincu. Tu conclus :', opts: [
+          { text: 'Good riddance! Now let\'s stow the controllers and clear off the table.', tr: 'Bon débarras ! Maintenant rangeons les manettes et débarrassons la table.', best: true, note: 'Good riddance, stow, clear off : trois mots de la semaine dans une seule réplique.',
+            then: [{ type: 'line', who: 'M', text: 'Deal. But next week, we\'re doing the secret boss.', tr: 'Marché conclu. Mais la semaine prochaine, on fait le boss secret.' }] },
+          { text: 'Good debarrass! Let\'s range the controllers.', tr: '(calques) Bon débarras ! Rangeons les manettes.', ok: false, note: '« Bon débarras » = good riddance. Ranger dans un endroit prévu = stow ou put away.',
+            then: [{ type: 'line', who: 'M', text: 'Good riddance, you mean. And yeah, let\'s put them away.', tr: 'Good riddance, tu veux dire. Et oui, rangeons-les.' }] },
+        ] },
+      ]
+    },
     { id: 'undercover-night', title: '🕵️ Undercover Night', desc: 'Une soirée Undercover au bar, puis un portefeuille introuvable. Tes répliques, tes bluffs.', level: 'C1',
       chars: { Y: ['🧑', 'You'], J: ['👩', 'Jess'] },
       steps: [

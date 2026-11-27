@@ -116,7 +116,7 @@ Object.assign(CRS_FB.en, {
   "daunting": { alt: [["intimidating", "B2"], ["overwhelming", "B2 : écrasant"], ["formidable", "C1 : redoutable (faux ami)"], ["scary", "A2, oral"]], err: [["dauting", "Avec n : daunting."], ["I am daunting", "C'est la tâche qui est daunting ; moi, je suis daunted."]], tip: "C1. « donn-ting », en US le t s'efface presque. A daunting task / prospect / challenge. Nothing daunted = sans se laisser démonter. Undaunted = nullement découragé." },
   "disheartening": { alt: [["discouraging", "B2"], ["demoralizing", "C1"], ["dispiriting", "C2"], ["a letdown", "oral : une déception"]], err: [["dishearting", "Disheartening, avec -en-."], ["I am disheartening", "Moi, je suis disheartened ; la nouvelle est disheartening."]], tip: "C1. Dis + heart : qui ôte le cœur à l'ouvrage. « dis-HAR-te-ning ». It's disheartening to see so little progress. Le contraire : heartening, encouraging." },
   "gut-wrenching": { alt: [["heartbreaking", "B2 : qui brise le cœur"], ["harrowing", "C2 : éprouvant"], ["agonizing", "C1"], ["devastating", "B2"]], err: [["gut-wrenching = dégoûtant", "Dégoûtant = gross, disgusting. Gut-wrenching = déchirant."], ["gut wrenching", "Avec trait d'union devant un nom."]], tip: "C1, oral US. Gut = les tripes, wrench = tordre. « gat-rentching » : le w est muet. A gut-wrenching decision / story. Même famille : heart-wrenching, a gut feeling (une intuition)." },
-  "hefty": { alt: [["substantial", "C1 : conséquent"], ["sizable", "C1"], ["steep", "pour un prix : salé"], ["heavy", "A2"], ["burly", "C1 : costaud (personne)"]], err: [["hefty = lourd seulement", "Surtout : important, salé. A hefty fine, a hefty price tag."], ["heafty", "Hefty."]], tip: "B2-C1. A hefty fine = une amende salée. A hefty sum, a hefty bill, a hefty raise. Pour une personne : costaud. To heft = soupeser." },
+  "hefty": { alt: [["substantial", "C1 : conséquent"], ["sizable", "C1"], ["steep", "pour un prix : salé"], ["heavy", "A2"], ["burly", "C1 : costaud (personne)"]], err: [["hefty = lourd seulement", "Surtout : important, salé. A hefty fine, a hefty price tag."], ["heafty", "Hefty."]], tip: "B2-C1. A hefty fine = une amende salée. A hefty sum, a hefty bill, a hefty raise. Pour une personne : costaud. To heft = soupeser. ≠ beefy : beefy = muscle, puissance (a beefy guy, a beefy PC) ; hefty = poids, montant (a hefty bill)." },
   "looming": { alt: [["imminent", "C1"], ["impending", "C1 : qui menace d'arriver"], ["approaching", "B2, neutre"], ["around the corner", "oral"]], err: [["looming = brillant", "Gleaming = brillant. Looming = qui se profile, menaçant."], ["blooming", "Blooming = en fleurs."]], tip: "C1. To loom = se dresser, se profiler de façon inquiétante. A looming deadline / crisis / recession. To loom large = peser lourd dans les esprits. A loom = un métier à tisser." },
   "outspoken": { alt: [["blunt", "B2 : direct, sans détour"], ["forthright", "C1 : franc"], ["candid", "C1 : sincère"], ["vocal", "C1 : qui se fait entendre"]], err: [["outspoken = bavard", "Bavard = talkative. Outspoken = qui dit tout haut ce qu'il pense."], ["spoken out", "To speak out = prendre la parole publiquement ; outspoken = l'adjectif."]], tip: "C1. An outspoken critic of the government. Accent sur spo : out-SPO-ken. Plutôt positif ou neutre. Soft-spoken = qui parle doucement ; well-spoken = qui s'exprime bien." },
   "reckoning": { alt: [["day of reckoning", "= l'heure des comptes"], ["comeuppance", "C2 : la monnaie de sa pièce"], ["estimate", "sens 2 : estimation"], ["wake-up call", "oral : électrochoc"]], err: [["reckonning", "Un seul n au milieu : reckoning."], ["by my reckon", "By my reckoning = d'après mes calculs."]], tip: "C1. A reckoning = le moment où il faut rendre des comptes. A racial reckoning, a day of reckoning. To reckon = estimer, penser (I reckon so, plutôt UK et sud des US). A force to be reckoned with = quelqu'un avec qui il faut compter." },
@@ -4046,5 +4046,625 @@ Object.assign(CRS_FB.en, {
    ]
   ],
   "tip": "Level = rendre plat : raser une ville. Level up = gagner un niveau. I'll level with you = franchement."
+ }
+});
+
+// ── Génère du 27/11/2026 ──
+Object.assign(CRS_FB.en, {
+ "beefy": {
+  "alt": [
+   [
+    "burly",
+    "personne massive"
+   ],
+   [
+    "brawny",
+    "musclé"
+   ],
+   [
+    "beef up",
+    "renforcer, étoffer"
+   ],
+   [
+    "heavy-duty",
+    "machine robuste"
+   ]
+  ],
+  "err": [
+   [
+    "*a beefy price",
+    "Pour un prix ou une amende : hefty. Beefy = muscle, puissance."
+   ]
+  ],
+  "tip": "Beef = le bœuf : beefy = musclé ou puissant (a beefy guy, a beefy PC). Hefty = lourd, salé (a hefty bill)."
+ },
+ "hitch": {
+  "alt": [
+   [
+    "snag"
+   ],
+   [
+    "glitch",
+    "bug, pépin technique"
+   ],
+   [
+    "hiccup",
+    "petit raté (familier)"
+   ],
+   [
+    "get hitched",
+    "se marier (familier)"
+   ]
+  ],
+  "err": [
+   [
+    "*without a hatch",
+    "Sans accroc = without a hitch."
+   ]
+  ],
+  "tip": "Without a hitch = sans accroc. Hitch a ride = faire du stop. Get hitched = se marier."
+ },
+ "leads": {
+  "alt": [
+   [
+    "clues",
+    "indices"
+   ],
+   [
+    "tips",
+    "tuyaux"
+   ],
+   [
+    "prospects",
+    "clients potentiels"
+   ],
+   [
+    "follow up on a lead",
+    "suivre une piste"
+   ]
+  ],
+  "err": [
+   [
+    "*Leeds",
+    "Leeds est une ville anglaise. Les pistes = leads (même prononciation LEEDZ)."
+   ]
+  ],
+  "tip": "A lead = une piste (enquête) ou un prospect (vente). Se prononce LEEDZ, comme la ville de Leeds."
+ },
+ "stragglers": {
+  "alt": [
+   [
+    "latecomers"
+   ],
+   [
+    "laggards",
+    "traînards, à la traîne"
+   ],
+   [
+    "pick off the stragglers",
+    "éliminer les isolés"
+   ]
+  ],
+  "err": [
+   [
+    "*strugglers",
+    "Struggle = lutter. Les traînards = stragglers (straggle = traîner)."
+   ]
+  ],
+  "tip": "Straggle = traîner, s'étirer en désordre : les stragglers ferment la marche."
+ },
+ "trail behind": {
+  "alt": [
+   [
+    "lag behind"
+   ],
+   [
+    "fall behind"
+   ],
+   [
+    "bring up the rear",
+    "fermer la marche"
+   ]
+  ],
+  "err": [
+   [
+    "*trample behind",
+    "Trample = piétiner. Être à la traîne = trail behind."
+   ]
+  ],
+  "tip": "A trail = une trace, un sentier : trail behind = suivre la trace des autres, en retard."
+ },
+ "trample": {
+  "alt": [
+   [
+    "tread on"
+   ],
+   [
+    "crush underfoot"
+   ],
+   [
+    "trample on sb's rights",
+    "bafouer les droits de quelqu'un"
+   ]
+  ],
+  "err": [
+   [
+    "*trample behind",
+    "Trample n'a pas le sens de traîner : c'est piétiner."
+   ]
+  ],
+  "tip": "Trample = marcher dessus en écrasant, comme un troupeau. Au figuré : bafouer."
+ },
+ "give it a rest": {
+  "alt": [
+   [
+    "knock it off"
+   ],
+   [
+    "drop it"
+   ],
+   [
+    "let it go"
+   ],
+   [
+    "put a sock in it",
+    "la ferme (très familier)"
+   ]
+  ],
+  "err": [
+   [
+    "*give a rest",
+    "Avec it : give IT a rest. Sans it, give sth a rest = laisser reposer."
+   ]
+  ],
+  "tip": "Give it a rest = laisse reposer le sujet. Give your legs a rest = repose tes jambes."
+ },
+ "stow": {
+  "alt": [
+   [
+    "put away"
+   ],
+   [
+    "store"
+   ],
+   [
+    "tuck away",
+    "ranger dans un coin"
+   ],
+   [
+    "stowaway",
+    "passager clandestin"
+   ]
+  ],
+  "err": [
+   [
+    "*stock",
+    "Stock = faire des réserves. Ranger dans un compartiment = stow."
+   ]
+  ],
+  "tip": "La phrase des hôtesses : stow your bags. Stow away = voyager clandestinement."
+ },
+ "clear off": {
+  "alt": [
+   [
+    "clear away",
+    "débarrasser"
+   ],
+   [
+    "get lost",
+    "dégage"
+   ],
+   [
+    "beat it",
+    "dégage (américain)"
+   ]
+  ],
+  "err": [
+   [
+    "*clear out (pour débarrasser une table)",
+    "Clear out = vider entièrement un lieu. Une surface = clear off."
+   ]
+  ],
+  "tip": "Clear off une surface (la table), clear out un lieu (le garage), clear up = ranger ou s'éclaircir."
+ },
+ "stand in my way": {
+  "alt": [
+   [
+    "get in my way"
+   ],
+   [
+    "block my path"
+   ],
+   [
+    "hold me back",
+    "me freiner"
+   ],
+   [
+    "stand in the way of sth",
+    "entraver"
+   ]
+  ],
+  "err": [
+   [
+    "*stand on my way",
+    "Préposition : stand IN my way."
+   ]
+  ],
+  "tip": "Réplique de héros (ou de méchant) : Nothing will stand in my way."
+ },
+ "cliff": {
+  "alt": [
+   [
+    "precipice"
+   ],
+   [
+    "bluff",
+    "escarpement"
+   ],
+   [
+    "cliffhanger",
+    "suspense de fin d'épisode"
+   ],
+   [
+    "fall off a cliff",
+    "s'effondrer (chiffres)"
+   ]
+  ],
+  "err": [
+   [
+    "*clif",
+    "Deux f : cliff."
+   ]
+  ],
+  "tip": "A cliffhanger : le héros reste suspendu à la falaise jusqu'au prochain épisode."
+ },
+ "vow": {
+  "alt": [
+   [
+    "pledge"
+   ],
+   [
+    "swear"
+   ],
+   [
+    "oath",
+    "serment"
+   ],
+   [
+    "wedding vows",
+    "vœux de mariage"
+   ]
+  ],
+  "err": [
+   [
+    "*vowel",
+    "Vowel = voyelle. Vow (rime avec now) = serment."
+   ],
+   [
+    "*make a vow (pour un souhait)",
+    "Un souhait d'anniversaire = make a wish."
+   ]
+  ],
+  "tip": "Vow rime avec now. Vow to do sth = jurer de faire quelque chose."
+ },
+ "call upon": {
+  "alt": [
+   [
+    "summon"
+   ],
+   [
+    "draw on",
+    "puiser dans"
+   ],
+   [
+    "call on",
+    "même sens, moins solennel"
+   ],
+   [
+    "urge",
+    "exhorter"
+   ]
+  ],
+  "err": [
+   [
+    "*call up (pour invoquer)",
+    "Call up = appeler au téléphone, mobiliser. Faire appel à = call upon."
+   ]
+  ],
+  "tip": "Upon rend la phrase solennelle : call upon the power of the Keyblade."
+ },
+ "then I spotted it under the couch": {
+  "alt": [
+   [
+    "then I noticed it under the sofa"
+   ],
+   [
+    "then I found it under the couch"
+   ]
+  ],
+  "err": [
+   [
+    "*under se couch",
+    "TH sonore : la langue entre les dents, comme pour the box."
+   ]
+  ],
+  "tip": "Lecture : accentue SPOTTED, UNDER, COUCH. Spotted it = SPA-di-dit (flap T)."
+ },
+ "to retrace one's steps": {
+  "alt": [
+   [
+    "go back the way I came"
+   ],
+   [
+    "backtrack"
+   ],
+   [
+    "double back",
+    "faire demi-tour"
+   ]
+  ],
+  "err": [
+   [
+    "*come back on my steps",
+    "Calque. On dit retrace my steps."
+   ]
+  ],
+  "tip": "Retrace = re-tracer : refaire le même trajet pour retrouver quelque chose."
+ },
+ "I stepped off": {
+  "alt": [
+   [
+    "I got off"
+   ],
+   [
+    "I alighted",
+    "très formel"
+   ]
+  ],
+  "err": [
+   [
+    "*I step-ped off",
+    "Pas de syllabe en plus : STEPT, lié à off → step-TOFF."
+   ]
+  ],
+  "tip": "Stepped = STEPT (une syllabe). Lié à off : step-TOFF."
+ },
+ "under the couch": {
+  "alt": [
+   [
+    "underneath the sofa"
+   ],
+   [
+    "beneath the couch",
+    "soutenu"
+   ]
+  ],
+  "err": [
+   [
+    "*under se couch",
+    "Le TH de the ne glisse pas vers S."
+   ]
+  ],
+  "tip": "Couch (US) = sofa (UK). Couch potato = flemmard devant la télé."
+ },
+ "I had to think": {
+  "alt": [
+   [
+    "I had to rack my brains"
+   ],
+   [
+    "I had to give it some thought"
+   ]
+  ],
+  "err": [
+   [
+    "*I had to (souffle) think",
+    "Pas de pause avant to : had to se dit HAD-tuh, d'un trait."
+   ]
+  ],
+  "tip": "Had to = HAD-tuh, réduit et lié. Pas de respiration avant l'infinitif."
+ },
+ "first off": {
+  "alt": [
+   [
+    "for starters",
+    "et ce n'est que le début"
+   ],
+   [
+    "to begin with"
+   ],
+   [
+    "first of all"
+   ]
+  ],
+  "err": [
+   [
+    "*already (pour « alors déjà »)",
+    "Already = déjà (temps). « Alors déjà » = first off."
+   ]
+  ],
+  "tip": "« Alors déjà… » = First off… ou For starters… Already ne marche pas ici."
+ },
+ "connect the dots": {
+  "alt": [
+   [
+    "make the connection"
+   ],
+   [
+    "piece it together"
+   ],
+   [
+    "put two and two together",
+    "comprendre, déduire"
+   ]
+  ],
+  "err": [
+   [
+    "*make the link",
+    "Possible mais moins naturel. Comprendre = connect the dots."
+   ]
+  ],
+  "tip": "Comme le jeu « relier les points » : le dessin apparaît quand on les relie."
+ },
+ "map to the data model": {
+  "alt": [
+   [
+    "tie back to the data model"
+   ],
+   [
+    "trace back to the source tables"
+   ],
+   [
+    "mapping",
+    "nom : la correspondance"
+   ]
+  ],
+  "err": [
+   [
+    "*make the connection to the data model",
+    "Compréhensible, mais le terme technique est map."
+   ]
+  ],
+  "tip": "En data, map A to B = établir la correspondance entre A et B. Le document = a mapping."
+ },
+ "decked out": {
+  "alt": [
+   [
+    "dressed up",
+    "bien habillé"
+   ],
+   [
+    "done up",
+    "décoré"
+   ],
+   [
+    "kitted out",
+    "équipé (UK)"
+   ],
+   [
+    "tricked out",
+    "customisé à fond"
+   ]
+  ],
+  "err": [
+   [
+    "*decorated out",
+    "On dit decked out (ou decorated, sans out)."
+   ]
+  ],
+  "tip": "Deck the halls = décorez les salles (chant de Noël). Decked out = paré de la tête aux pieds."
+ },
+ "flattened": {
+  "alt": [
+   [
+    "crushed"
+   ],
+   [
+    "razed",
+    "rasé"
+   ],
+   [
+    "steamrolled",
+    "écrasé"
+   ],
+   [
+    "flatten a JSON",
+    "aplatir (data)"
+   ]
+  ],
+  "err": [
+   [
+    "*flatted",
+    "Flat est un adjectif ; le verbe est flatten → flattened."
+   ]
+  ],
+  "tip": "Flattened se dit FLAT-nd. En data : flatten a nested JSON = aplatir une structure imbriquée."
+ },
+ "wrap": {
+  "alt": [
+   [
+    "wrap up",
+    "conclure"
+   ],
+   [
+    "under wraps",
+    "secret"
+   ],
+   [
+    "wrap your head around",
+    "arriver à comprendre"
+   ]
+  ],
+  "err": [
+   [
+    "*wrap (prononcé w-rap)",
+    "Le w est muet : RAP."
+   ]
+  ],
+  "tip": "W muet : wrap = RAP. Wrap up = conclure. Can't wrap my head around it = je n'arrive pas à comprendre."
+ },
+ "drown": {
+  "alt": [
+   [
+    "be swamped",
+    "être débordé"
+   ],
+   [
+    "drown out",
+    "couvrir (un bruit)"
+   ],
+   [
+    "drown one's sorrows",
+    "noyer son chagrin"
+   ]
+  ],
+  "err": [
+   [
+    "*drownded",
+    "Prétérit : drowned (DROWND), une seule syllabe."
+   ]
+  ],
+  "tip": "Drown rime avec down. Drowned = DROWND, jamais drownded."
+ },
+ "good riddance": {
+  "alt": [
+   [
+    "glad to see the back of him"
+   ],
+   [
+    "get rid of",
+    "se débarrasser de"
+   ]
+  ],
+  "err": [
+   [
+    "*good debarrass",
+    "Calque impossible. On dit good riddance."
+   ]
+  ],
+  "tip": "Riddance vient de get rid of (se débarrasser de). Se dit RID-ns."
+ },
+ "stew": {
+  "alt": [
+   [
+    "casserole",
+    "plat mijoté"
+   ],
+   [
+    "brood over",
+    "ruminer"
+   ],
+   [
+    "simmer",
+    "mijoter, bouillir de colère"
+   ]
+  ],
+  "err": [
+   [
+    "*stow",
+    "Stow = ranger. Stew (STOO) = ragoût ou mariner."
+   ]
+  ],
+  "tip": "Let him stew = laisse-le mariner, comme une viande qui mijote."
  }
 });

@@ -1,0 +1,36 @@
+# Génère du vendredi 27/11/2026
+# Sauvegarde : aprende-progres-2026-11-27.json
+
+# ── Mots notés dans l'appli (rapport « lecture du portefeuille », 23/11) ──
+en: THEN I SPOTTED it UNDER the COUCH => then I spotted it under the couch   # TH de the dans under the couch
+en: to retrace one's steps   # revenir sur ses pas
+en: I stepped off   # -ed lié : step-TOFF
+en: under the couch   # TH sonore, pas « se couch »
+en: I had to think   # sans souffle avant to
+
+# ── Mots notés dans la conversation du 21 au 26/11 ──
+en: beefy   # ≠ hefty (déjà dans l'appli : distinction ajoutée à sa fiche)
+en: hefty  ! déjà dans l'appli : distinction beefy / hefty ajoutée à sa fiche
+en: hitch
+en: leads
+en: stragglers
+en: trail behind   # noté : trample behind
+en: trample
+en: give it a rest
+en: stow
+en: clear off
+en: first off   # alors déjà
+es: para empezar   # alors déjà
+en: connect the dots   # faire le lien
+es: atar cabos   # faire le lien
+en: map to the data model   # make the connection to the data model
+en: decked out
+en: flattened
+en: wrap
+en: drown
+en: good riddance
+en: stew
+en: vow
+en: stand in my way
+en: cliff
+en: call upon

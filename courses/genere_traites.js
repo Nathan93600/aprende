@@ -28,7 +28,9 @@ const GENERE_TRAITES = {
   "with my friends": "! même correction que « playing Undercover with my friends »",
   "with that being said": "! déjà dans l'appli sous « that being said » (variante ajoutée à sa fiche)",
   "factory": "! déjà dans l'appli (unité 28) : astuce factory / plant / facility / mill / works ajoutée à sa fiche",
-  "mill": "! déjà dans l'appli (unité 28) : même astuce ajoutée à sa fiche"
+  "mill": "! déjà dans l'appli (unité 28) : même astuce ajoutée à sa fiche",
+  "THEN I SPOTTED it UNDER the COUCH": "then I spotted it under the couch",
+  "hefty": "! déjà dans l'appli : distinction beefy / hefty ajoutée à sa fiche"
  },
  "ln": {}
 };

@@ -7,13 +7,13 @@
 // Rempli à chaque « génère » du vendredi pour les mots de la semaine.
 // Le mot de la semaine, affiché dans le bilan. Réécrit à chaque « génère ».
 const CRS_WEEK = {
-  date: "20/11/2026",
+  date: "27/11/2026",
   notes: [
-    "Semaine record : 2 042 révisions. 67 % de bonnes réponses en anglais, mais seulement 56 % en espagnol, et 124 cartes en retard. Avant d'ouvrir les 14 nouvelles unités, vide « À revoir » et baisse les nouvelles cartes espagnoles à 5 par jour pendant une semaine.",
-    "Anglais : upheaval, either way, provided that, preclude et even so sont tombés 4 ou 5 fois chacun. Ce sont des connecteurs et des mots abstraits : dis une phrase sur ta journée avec chacun (provided that I finish early, I'll call you).",
-    "Espagnol : nevera, no parar quieto et maña reviennent 5 fois en « Encore ». Nevera = le frigo (nieve, la neige, aide). No parar quieto = ne pas tenir en place. Maña = l'adresse, le savoir-faire (darse maña = se débrouiller).",
-    "Tes 6 rapports d'oral disent tous la même chose : le S du pluriel (friendZ, gameZ, cousinZ), ask sans to (I asked my mom), et le prétérit pour une action finie (I found, I gave up). Nouvelles unités « Tes faux pas : la famille », « Tes faux pas : le bluff » et « Tes faux pas : objectifs et lecture ».",
-    "Nouvelle structure à automatiser : get used to + -ing (people get used to me being bad) et want + objet + to (I want my Spanish to reach B2). Deux pièges de francophone, chacun dans une mini-grammaire de la semaine."
+    "833 révisions cette semaine, avec un gros dimanche (284). L'anglais monte à 78 % de bonnes réponses (67 % la semaine dernière), les cartes de production à 86 % et l'écoute à 90 %. Mais tu n'as fait que 76 cartes d'espagnol, et 190 sont en retard : 15 minutes d'espagnol par jour avant tout le reste.",
+    "Connecteurs toujours fragiles : then again (5 ratés), all the same (3), either way, even though. Ils disent tous « pourtant / de toute façon » avec des nuances : then again = d'un autre côté ; all the same = quand même ; either way = de toute façon.",
+    "Mots qui résistent : thwart (contrecarrer), scorched earth à l'écoute (terre brûlée), take for granted en production (tenir pour acquis), to yank out (arracher d'un coup). Dis une phrase sur ta semaine avec chacun.",
+    "Ta lecture du 23/11 progresse nettement : TH net sur outside the box, T final propre sur laughed, flap T sur spotted it. Il reste stepped off : le -ed fait T et se lie (step-TOFF). C'est la mini-grammaire de l'unité « Stews, wraps & connecting the dots ».",
+    "Nouveau cette semaine : 27 mots en 2 unités, une histoire « Boss Rush Night » qui les réutilise, la version idiomatique et rythmée de ta lecture du 23/11, et les deux voix pour chaque texte oral."
   ]
 };
 
