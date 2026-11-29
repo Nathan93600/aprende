@@ -727,6 +727,24 @@ const AUDIT = (min) => {
       await p.close();
     }
 
+    if(want('rappel')) {
+      console.log('\nRappel des révisions à l\'ouverture');
+      const p = await open(browser, base, { fn: () => {
+        const now = Date.now(), d = 864e5, data = {};
+        for(let i = 0; i < 12; i++) data['es:rr' + i] = { lang: 'es', reps: 3, interval: 4, due: now - 3 * d, lr: now - 7 * d, s: 4, d: 5, st: 'review' };
+        localStorage.setItem('srs_data', JSON.stringify(data));
+        localStorage.setItem('srs_revlog', JSON.stringify([['es:rr0', now - 3 * d, 2, 2, 4, 3000]]));
+        localStorage.setItem('srs_new_per_day_en', '0'); localStorage.setItem('srs_new_per_day_es', '0'); } });
+      const r = await p.evaluate(() => {
+        const m = rrMessages(), es = m.find(x => x.lang === 'es');
+        const shown = rrShow(true), html = document.getElementById('crs-modal-box').innerHTML; crsCloseModal();
+        localStorage.setItem('rr_snooze', rrToday()); const snoozed = rrShow();
+        return { n: m.length, es: !!es, urgent: es && es.urgent, days: /3 jours/.test(es ? es.txt : ''), en: !!m.find(x => x.lang === 'en'), shown, btn: /openSRS\('es'\)/.test(html), snoozed };
+      });
+      ok('à l\'ouverture : rappel de l\'espagnol non révisé depuis 3 jours, bouton pour réviser, « Plus aujourd\'hui » respecté', r.es && r.urgent && r.days && !r.en && r.shown && r.btn && !r.snoozed, JSON.stringify(r));
+      await p.close();
+    }
+
     if(want('pieges')) {
       console.log('\nPièges des QCM');
       const p = await open(browser, base);

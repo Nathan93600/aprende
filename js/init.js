@@ -57,6 +57,9 @@ function initApp() {
     }
   })();
 
+  // Rappel des révisions du jour (espagnol puis anglais) — pas pendant les tests automatiques
+  if(typeof rrShow === 'function' && !navigator.webdriver) setTimeout(() => rrShow(), 1500);
+
   console.log('[Aprende] App ready ✓');
 }
 

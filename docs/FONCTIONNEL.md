@@ -72,6 +72,7 @@ Autres éléments de l'écran :
 - compteurs **Nouvelles / À revoir / Acquis**, barre de progression de la session ;
 - réglage **Nouvelles / jour** (nombre de nouvelles cartes introduites chaque jour) ;
 - **mode rattrapage** : quand plus de 60 révisions d'une langue sont en retard (dues avant aujourd'hui), il s'active tout seul : 40 révisions par jour au maximum, les cartes les plus oubliées d'abord (probabilité de rappel FSRS la plus basse), et pas de nouvelles cartes dans cette langue (mots, conjugaison, production, écoute). Il s'arrête quand le retard redescend à 20. Un bandeau l'indique, avec un bouton pour le désactiver ; en fin de quota, « Continuer : 20 cartes de plus » ;
+- **rappel à l'ouverture** : à chaque ouverture de l'appli (et au retour après 20 min d'absence), une fenêtre indique les cartes d'espagnol puis d'anglais qu'il reste à faire aujourd'hui (« Ça fait 3 jours que tu n'as pas révisé l'espagnol… »), avec un bouton pour réviser chaque langue, « Plus tard » et « Plus aujourd'hui » ;
 - le compteur **✨ Acquis** ouvre l'annuaire sur l'onglet « Acquis » : les cartes revues 5 fois ou plus dont l'intervalle atteint 3 semaines, avec la date de leur prochain passage ;
 - **↶** annule la dernière note ; **📊** statistiques ; **📅** planning des révisions à venir ;
   **📖** annuaire de tous les mots, avec filtres par source (vocabulaire, journal, cours) ;

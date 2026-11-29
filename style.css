@@ -2721,3 +2721,11 @@ body.pop .ot-text.idio.stress b { background: none; padding: 0; font-weight: 800
 .fx-catchup-d { flex: 1; min-width: 12rem; line-height: 1.4; }
 .fx-catchup-b { font: 700 .75rem 'Poppins', sans-serif; padding: .35rem .75rem; border-radius: 999px; border: 2px solid var(--ink, #000); background: var(--fx-field, #fff); color: var(--tx, #111); cursor: pointer; }
 .fx-catchup.on .fx-catchup-b { background: #fff; color: #10301c; }
+/* Rappel des révisions à l'ouverture */
+.rr .cm-t { margin-bottom: .7rem; }
+.rr-line { display: flex; gap: .6rem; align-items: flex-start; padding: .65rem .75rem; margin-bottom: .55rem; border-radius: 14px; border: 2px solid var(--ink, #000); background: var(--fx-field, rgba(255,255,255,.08)); color: var(--tx, var(--text)); font-size: .88rem; line-height: 1.45; }
+.rr-line.urgent { background: var(--sun, #ffd54a); color: #2b1408; }
+.rr-flag { font-size: 1.3rem; line-height: 1.2; }
+.rr-note { display: block; font-size: .76rem; opacity: .8; margin-top: .2rem; }
+.rr-btns { display: flex; flex-direction: column; gap: .5rem; margin-top: .9rem; }
+.rr-later { background: none; border: none; color: var(--muted); font: 600 .82rem 'Poppins', sans-serif; padding: .3rem; cursor: pointer; }
