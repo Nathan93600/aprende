@@ -556,7 +556,7 @@
       <div class="fx-chips">
         <div class="fx-pill">🆕 Nouvelles <strong id="srs-new-count">0</strong></div>
         <div class="fx-pill">🔄 À revoir <strong id="srs-due-count">0</strong></div>
-        <div class="fx-pill">✨ Acquis <strong id="srs-mastered-count">0</strong></div>
+        <button class="fx-pill fx-pill-btn" onclick="showDirectory('mastered')" title="Voir les cartes acquises">✨ Acquis <strong id="srs-mastered-count">0</strong> ›</button>
       </div>
       <div class="fx-row">
         <label class="fx-check">
@@ -589,6 +589,7 @@
       </div>
       </details>
       <button id="srs-leech-btn" class="fx-leech" style="display:none" onclick="lzOpen(srsState.lang)"></button>
+      <div id="srs-catchup" class="fx-catchup" hidden></div>
       <div id="srs-npd-hint" class="fx-hint"></div>
       <div class="fx-hint srs-kbd-hint">⌨️ Espace = révéler · 1-4 = noter · Z = annuler</div>
     </div>

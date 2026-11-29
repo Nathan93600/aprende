@@ -2711,3 +2711,13 @@ body.pop .ot-play.on { background: var(--mint); color: #10301c; }
 body.pop .ot-play.on::after { content: ' ■'; }
 body.pop .ot-text.idio.stress { line-height: 1.75; letter-spacing: .01em; }
 body.pop .ot-text.idio.stress b { background: none; padding: 0; font-weight: 800; color: #b3261e; }
+/* Bouton « Acquis » (ouvre l'annuaire sur les cartes acquises) */
+.fx-pill-btn { font: inherit; color: inherit; cursor: pointer; }
+.dir-ivl { font-size: .7rem; font-weight: 700; color: var(--muted); white-space: nowrap; }
+/* Mode rattrapage */
+.fx-catchup { margin: .6rem 0 .2rem; padding: .7rem .85rem; border-radius: 16px; border: 2px dashed color-mix(in srgb, var(--tx, #fff) 30%, transparent); display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .7rem; font-size: .8rem; color: var(--tx, var(--text)); }
+.fx-catchup.on { border: 2.5px solid var(--ink, #000); background: var(--mint, #9be8b0); color: #10301c; box-shadow: 0 3px 0 var(--ink, #000); }
+.fx-catchup-t { font-weight: 900; font-size: .9rem; width: 100%; }
+.fx-catchup-d { flex: 1; min-width: 12rem; line-height: 1.4; }
+.fx-catchup-b { font: 700 .75rem 'Poppins', sans-serif; padding: .35rem .75rem; border-radius: 999px; border: 2px solid var(--ink, #000); background: var(--fx-field, #fff); color: var(--tx, #111); cursor: pointer; }
+.fx-catchup.on .fx-catchup-b { background: #fff; color: #10301c; }

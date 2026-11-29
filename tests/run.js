@@ -703,6 +703,30 @@ const AUDIT = (min) => {
       await p.close();
     }
 
+    if(want('rattrapage')) {
+      console.log('\nMode rattrapage et cartes acquises');
+      const p = await open(browser, base, { fn: () => {
+        const now = Date.now(), d = 864e5, data = {};
+        for(let i = 0; i < 100; i++) data['es:mot' + i] = { lang: 'es', reps: 3, interval: 4, due: now - (2 + i % 9) * d, lr: now - (8 + i % 9) * d, s: 4 + (i % 7), d: 5, st: 'review' };
+        for(let i = 0; i < 30; i++) data['es:nuevo' + i] = { lang: 'es', reps: 0, interval: 0, due: now };
+        for(let i = 0; i < 3; i++) data['es:acquis' + i] = { lang: 'es', reps: 6, interval: 40, due: now + 40 * d, lr: now - d, s: 40, d: 4, st: 'review' };
+        localStorage.setItem('srs_data', JSON.stringify(data)); localStorage.setItem('conj_per_day', '0');
+        localStorage.setItem('xc_prod_per_day_es', '0'); localStorage.setItem('xc_ecoute_per_day_es', '0'); } });
+      const r = await p.evaluate(() => {
+        const q = srsBuildQueue('es'), c = srsState.counts;
+        const words = q.filter(e => e.key && e.key.startsWith('es:') && e.reps > 0 && !srsIsIntraday(e));
+        const rs = words.map(e => srsRecallNow(e, Date.now())); const sorted = rs.every((v, i) => !i || rs[i - 1] <= v + 1e-9);
+        localStorage.setItem('srs_catchup_es', 'off'); const q2 = srsBuildQueue('es'), c2 = srsState.counts;
+        localStorage.setItem('srs_catchup_es', '1');
+        showDirectory('mastered'); const m = window._dirItems.length; closeDirectory();
+        return { overdue: c.overdue, catchup: c.catchup, words: words.length, deferred: c.deferred, newC: c.newC, sorted, offCatchup: c2.catchup, offNew: c2.newC, offWords: q2.filter(e => e.key && e.key.startsWith('es:') && e.reps > 0 && !srsIsIntraday(e)).length, mastered: m, chip: c.mastered };
+      });
+      ok('plus de 60 cartes en retard : rattrapage, 40 révisions max, les plus oubliées d\'abord, nouvelles en pause', r.catchup && r.words === 40 && r.deferred > 0 && r.newC === 0 && r.sorted, JSON.stringify(r));
+      ok('rattrapage désactivé : toutes les révisions et les nouvelles reviennent', !r.offCatchup && r.offWords >= 100 && r.offNew > 0, JSON.stringify(r));
+      ok('« Acquis » ouvre l\'annuaire sur les cartes acquises', r.mastered >= 3 && r.mastered === r.chip, JSON.stringify(r));
+      await p.close();
+    }
+
     if(want('pieges')) {
       console.log('\nPièges des QCM');
       const p = await open(browser, base);
