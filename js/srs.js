@@ -688,6 +688,7 @@ function srsRenderStack() {
       try { if(card.lang === 'en') extraBadges += enLevelBadge(enLevelOf(data)); } catch(e) { console.warn('[SRS] enLevelBadge error:', e); }
       try { if(card.leech) extraBadges += '<span class="fx-tag" title="Sangsue : oubliée 8 fois ou plus">🩸 Sangsue</span>'; } catch(e) {}
       try { if(srsIsIntraday(card)) extraBadges += '<span class="fx-tag">⏳ Apprentissage</span>'; } catch(e) {}
+      try { if(!card.reps && typeof srsIsPerso === 'function' && srsIsPerso(card.lang || srsState.lang, card.key)) extraBadges += '<span class="fx-tag" title="Un mot de tes listes de génère">✨ Ton mot</span>'; } catch(e) {}
       let exampleHtml = '';
       try { exampleHtml = cardExampleHTML(card.lang, data); } catch(e) { console.warn('[SRS] cardExampleHTML error:', e); }
       const done = srsState.sessionDone || 0, total = done + srsState.queue.length + srsState.learnLater.length;

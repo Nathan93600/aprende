@@ -40,6 +40,47 @@ function xcListen(lang, data) {
   if(has(data[lang])) return { text: data[lang], fr: data.fr || '' };
   return null;
 }
+// ── Niveau 2 : une fois la carte réussie 3 fois (et revenant à 7 jours ou plus), on passe à la phrase ──
+// Production : traduire la phrase d'exemple du français (ou, sans traduction, retrouver le mot dans la phrase).
+// Écoute : comprendre la phrase et la traduire (ou, sans traduction, dictée en deux écoutes, sans ralenti).
+function xcLevel(rec) { return rec && (rec.reps || 0) >= 3 && (rec.interval || 0) >= 7 ? 2 : 1; }
+let _xcEnEx = null;
+function xcSentence(lang, word, data) {
+  if(lang === 'es') { const e = (typeof ES_EXAMPLES !== 'undefined' && ES_EXAMPLES[data && data.es || word]) || null; return e && e[0] && e[1] ? { text: e[0], fr: e[1] } : null; }
+  if(lang === 'en') {
+    if(!_xcEnEx) { _xcEnEx = {}; try { (COURSES.en.units || []).forEach(u => (u.w || []).forEach(w => { if(w && w[0] && w[2] && w[3] && !_xcEnEx[w[0]]) _xcEnEx[w[0]] = { text: w[2], fr: w[3] }; })); } catch(e) {} }
+    return _xcEnEx[word] || null;
+  }
+  return null;
+}
+// Le mot tel qu'il apparaît dans la phrase (« to blend in » → « blend in », « vow » → « vowed »)
+function xcFindInSentence(word, text) {
+  const base = String(word).replace(/\(.*?\)/g, '').split(/\s+\/\s+/)[0].replace(/^(to|the|a|an|el|la|los|las|un|una)\s+/i, '').trim();
+  if(!base || !text) return null;
+  const esc = base.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
+  const m = new RegExp('(^|[^\\p{L}])(' + esc + '(?:s|es|ed|d|ing|ly)?)(?=$|[^\\p{L}])', 'iu').exec(text);
+  return m ? { found: m[2], at: m.index + m[1].length } : null;
+}
+function xcMode(kind, lang, word, rec, d) {
+  if(xcLevel(rec) < 2 || !d) return { lv: 1, mode: 'word' };
+  const sent = xcSentence(lang, word, d);
+  if(kind === 'prod') {
+    if(sent) return { lv: 2, mode: 'trans', text: sent.text, tfr: sent.fr };
+    const l = xcListen(lang, d), t = l && l.text !== d[lang] ? l.text : (d.say || '');
+    const hit = xcFindInSentence(word, t);
+    return hit ? { lv: 2, mode: 'cloze', text: t, hit } : { lv: 1, mode: 'word' };
+  }
+  const l = xcListen(lang, d);
+  if(!l) return { lv: 1, mode: 'word' };
+  if(sent && l.text === sent.text) return { lv: 2, mode: 'trans', text: sent.text, tfr: sent.fr };
+  return { lv: 2, mode: 'dict2', text: l.text, tfr: l.fr };
+}
+// Phrase entière : on tolère quelques fautes (une lettre sur huit environ)
+function xcJudgeSentence(typed, text) {
+  const a = conjStrip(xcClean(typed)), b = conjStrip(xcClean(text));
+  if(a === b) return 'ok';
+  return xcDist(a, b) <= Math.max(2, Math.floor(b.length / 8)) ? 'near' : 'ko';
+}
 function xcEntry(key, rec, now) {
   const p = xcParse(key);
   return { ...srsEnsureFsrs({ ...(rec || xcNewRec(key)) }, now), key, lang: p.lang, xc: p.kind, word: p.word };
@@ -122,24 +163,43 @@ function xcJudgeText(typed, text) {
 function xcCardHTML(card, progHTML) {
   const kind = card.xc, lang = card.lang, d = srsGetCardData(lang, card.word) || { fr: (srsLoad()[srsKey(lang, card.word)] || {}).fr || '?' };
   const flag = (typeof SHUF_FLAGS !== 'undefined' && SHUF_FLAGS[lang]) || '';
-  const listen = kind === 'ecoute' ? (xcListen(lang, d) || { text: card.word, fr: d.fr || '' }) : null;
-  srsState.xcPrompt = { kind, lang, word: card.word, fr: d.fr || '?', text: listen ? listen.text : '', tfr: listen ? listen.fr : '' };
+  const md = xcMode(kind, lang, card.word, card, d);
+  const listen = kind === 'ecoute' ? (md.lv === 2 ? { text: md.text, fr: md.tfr || '' } : (xcListen(lang, d) || { text: card.word, fr: d.fr || '' })) : null;
+  srsState.xcPrompt = { kind, lang, word: card.word, fr: d.fr || '?', text: listen ? listen.text : (md.text || ''), tfr: listen ? listen.fr : (md.tfr || ''), mode: md.mode, lv: md.lv, hit: md.hit || null, plays: 0 };
   let badges = `<span class="fx-tag">${XC[kind].icon} ${XC[kind].name}</span>`;
+  if(md.lv === 2) badges += '<span class="fx-tag" title="Réussie 3 fois : on passe à la phrase">⭐ Niveau 2</span>';
   if(srsIsIntraday(card)) badges += '<span class="fx-tag">⏳ Apprentissage</span>';
   const keys = lang === 'es' ? `<div class="conj-keys">${['á', 'é', 'í', 'ó', 'ú', 'ñ'].map(ch => `<button type="button" onclick="conjType('${ch}')">${ch}</button>`).join('')}</div>` : '';
   const n = xcClean(card.word.split(/\s+\/\s+/)[0]).split(' ').filter(Boolean).length;
-  const top = kind === 'prod'
-    ? `<div class="xc-label">Comment dit-on…</div><div class="xc-fr">${crsEsc(d.fr || '?')}</div><div class="conj-fr">${n} mot${n > 1 ? 's' : ''}</div>`
-    : `<div class="xc-label">Écoute, puis retrouve ce qui est dit</div>
+  const P = srsState.xcPrompt;
+  let top, ph = kind === 'prod' ? 'Tape-le, ou dis-le à voix haute' : 'Tape ce que tu entends';
+  if(kind === 'prod' && P.mode === 'trans') {
+    top = `<div class="xc-label">Traduis la phrase</div><div class="xc-fr">« ${crsEsc(P.tfr)} »</div><div class="conj-fr">avec : ${crsEsc(d.fr || '?')}</div>`;
+    ph = 'Tape la phrase, ou dis-la à voix haute';
+  } else if(kind === 'prod' && P.mode === 'cloze') {
+    const t = P.text, h = P.hit;
+    top = `<div class="xc-label">Complète la phrase</div><div class="xc-fr xc-cloze">${crsEsc(t.slice(0, h.at))}<span class="xc-gap">_____</span>${crsEsc(t.slice(h.at + h.found.length))}</div><div class="conj-fr">${crsEsc(d.fr || '?')}</div>`;
+  } else if(kind === 'prod') {
+    top = `<div class="xc-label">Comment dit-on…</div><div class="xc-fr">${crsEsc(d.fr || '?')}</div><div class="conj-fr">${n} mot${n > 1 ? 's' : ''}</div>`;
+  } else if(P.mode === 'trans') {
+    top = `<div class="xc-label">Écoute, puis dis ce que ça veut dire</div>
        <div class="xc-play"><button type="button" onclick="xcPlay()" aria-label="Écouter">▶︎ Écouter</button><button type="button" onclick="xcPlay(0.75)" aria-label="Écouter lentement">🐢 Lent</button></div>`;
+    ph = 'Ce que ça veut dire, en français';
+  } else if(P.mode === 'dict2') {
+    top = `<div class="xc-label">Dictée : deux écoutes, vitesse normale</div>
+       <div class="xc-play"><button type="button" id="xc-play-btn" onclick="xcPlay()" aria-label="Écouter">▶︎ Écouter (2)</button></div>`;
+  } else {
+    top = `<div class="xc-label">Écoute, puis retrouve ce qui est dit</div>
+       <div class="xc-play"><button type="button" onclick="xcPlay()" aria-label="Écouter">▶︎ Écouter</button><button type="button" onclick="xcPlay(0.75)" aria-label="Écouter lentement">🐢 Lent</button></div>`;
+  }
   return `
     <div class="fx-chip">${flag}${badges}</div>
     <div class="fx-body conj-body">
       ${top}
       <div class="conj-entry" id="conj-entry">
-        <input type="text" id="conj-inp" class="conj-inp" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${kind === 'prod' ? 'Tape-le, ou dis-le à voix haute' : 'Tape ce que tu entends'}" aria-label="Ta réponse">
+        <input type="text" id="conj-inp" class="conj-inp" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${ph}" aria-label="Ta réponse">
         ${keys}
-        <div class="xc-btns"><button type="button" class="fx-fiche conj-check" onclick="xcCheck()">Vérifier</button><button type="button" class="fx-fiche xc-reveal" onclick="xcCheck(true)">Révéler</button></div>
+        <div class="xc-btns">${kind === 'ecoute' && P.mode === 'trans' ? '<button type="button" class="fx-fiche conj-check" onclick="xcCheck(true)">Voir la traduction</button>' : '<button type="button" class="fx-fiche conj-check" onclick="xcCheck()">Vérifier</button><button type="button" class="fx-fiche xc-reveal" onclick="xcCheck(true)">Révéler</button>'}</div>
       </div>
       <div class="conj-result" id="conj-result" style="display:none"></div>
     </div>
@@ -147,6 +207,10 @@ function xcCardHTML(card, progHTML) {
 }
 function xcPlay(rate) {
   const p = srsState.xcPrompt; if(!p || !p.text) return;
+  if(p.mode === 'dict2') {
+    if(p.plays >= 2) return; p.plays++; rate = 0;
+    const b = document.getElementById('xc-play-btn'); if(b) { b.textContent = p.plays >= 2 ? '▶︎ Plus d\'écoute' : '▶︎ Écouter (1)'; b.disabled = p.plays >= 2; }
+  }
   try { if(!playRecorded(p.lang, p.text, rate || 0, () => crsSpeak(p.lang, p.text, true))) crsSpeak(p.lang, p.text, true); } catch(e) {}
 }
 // Vérifie ce qui est tapé ; reveal = true : on montre la réponse sans rien taper et on se note soi-même
@@ -155,7 +219,14 @@ function xcCheck(reveal) {
   if(!p || !inp || srsState.revealed) return;
   const typed = inp.value.trim();
   if(!typed && !reveal) { inp.focus(); return; }
-  const verdict = typed ? (p.kind === 'prod' ? xcJudgeWord(typed, p.word, p.lang) : xcJudgeText(typed, p.text)) : null;
+  let verdict = null;
+  if(typed) {
+    if(p.kind === 'prod' && p.mode === 'trans') verdict = xcJudgeSentence(typed, p.text);
+    else if(p.kind === 'prod' && p.mode === 'cloze') verdict = xcJudgeWord(typed, p.hit.found, p.lang) === 'ko' ? xcJudgeWord(typed, p.word, p.lang) : xcJudgeWord(typed, p.hit.found, p.lang);
+    else if(p.kind === 'prod') verdict = xcJudgeWord(typed, p.word, p.lang);
+    else if(p.mode === 'trans') verdict = null;   // une traduction libre ne se corrige pas automatiquement : à toi de juger
+    else verdict = xcJudgeText(typed, p.text);
+  }
   const good = verdict === null ? null : (verdict === 'ok' || verdict === 'near');
   srsState.revealed = true; srsState.conjGood = good;
   document.getElementById('conj-entry').style.display = 'none';
@@ -166,7 +237,13 @@ function xcCheck(reveal) {
     : verdict === 'accent' ? `<b class="ko">Presque : l'accent compte</b>${wrote}`
     : `<b class="ko">❌ Pas tout à fait</b>${wrote}`;
   let body;
-  if(p.kind === 'prod') {
+  if(p.kind === 'prod' && p.mode === 'trans') {
+    body = `<div class="xc-ans small">« ${crsEsc(p.text)} »</div><div class="conj-why"><b>${crsEsc(p.word)}</b> = ${crsEsc(p.fr)}${typed && verdict === null ? '' : ''}</div>`;
+  } else if(p.kind === 'prod' && p.mode === 'cloze') {
+    body = `<div class="xc-ans">${crsEsc(p.hit.found)}</div><div class="conj-why">« ${crsEsc(p.text)} »</div>`;
+  } else if(p.kind === 'ecoute' && p.mode === 'trans') {
+    body = `<div class="xc-ans small">« ${crsEsc(p.text)} »</div><div class="conj-why">${crsEsc(p.tfr)}<br><b>${crsEsc(p.word)}</b> = ${crsEsc(p.fr)}</div>`;
+  } else if(p.kind === 'prod') {
     const d = srsGetCardData(p.lang, p.word), l = d ? xcListen(p.lang, d) : null, ex = l && l.text !== p.word ? l : null;
     body = `<div class="xc-ans">${crsEsc(p.word)}</div>${ex ? `<div class="conj-why">« ${crsEsc(ex.text)} »${ex.fr ? '<br>' + crsEsc(ex.fr) : ''}</div>` : ''}`;
   } else {

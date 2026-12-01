@@ -40,6 +40,11 @@ function rrMessages() {
     if(t.catchup) txt += ` <span class="rr-note">Mode rattrapage : les plus oubliées d'abord.</span>`;
     out.push({ lang, flag: FLAG[lang], txt, urgent: !t.doneToday });
   });
+  // Oral : pas de vocal Gemini depuis 7 jours (seulement si tu as déjà envoyé au moins un rapport)
+  try {
+    const since = typeof orDaysSinceLast === 'function' ? orDaysSinceLast('en') : null;
+    if(since !== null && since >= 7) out.push({ lang: 'oral', flag: '🎙️', txt: `Pas de vocal Gemini depuis <strong>${since} jours</strong>. C'est ton meilleur repère pour le C1 : 2 minutes suffisent.`, urgent: since >= 10 });
+  } catch(e) {}
   return out;
 }
 
@@ -51,12 +56,12 @@ function rrShow(force) {
     const modal = document.getElementById('crs-modal');
     if(modal && modal.classList.contains('show')) { if(!force) setTimeout(() => rrShow(), 4000); return false; }   // une autre fenêtre est ouverte : on attend
     const msgs = rrMessages(); if(!msgs.length) return false;
-    const title = msgs.some(m => m.urgent) ? '⏰ Tes révisions du jour' : '💪 Presque fini !';
+    const title = msgs.every(m => m.lang === 'oral') ? '🎙️ Et l\'oral ?' : msgs.some(m => m.urgent) ? '⏰ Tes révisions du jour' : '💪 Presque fini !';
     crsModal(`<div class="rr">
       <div class="cm-t">${title}</div>
       ${msgs.map(m => `<div class="rr-line${m.urgent ? ' urgent' : ''}"><span class="rr-flag">${m.flag}</span><div>${m.txt}</div></div>`).join('')}
       <div class="rr-btns">
-        ${msgs.map(m => `<button class="gbtn" onclick="crsCloseModal();openSRS('${m.lang}')">${m.flag} Réviser ${m.lang === 'es' ? "l'espagnol" : "l'anglais"}</button>`).join('')}
+        ${msgs.map(m => m.lang === 'oral' ? `<button class="gbtn" onclick="crsCloseModal();setTimeout(c1GeminiMenu, 200)">🎙️ Préparer un vocal</button>` : `<button class="gbtn" onclick="crsCloseModal();openSRS('${m.lang}')">${m.flag} Réviser ${m.lang === 'es' ? "l'espagnol" : "l'anglais"}</button>`).join('')}
         <button class="rr-later" onclick="crsCloseModal()">Plus tard</button>
         <button class="rr-later" onclick="try{localStorage.setItem('rr_snooze', rrToday())}catch(e){};crsCloseModal()">Plus aujourd'hui</button>
       </div></div>`);

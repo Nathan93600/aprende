@@ -346,6 +346,24 @@ function srsFamilyKey(word) {
 
 function srsIsIntraday(c) { return (c.st === 'learning' || c.st === 'relearning') && c.step != null; }
 
+// ── Tes mots d'abord ──
+// Les mots des unités « Perso » (tirés de tes listes de génère) passent avant le paquet général :
+// jusqu'aux deux tiers des nouvelles cartes du jour, les unités les plus récentes d'abord.
+const SRS_PERSO_SHARE = 2 / 3;
+let _srsPersoCache = {};
+function srsPersoOrder(lang) {
+  if(_srsPersoCache[lang]) return _srsPersoCache[lang];
+  const order = new Map();
+  try {
+    const C = COURSES[lang]; if(!C) return order;
+    const si = (C.sections || []).findIndex(x => x && x[0] === 'Perso'); if(si < 0) return order;
+    const units = (C.units || []).filter(u => u.s === si).reverse();
+    let i = 0; units.forEach(u => (u.w || []).forEach(w => { if(w && w[0]) { const k = srsKey(lang, w[0]); if(!order.has(k)) order.set(k, i++); } }));
+  } catch(e) {}
+  return (_srsPersoCache[lang] = order);
+}
+function srsIsPerso(lang, key) { return srsPersoOrder(lang).has(key); }
+
 // ── Mode rattrapage ──
 // Quand trop de révisions sont en retard (dues avant aujourd'hui), on plafonne les révisions du jour,
 // les plus oubliées d'abord, et on met les nouvelles cartes de cette langue en pause jusqu'au retour à la normale.
@@ -406,13 +424,22 @@ function srsBuildQueue(lang) {
   [...learnNow, ...learnLater, ...reviews].forEach(e => fams.add(srsFamilyKey(e.word)));
   const baseLimit = filter ? Infinity : catchup ? 0 : Math.max(0, srsNewPerDay(lang) - srsIntroducedToday(lang));
   const limit = baseLimit + (srsState._extraNew || 0);
-  const picked = []; let buried = 0;
-  for(const e of shuffle(news)) {
-    if(picked.length >= limit) break;
+  const picked = []; let buried = 0, persoPicked = 0;
+  // tes mots Perso d'abord (au plus les deux tiers des nouvelles du jour), puis le paquet général
+  const po = srsPersoOrder(lang), perso = [], others = [];
+  news.forEach(e => (!filter && po.has(e.key) ? perso : others).push(e));
+  perso.sort((x, y) => po.get(x.key) - po.get(y.key));
+  const persoCap = limit === Infinity ? Infinity : Math.ceil(limit * SRS_PERSO_SHARE);
+  const take = (list, max) => { for(const e of list) {
+    if(picked.length >= limit || max <= 0) break;
     const f = srsFamilyKey(e.word);
     if(fams.has(f)) { buried++; continue; }
-    fams.add(f); picked.push(e);
-  }
+    fams.add(f); picked.push(e); max--; if(list === perso) persoPicked++;
+  } };
+  take(perso, persoCap);
+  take(shuffle(others), Infinity);
+  if(picked.length < limit) take(perso.filter(e => !picked.includes(e)), Infinity);   // paquet général épuisé : on complète avec tes mots
+  for(let i = picked.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [picked[i], picked[j]] = [picked[j], picked[i]]; }
   // les nouvelles cartes de conjugaison passent en tête, pour arriver dès le début de la séance
   if(cj) { reviews.push(...cj.reviews); if(!catchup) picked.unshift(...cj.news); }
   if(xq) reviews.push(...xq.reviews, ...(catchup ? [] : xq.news));
@@ -449,7 +476,7 @@ function srsBuildQueue(lang) {
     leeches: entries.filter(e => e.leech).length,
     conjWaiting: cj ? cj.waiting : 0,
     extraWaiting: xq ? xq.waiting : 0,
-    overdue, catchup, deferred,
+    overdue, catchup, deferred, persoPicked, persoLeft: perso.length - persoPicked,
   };
   return queue;
 }
@@ -471,6 +498,7 @@ function srsRefresh() {
   if(npdHint) {
     const bits = [];
     if(st.catchup) bits.push('nouvelles en pause pendant le rattrapage');
+    if(st.persoPicked) bits.push(`dont ${st.persoPicked} de tes mots Perso`);
     if(st.buried) bits.push(`${st.buried} reportée${st.buried > 1 ? 's' : ''} à demain (même famille)`);
     if(st.newLeft && !srsState.sessionFilter) bits.push(`${st.newLeft} en attente`);
     npdHint.textContent = bits.join(' · ');
@@ -480,6 +508,7 @@ function srsRefresh() {
   if(typeof conjUpdateRow === 'function') conjUpdateRow();
   if(typeof xcUpdateRows === 'function') xcUpdateRows();
   if(typeof lzUpdateBtn === 'function') lzUpdateBtn();
+  if(typeof cfUpdateBtn === 'function') cfUpdateBtn();
 
   const badge = document.getElementById('srs-filter-badge');
   if(srsState.sessionFilter) {

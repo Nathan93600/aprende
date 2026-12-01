@@ -745,6 +745,31 @@ const AUDIT = (min) => {
       await p.close();
     }
 
+    if(want('perso')) {
+      console.log('\nTes mots Perso d\'abord, cartes en plus niveau 2, mots confondus, suivi de l\'oral');
+      const p = await open(browser, base, { fn: () => {
+        localStorage.setItem('srs_new_per_day_en', '9'); localStorage.setItem('srs_catchup_en', 'off');
+        localStorage.setItem('oral_reports', JSON.stringify([{ d: '2026-11-01', t: 1, lang: 'en', theme: 'A', level: 'B1' }, { d: '2026-11-10', t: 2, lang: 'en', theme: 'B', level: 'B2' }]));
+      } });
+      const r = await p.evaluate(() => {
+        const q = srsBuildQueue('en'), c = srsState.counts;
+        const perso = q.filter(e => !e.reps && srsIsPerso('en', e.key)).length, news = q.filter(e => !e.reps && e.key && e.key.startsWith('en:')).length;
+        // niveau 2 : une carte réussie 3 fois passe à la phrase
+        const w = COURSES.en.units.find(u => u.t === 'Undercover : bluffs & betrayals').w.find(x => x[0] === 'to blend in');
+        const d = srsGetCardData('en', w[0]);
+        const m1 = xcMode('prod', 'en', w[0], { reps: 1, interval: 2 }, d).mode, m2 = xcMode('prod', 'en', w[0], { reps: 3, interval: 9 }, d).mode;
+        const e2 = xcMode('ecoute', 'en', w[0], { reps: 4, interval: 12 }, d);
+        const cfq = cfBuild('en'); const ok3 = cfq.every(x => x.opts.length >= 3 && x.opts.filter(o => o.ok).length === 1 && x.hit);
+        const html = orLevelHTML('en'); const rr = rrMessages().some(m => m.lang === 'oral');
+        return { perso, news, persoPicked: c.persoPicked, m1, m2, e2: e2.mode, cf: cfq.length, ok3, chart: (html.match(/orl-dot/g) || []).length, rr };
+      });
+      ok('nouvelles cartes : tes mots Perso d\'abord (deux tiers)', r.persoPicked === 6 && r.perso === 6 && r.news === 9, JSON.stringify(r));
+      ok('carte en plus réussie 3 fois : niveau 2 (phrase à traduire)', r.m1 === 'word' && r.m2 === 'trans' && ['trans', 'dict2'].includes(r.e2), JSON.stringify(r));
+      ok('atelier mots confondus : phrases à trous, un seul bon mot parmi ses voisins', r.cf >= 3 && r.ok3, JSON.stringify(r));
+      ok('suivi de l\'oral : courbe des niveaux et rappel après 7 jours sans vocal', r.chart === 2 && r.rr, JSON.stringify(r));
+      await p.close();
+    }
+
     if(want('pieges')) {
       console.log('\nPièges des QCM');
       const p = await open(browser, base);

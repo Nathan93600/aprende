@@ -135,7 +135,7 @@ function openOralTexts() {
   const list = orLoad().filter(r => r.lang === 'en').reverse();
   if(!list.length) { box.innerHTML = '<div style="text-align:center;padding:3rem 1rem;color:var(--muted)"><div style="font-size:3rem;margin-bottom:.8rem">📝</div><p>Pas encore de rapport d\'oral.<br>Enregistre-toi et envoie l\'audio à Gemini avec le prompt du programme C1.</p></div>'; return; }
   const esc = typeof crsEsc === 'function' ? crsEsc : s => s.replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  box.innerHTML = list.map((r, i) => {
+  box.innerHTML = orLevelHTML('en') + list.map((r, i) => {
     const d = r.d ? new Date(r.d + 'T00:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : '?';
     const hasCorr = r.corrected && r.corrected.trim();
     const ent = (typeof ORAL_IDIOMATIC !== 'undefined' && ORAL_IDIOMATIC[(r.d || '') + '|' + (r.theme || '')]) || null;
@@ -189,4 +189,30 @@ function otSpeed(btn) {
   try { localStorage.setItem('ot_speed', String(v)); } catch(e) {}
   document.querySelectorAll('.ot-speed').forEach(b => { b.textContent = otSpeedLabel(); });
   if(typeof _recAudio !== 'undefined' && _recAudio && document.querySelector('.ot-play.on')) _recAudio.playbackRate = v;
+}
+
+// ── Suivi de l'oral : niveau rapport après rapport, régularité ──
+const OR_LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+function orDaysSinceLast(lang) {
+  const l = orLoad().filter(r => r.lang === (lang || 'en') && r.d).map(r => r.d).sort(); if(!l.length) return null;
+  const last = new Date(l[l.length - 1] + 'T00:00:00'), t = new Date(); t.setHours(0, 0, 0, 0);
+  return Math.round((t - last) / 864e5);
+}
+function orLevelHTML(lang) {
+  lang = lang || 'en';
+  const reps = orLoad().filter(r => r.lang === lang && r.d).sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : (a.t || 0) - (b.t || 0)));
+  if(!reps.length) return '';
+  const pts = reps.map(r => ({ d: r.d, lv: OR_LEVELS.indexOf(String(r.level || '').toUpperCase().slice(0, 2)) })).filter(p => p.lv >= 0).slice(-12);
+  const since = orDaysSinceLast(lang), month = reps.filter(r => (Date.now() - new Date(r.d + 'T00:00:00')) / 864e5 <= 30).length;
+  const W = 300, H = 110, rows = [2, 3, 4, 5], y = lv => 12 + (5 - lv) * ((H - 30) / 3), x = i => pts.length < 2 ? W / 2 : 34 + i * ((W - 50) / (pts.length - 1));
+  const grid = rows.map(lv => `<line x1="30" x2="${W - 8}" y1="${y(lv)}" y2="${y(lv)}" class="orl-grid${lv === 4 ? ' goal' : ''}"/><text x="4" y="${y(lv) + 4}" class="orl-lab${lv === 4 ? ' goal' : ''}">${OR_LEVELS[lv]}</text>`).join('');
+  const line = pts.length > 1 ? `<polyline class="orl-line" points="${pts.map((p, i) => x(i) + ',' + y(Math.max(2, p.lv))).join(' ')}"/>` : '';
+  const dots = pts.map((p, i) => `<circle class="orl-dot" cx="${x(i)}" cy="${y(Math.max(2, p.lv))}" r="5"><title>${p.d} : ${OR_LEVELS[p.lv]}</title></circle>`).join('');
+  const lastLv = pts.length ? OR_LEVELS[pts[pts.length - 1].lv] : '?';
+  const late = since !== null && since >= 7;
+  return `<div class="orl">
+    <div class="orl-h">📈 Ton niveau à l'oral <span>dernier : <b>${lastLv}</b> · objectif <b>C1</b></span></div>
+    <svg viewBox="0 0 ${W} ${H}" class="orl-svg" role="img" aria-label="Niveau des ${pts.length} derniers rapports d'oral">${grid}${line}${dots}</svg>
+    <div class="orl-foot${late ? ' late' : ''}">${since === null ? '' : since === 0 ? 'Dernier vocal aujourd\'hui' : `Dernier vocal il y a <b>${since} jour${since > 1 ? 's' : ''}</b>`} · ${month} ${month > 1 ? 'vocaux' : 'vocal'} sur 30 jours · objectif : 3 par semaine</div>
+  </div>`;
 }

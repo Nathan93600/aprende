@@ -2729,3 +2729,28 @@ body.pop .ot-text.idio.stress b { background: none; padding: 0; font-weight: 800
 .rr-note { display: block; font-size: .76rem; opacity: .8; margin-top: .2rem; }
 .rr-btns { display: flex; flex-direction: column; gap: .5rem; margin-top: .9rem; }
 .rr-later { background: none; border: none; color: var(--muted); font: 600 .82rem 'Poppins', sans-serif; padding: .3rem; cursor: pointer; }
+.xc-cloze { font-size: 1.05rem; line-height: 1.5; }
+.xc-gap { display: inline-block; min-width: 3.5em; border-bottom: 3px solid currentColor; margin: 0 .15em; color: transparent; }
+/* Atelier mots confondus */
+.fx-confus { margin-top: .4rem; }
+.cf-sent { font: 700 1.05rem/1.5 'Poppins', sans-serif; color: var(--tx); margin: .3rem 0 .2rem; }
+.cf-fill { background: var(--mint); color: #10301c; border-radius: 6px; padding: 0 .25em; }
+.cf-opts { display: flex; flex-direction: column; gap: .5rem; margin-top: .8rem; }
+.cf-opt { text-align: left; border: 2.5px solid var(--ink); border-radius: 16px; background: var(--fx-field); color: var(--tx); padding: .65rem .85rem; box-shadow: 0 3px 0 var(--ink); font: 700 .98rem 'Poppins', sans-serif; cursor: pointer; }
+.cf-opt small { display: block; font: 500 .8rem/1.4 'Poppins', sans-serif; margin-top: .25rem; opacity: .9; }
+.cf-opt.ok { background: var(--mint); color: #10301c; }
+.cf-opt.ko { background: var(--coral); color: #2b0d08; }
+.cf-opt.dim { opacity: .75; }
+/* Suivi du niveau à l'oral */
+.orl { border: 2.5px solid var(--ink, #000); border-radius: 20px; background: var(--fx-panel, rgba(0,0,0,.4)); box-shadow: 0 4px 0 var(--ink, #000); padding: .8rem .9rem; margin-bottom: .9rem; color: var(--tx, var(--text)); }
+.orl-h { font: 800 .95rem 'Poppins', sans-serif; display: flex; flex-wrap: wrap; justify-content: space-between; gap: .3rem; }
+.orl-h span { font: 600 .74rem 'Poppins', sans-serif; color: var(--muted); }
+.orl-svg { width: 100%; height: auto; display: block; margin: .3rem 0; }
+.orl-grid { stroke: color-mix(in srgb, var(--tx, #fff) 18%, transparent); stroke-width: 1; stroke-dasharray: 3 4; }
+.orl-grid.goal { stroke: var(--mint, #7ee0a1); stroke-dasharray: none; stroke-width: 2; }
+.orl-lab { font: 700 10px 'Poppins', sans-serif; fill: var(--muted, #999); } .orl-lab.goal { fill: var(--mint, #7ee0a1); }
+.orl-line { fill: none; stroke: var(--sun, #ffd54a); stroke-width: 3; stroke-linejoin: round; }
+.orl-dot { fill: var(--sun, #ffd54a); stroke: var(--ink, #000); stroke-width: 2; }
+.orl-foot { font: 600 .76rem 'Poppins', sans-serif; color: var(--muted); } .orl-foot.late { color: var(--coral, #ff7a6b); }
+.cf-opt.close { background: var(--sun); color: #2b1408; }
+.cf-note { margin-top: .6rem; border: 2px dashed var(--ink); border-radius: 14px; padding: .55rem .7rem; font: 600 .82rem/1.45 'Poppins', sans-serif; color: var(--tx); }

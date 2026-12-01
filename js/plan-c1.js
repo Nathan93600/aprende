@@ -165,6 +165,7 @@ function c1DashHTML() {
       ${row('jours complets', p.week.done + '/7', 'cette semaine · ' + p.allDone + ' sur ' + p.elapsed + ' depuis le début')}
       ${row('oral cette semaine', p.week.talk + ' + ' + p.week.listen, 'conversations + écoutes · ' + Math.round((p.talkMin + p.listenMin) / 60 * 10) / 10 + ' h au total')}
     </div>
+    ${typeof orLevelHTML === 'function' ? orLevelHTML('en') : ''}
     ${typeof orLastHTML === 'function' ? orLastHTML() : ''}
     <button class="c1-link" onclick="c1OpenPlan()">Voir le programme complet</button>
   </div>`;
