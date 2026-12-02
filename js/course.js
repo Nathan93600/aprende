@@ -861,6 +861,7 @@ function renderPath(lang) {
   document.getElementById('pth-flag').textContent = CRS_META[lang].flag;
   // Daily goal widget
   const dgSlot = document.getElementById('dg-widget'); if(dgSlot) dgRenderWidget();
+  if(typeof mixRenderCard === 'function') mixRenderCard();
   crsRefreshBars();
   animateStreak();
   setTimeout(() => {

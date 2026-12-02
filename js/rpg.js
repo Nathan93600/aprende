@@ -356,6 +356,7 @@ function renderHub() {
     const un = document.getElementById('hc-unit-' + l); if(un) un.textContent = cur.u >= C.units.length ? `${st.totalUnits} / ${st.totalUnits} unités` : `Unité ${cur.u + 1}/${C.units.length} : ${unit.t}`;
   });
   // Render daily goal widget in hub
+  if(typeof mixRenderCard === 'function') mixRenderCard();
   const dgSlot = document.getElementById('dg-widget');
   if(dgSlot) dgRenderWidget();
   document.getElementById('hub-dailies').innerHTML = `<div class="hub-h"><span>📋 Quotidiennes</span><span style="font-size:.75rem;color:var(--muted)">+10 🪙 chacune · −5 PV par oubli</span></div>${rpgDailiesHTML()}${rpg.cronMsg ? `<div class="tipbox" style="margin-top:.5rem;font-size:.8rem">${crsEsc(rpg.cronMsg)}</div>` : ''}`;

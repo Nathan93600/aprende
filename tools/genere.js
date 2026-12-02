@@ -4,6 +4,7 @@
 //   node tools/genere.js doublons <sauvegarde.json>      mots en attente déjà présents dans l'appli
 //   node tools/genere.js doublons en:"pay off" es:lujo   idem, mots donnés à la main
 //   node tools/genere.js complet [liste.txt] [sauvegarde.json]   chaque mot de la liste a-t-il unité, exemple, fiche, voix… ?
+//   node tools/genere.js semaine <sauvegarde> [jours] bilan juste de la semaine (échec = Encore) pour écrire CRS_WEEK
 //   node tools/genere.js traites                     formes notées puis intégrées autrement (=>) ou laissées de côté (!) → courses/genere_traites.js
 //   node tools/genere.js verif                           format des données, rien de perdu depuis le dernier commit, cache, secrets
 //   node tools/genere.js voix                            met à jour tools/voix_textes.json (textes sans enregistrement, marqués n:1)
@@ -469,6 +470,34 @@ function cmdTraites() {
   console.log(C.g(`${TRAITES_FILE} : ${n} forme(s) traitée(s) autrement`));
   return 0;
 }
+// ── Bilan de la semaine, chiffres justes ──
+// Notes du journal : 0 = Encore (échec), 1 = Difficile, 2 = Bien, 3 = Facile. L'échec, c'est Encore seulement.
+function cmdSemaine(args) {
+  const backup = (args || [])[0]; const days = parseInt((args || [])[1] || '7', 10);
+  if(!backup || !fs.existsSync(backup)) { console.error(C.r('Donne la sauvegarde : node tools/genere.js semaine <sauvegarde.json> [jours]')); return 1; }
+  const j = JSON.parse(fs.readFileSync(backup, 'utf8')), D = j.data || j;
+  const P = k => { const v = D[k]; try { return typeof v === 'string' ? JSON.parse(v) : v; } catch(e) { return null; } };
+  const log = P('srs_revlog') || [], cards = P('srs_data') || {};
+  const end = Math.max(...log.map(r => r[1])), from = end - days * 864e5, prevFrom = from - days * 864e5;
+  const lang = k => k.split(':')[0], inW = (r, a, b) => r[1] >= a && r[1] < b;
+  const stats = (a, b) => { const o = {}; log.filter(r => inW(r, a, b)).forEach(r => {
+      const l = lang(r[0]); const x = o[l] = o[l] || { n: 0, rev: 0, kept: 0, enc: 0, nouv: 0, ms: 0 };
+      x.n++; if(r[3] === 0) x.nouv++; if(r[3] === 2) { x.rev++; if(r[2] > 0) x.kept++; } if(r[2] === 0) x.enc++; if(r[5] && r[5] < 120000) x.ms += r[5]; });
+    return o; };
+  const cur = stats(from, end + 1), prev = stats(prevFrom, from);
+  const pct = x => x && x.rev ? Math.round(100 * x.kept / x.rev) + ' %' : '—';
+  console.log(C.b(`Bilan des ${days} derniers jours (jusqu'au ${new Date(end).toLocaleDateString('fr-FR')})`));
+  console.log('  langue   révisions  nouvelles  mémorisation (révisions, hors Encore)  semaine d\'avant   Encore   minutes');
+  Object.keys({ ...cur, ...prev }).sort().forEach(l => { const x = cur[l] || { n: 0, nouv: 0, enc: 0, ms: 0 };
+    console.log(`  ${l.padEnd(8)} ${String(x.n).padStart(9)}  ${String(x.nouv).padStart(9)}  ${pct(cur[l]).padStart(38)}  ${pct(prev[l]).padStart(16)}  ${String(x.enc).padStart(7)}  ${String(Math.round(x.ms / 60000)).padStart(8)}`); });
+  const enc = {}; log.filter(r => inW(r, from, end + 1) && r[2] === 0).forEach(r => { enc[r[0]] = (enc[r[0]] || 0) + 1; });
+  console.log(C.b('\nLes plus ratés (Encore) :'));
+  Object.entries(enc).sort((a, b) => b[1] - a[1]).slice(0, 15).forEach(([k, n]) => console.log(`  ${n}×  ${k}`));
+  const sod = new Date(end); sod.setHours(0, 0, 0, 0); const late = {};
+  for(const k in cards) { const c = cards[k]; if(c && c.reps && c.due < sod.getTime()) late[c.lang] = (late[c.lang] || 0) + 1; }
+  console.log(C.b('\nEn retard :'), Object.entries(late).map(([l, n]) => `${l} ${n}`).join(' · ') || 'aucune');
+  return 0;
+}
 // Un génère est-il en cours ? (liste nouvelle ou modifiée dans tools/genere/)
 function genereEnCours() {
   try {   // liste récente (± 7 jours) et données de cours modifiées : c'est un génère
@@ -498,6 +527,6 @@ function cmdPret(args) {
 }
 
 const [cmd, ...args] = process.argv.slice(2);
-const run = { traites: cmdTraites, doublons: cmdDoublons, verif: cmdVerif, complet: cmdComplet, cache: cmdCache, voix: cmdVoix, audio: cmdAudio, pret: cmdPret }[cmd];
-if(!run) { console.log(fs.readFileSync(__filename, 'utf8').split('\n').slice(1, 14).map(l => l.replace(/^\/\/ ?/, '')).join('\n')); process.exit(cmd ? 1 : 0); }
+const run = { semaine: cmdSemaine, traites: cmdTraites, doublons: cmdDoublons, verif: cmdVerif, complet: cmdComplet, cache: cmdCache, voix: cmdVoix, audio: cmdAudio, pret: cmdPret }[cmd];
+if(!run) { console.log(fs.readFileSync(__filename, 'utf8').split('\n').slice(1, 15).map(l => l.replace(/^\/\/ ?/, '')).join('\n')); process.exit(cmd ? 1 : 0); }
 Promise.resolve(run(args)).then(c => process.exit(c || 0)).catch(e => { console.error(C.r(e.stack || e)); process.exit(1); });

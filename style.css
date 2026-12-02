@@ -2754,3 +2754,16 @@ body.pop .ot-text.idio.stress b { background: none; padding: 0; font-weight: 800
 .orl-foot { font: 600 .76rem 'Poppins', sans-serif; color: var(--muted); } .orl-foot.late { color: var(--coral, #ff7a6b); }
 .cf-opt.close { background: var(--sun); color: #2b1408; }
 .cf-note { margin-top: .6rem; border: 2px dashed var(--ink); border-radius: 14px; padding: .55rem .7rem; font: 600 .82rem/1.45 'Poppins', sans-serif; color: var(--tx); }
+/* Séance mixte */
+.mix-card { width: 100%; display: flex; align-items: center; gap: .7rem; text-align: left; margin: .5rem 0; padding: .8rem .95rem; border: 2.5px solid var(--ink, #000); border-radius: 20px; background: var(--sun, #ffd54a); color: #2b1408; box-shadow: 0 4px 0 var(--ink, #000); cursor: pointer; font-family: 'Poppins', sans-serif; }
+.mix-card b { display: block; font: 800 1rem 'Poppins', sans-serif; } .mix-card small { font: 600 .78rem 'Poppins', sans-serif; opacity: .85; }
+.mix-ic { font-size: 1.6rem; } .mix-go { margin-left: auto; font-size: 1.1rem; font-weight: 900; }
+.mix-bar { display: flex; align-items: center; gap: .55rem; flex-wrap: wrap; margin: .5rem 0; padding: .55rem .8rem; border: 2.5px solid var(--ink, #000); border-radius: 16px; background: var(--sun, #ffd54a); color: #2b1408; box-shadow: 0 3px 0 var(--ink, #000); font: 600 .82rem 'Poppins', sans-serif; }
+.mix-bar b { font-weight: 800; } .mix-steps { display: flex; align-items: center; gap: .25rem; } .mix-steps span { opacity: .45; font-size: 1.1rem; } .mix-steps span.on { opacity: 1; transform: scale(1.15); } .mix-steps span.done { opacity: .8; } .mix-steps i { font-style: normal; opacity: .6; }
+.mix-left { margin-left: auto; font: 800 1rem 'Poppins', sans-serif; font-variant-numeric: tabular-nums; }
+.mix-bar button { font: 700 .74rem 'Poppins', sans-serif; padding: .3rem .7rem; border-radius: 999px; border: 2px solid var(--ink, #000); background: #fff; color: #2b1408; cursor: pointer; }
+.mix-sum { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; margin: .4rem 0 .6rem; }
+.mix-sum > div { border: 2.5px solid var(--ink, #000); border-radius: 16px; background: var(--fx-field, #fff); text-align: center; padding: .5rem; color: var(--tx); }
+.mix-sum b { display: block; font: 800 1.5rem/1 'Poppins', sans-serif; } .mix-sum span { font: 700 .72rem 'Poppins', sans-serif; color: var(--muted); }
+.rr-txt { font: 500 .86rem/1.45 'Poppins', sans-serif; color: var(--tx); margin: 0 0 .4rem; }
+.mix-btn { background: var(--sun, #ffd54a) !important; color: #2b1408 !important; }

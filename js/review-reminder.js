@@ -61,6 +61,7 @@ function rrShow(force) {
       <div class="cm-t">${title}</div>
       ${msgs.map(m => `<div class="rr-line${m.urgent ? ' urgent' : ''}"><span class="rr-flag">${m.flag}</span><div>${m.txt}</div></div>`).join('')}
       <div class="rr-btns">
+        ${msgs.filter(m => m.lang === 'es' || m.lang === 'en').length >= 2 && typeof mixStart === 'function' ? `<button class="gbtn mix-btn" onclick="mixStart()">⏱️ Séance mixte ${mixMinutes()} min (🇪🇸 puis 🇺🇸)</button>` : ''}
         ${msgs.map(m => m.lang === 'oral' ? `<button class="gbtn" onclick="crsCloseModal();setTimeout(c1GeminiMenu, 200)">🎙️ Préparer un vocal</button>` : `<button class="gbtn" onclick="crsCloseModal();openSRS('${m.lang}')">${m.flag} Réviser ${m.lang === 'es' ? "l'espagnol" : "l'anglais"}</button>`).join('')}
         <button class="rr-later" onclick="crsCloseModal()">Plus tard</button>
         <button class="rr-later" onclick="try{localStorage.setItem('rr_snooze', rrToday())}catch(e){};crsCloseModal()">Plus aujourd'hui</button>

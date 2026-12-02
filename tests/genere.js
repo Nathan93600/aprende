@@ -23,6 +23,13 @@ const bk = path.join(tmp, 'b.json'); fs.writeFileSync(bk, JSON.stringify({ data:
 run('un mot noté dans l\'appli mais absent de la liste est refusé', ['en: ' + lastEn[0], 'fr: usine2 => en: ' + lastEn[1]], [bk], (o, s) => s === 1 && /absent de la liste : en: oublié dans la liste/.test(o) && !/absent de la liste : en: (?!oublié)/.test(o) && !/absent de la liste : fr/.test(o));
 run('sans changement, le bilan de la semaine non mis à jour est refusé', ['en: ' + lastEn[0]], [], (o, s) => s === 1 && /CRS_WEEK\) n'a pas été mis à jour/.test(o));
 run('la forme retenue (=>) est celle qui est contrôlée', ['en: forme notée => ' + lastEn[0]], [], o => /\(noté : forme notée\)/.test(o) && /1 mot\(s\) sur 1 complets/.test(o));
+// Bilan de la semaine : « Difficile » compte comme une réussite, seul « Encore » est un échec
+{ const now = Date.UTC(2026, 0, 10), d = 864e5, log = [];
+  for(let i = 0; i < 10; i++) log.push(['en:w' + i, now - d, i < 6 ? 1 : i < 9 ? 2 : 0, 2, 5, 3000]);   // 6 Difficile, 3 Bien, 1 Encore
+  const bk = path.join(tmp, 'sem.json'); fs.writeFileSync(bk, JSON.stringify({ srs_revlog: JSON.stringify(log), srs_data: '{}' }));
+  const r = cp.spawnSync(process.execPath, [path.join(ROOT, 'tools', 'genere.js'), 'semaine', bk], { cwd: ROOT, encoding: 'utf8' });
+  const out = (r.stdout + r.stderr).replace(/\x1b\[[0-9;]*m/g, ''), ok = r.status === 0 && /\ben\s+10\s+0\s+90 %/.test(out) && /1×\s+en:w9/.test(out);
+  console.log((ok ? '  ✓ ' : '  ✗ ') + 'bilan de la semaine : 9 révisions sur 10 retenues (Difficile = réussite), w9 le plus raté'); if(!ok) { console.log(out); fail++; } else pass++; }
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log(`\n${pass} réussi(s), ${fail} échoué(s)`);
 process.exit(fail ? 1 : 0);

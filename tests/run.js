@@ -770,6 +770,30 @@ const AUDIT = (min) => {
       await p.close();
     }
 
+    if(want('mixte')) {
+      console.log('\nSéance mixte et lissage de la charge');
+      const p = await open(browser, base, { fn: () => {
+        const now = Date.now(), d = 864e5, data = {};
+        for(let i = 0; i < 30; i++) data['es:mx' + i] = { lang: 'es', reps: 3, interval: 4, due: now - d, lr: now - 5 * d, s: 4, d: 5, st: 'review' };
+        for(let i = 0; i < 60; i++) data['en:mx' + i] = { lang: 'en', reps: 3, interval: 4, due: now - d, lr: now - 5 * d, s: 4, d: 5, st: 'review' };
+        for(let i = 0; i < 120; i++) data['en:pic' + i] = { lang: 'en', reps: 2, interval: 3, due: now + 2.2 * d, lr: now - d, s: 3, d: 5, st: 'review' };
+        localStorage.setItem('srs_data', JSON.stringify(data)); localStorage.setItem('srs_catchup_en', 'off'); localStorage.setItem('srs_catchup_es', 'off');
+        localStorage.setItem('srs_new_per_day_en', '10'); localStorage.setItem('srs_smooth_cap', '100'); } });
+      const r = await p.evaluate(async () => {
+        const fc = srsForecast('en'), sm = srsSmooth('en'); srsBuildQueue('en'); const c = srsState.counts;
+        localStorage.setItem('srs_smooth_cap', '0'); srsBuildQueue('en'); const c0 = srsState.counts; localStorage.setItem('srs_smooth_cap', '100');
+        const plan = mixPlan(15); mixStart(15); const l1 = srsState.lang;
+        srsGrade && srsState.currentCard && srsGrade(2); await new Promise(r => setTimeout(r, 500));
+        srsState.mix.langStart -= srsState.mix.plan[0].ms + 1; srsRefresh(); await new Promise(r => setTimeout(r, 600));
+        const l2 = srsState.lang, cnt = { ...srsState.mix.counts };
+        srsState.mix.start -= 16 * 60000; srsRefresh();
+        return { peak: sm.peak, factor: sm.factor, smooth: !!c.smooth, newC: c.newC, newOff: c0.newC, plan: plan.map(x => x.lang), l1, l2, cnt, ended: !srsState.mix, modal: document.getElementById('crs-modal').classList.contains('show') };
+      });
+      ok('lissage : 120 cartes prévues un jour au-delà du max → pas de nouvelles ; sans lissage, elles reviennent', r.peak >= 120 && r.factor === 0 && r.smooth && r.newC === 0 && r.newOff > 0, JSON.stringify(r));
+      ok('séance mixte : espagnol puis anglais, bilan à la fin', r.plan.join() === 'es,en' && r.l1 === 'es' && r.l2 === 'en' && r.ended && r.modal, JSON.stringify(r));
+      await p.close();
+    }
+
     if(want('pieges')) {
       console.log('\nPièges des QCM');
       const p = await open(browser, base);

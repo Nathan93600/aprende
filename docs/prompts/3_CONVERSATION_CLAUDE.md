@@ -57,7 +57,8 @@ d. Anglais : niveau, équivalents C1/C2 et phrase « say » sur la carte ; entr�
    [phrase, phonétique à la française, API, astuce].
 e. Une histoire (STORIES) qui réemploie les mots de la semaine : répliques à choix avec la bonne
    formulation, un calque du français expliqué, et une version correcte mais moins idiomatique.
-f. Le bilan CRS_WEEK (courses/feedback.js) : lis ma sauvegarde (srs_revlog, srs_data), relève les
+f. Le bilan CRS_WEEK (courses/feedback.js) : pars des chiffres de `node tools/genere.js semaine <sauvegarde>`
+   (échec = « Encore » seulement ; « Difficile » est une réussite). Lis ma sauvegarde (srs_revlog, srs_data), relève les
    cartes que je rate le plus et écris 3 ou 4 conseils concrets.
 g. Les voix : `node tools/genere.js voix` ajoute les nouveaux textes à tools/voix_textes.json ; pousse,
    puis donne-moi la commande pour lancer tools/voix_google.py sur mon ordinateur. Ma clé Google, je la

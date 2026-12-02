@@ -9,11 +9,11 @@
 const CRS_WEEK = {
   date: "27/11/2026",
   notes: [
-    "833 révisions cette semaine, avec un gros dimanche (284). L'anglais monte à 78 % de bonnes réponses (67 % la semaine dernière), les cartes de production à 86 % et l'écoute à 90 %. Mais tu n'as fait que 76 cartes d'espagnol, et 190 sont en retard : 15 minutes d'espagnol par jour avant tout le reste.",
-    "Connecteurs toujours fragiles : then again (5 ratés), all the same (3), either way, even though. Ils disent tous « pourtant / de toute façon » avec des nuances : then again = d'un autre côté ; all the same = quand même ; either way = de toute façon.",
-    "Mots qui résistent : thwart (contrecarrer), scorched earth à l'écoute (terre brûlée), take for granted en production (tenir pour acquis), to yank out (arracher d'un coup). Dis une phrase sur ta semaine avec chacun.",
+    "833 révisions cette semaine, avec un gros dimanche. En anglais, tu retiens 89 % des cartes que tu révises (85 % la semaine d'avant) : pile dans la cible de 90 %. Production et écoute à 100 % : elles passent au niveau 2 dès qu'elles sont réussies 3 fois. Mais seulement 76 cartes d'espagnol, et 172 en retard : le mode rattrapage s'en occupe, 40 par jour.",
+    "Les plus ratés (Encore) : thwart et stitching (6 fois chacun), then again, up for grabs et outright (5 fois). Then again = d'un autre côté ; thwart = contrecarrer ; outright = carrément. L'atelier « 🔀 Mots confondus » met then again face à even so, all the same et either way.",
     "Ta lecture du 23/11 progresse nettement : TH net sur outside the box, T final propre sur laughed, flap T sur spotted it. Il reste stepped off : le -ed fait T et se lie (step-TOFF). C'est la mini-grammaire de l'unité « Stews, wraps & connecting the dots ».",
-    "Nouveau cette semaine : 27 mots en 2 unités, une histoire « Boss Rush Night » qui les réutilise, la version idiomatique et rythmée de ta lecture du 23/11, et les deux voix pour chaque texte oral."
+    "Nouveau cette semaine : 27 mots en 2 unités, une histoire « Boss Rush Night », la version idiomatique et rythmée de ta lecture du 23/11, les deux voix pour chaque texte oral, et tes mots Perso en priorité dans les nouvelles cartes.",
+    "Correction : les bilans des 20 et 27/11 comptaient « Difficile » comme un échec. Ce n'est pas le cas : seul « Encore » en est un. Ta mémorisation réelle était donc meilleure que ce qui était écrit."
   ]
 };
 

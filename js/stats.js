@@ -346,6 +346,27 @@ function srsFamilyKey(word) {
 
 function srsIsIntraday(c) { return (c.st === 'learning' || c.st === 'relearning') && c.step != null; }
 
+// ── Lissage de la charge ──
+// On regarde les 7 prochains jours : si un jour dépasse la charge max (révisions de mots + cartes en plus),
+// on coupe les nouvelles cartes ; s'il en approche (80 %), on les divise par deux.
+const SRS_SMOOTH_DEFAULT = 100;
+function srsSmoothCap() { const v = parseInt(localStorage.getItem('srs_smooth_cap'), 10); return isNaN(v) ? SRS_SMOOTH_DEFAULT : v; }
+function srsSetSmoothCap(delta) { const v = Math.min(400, Math.max(0, srsSmoothCap() + delta)); localStorage.setItem('srs_smooth_cap', String(v)); srsRefresh(); }
+function srsForecast(lang, days) {
+  days = days || 7; const sod = srsStartOfToday(), D = 864e5, out = new Array(days).fill(0);
+  const put = due => { const i = Math.floor((due - sod) / D) - 1; if(i >= 0 && i < days) out[i]++; };
+  const data = srsLoad(); for(const k in data) { const c = data[k]; if(c && c.lang === lang && c.reps && c.due) put(c.due); }
+  try { if(typeof xcLoad === 'function') { const x = xcLoad(); for(const k in x) if(k.split(':')[1] === lang && x[k].reps && x[k].due) put(x[k].due); } } catch(e) {}
+  try { if(lang === 'es' && typeof conjLoad === 'function') { const c = conjLoad(); for(const k in c) if(c[k] && c[k].reps && c[k].due) put(c[k].due); } } catch(e) {}
+  return out;
+}
+function srsSmooth(lang) {
+  const cap = srsSmoothCap(); if(!cap) return { factor: 1 };
+  const f = srsForecast(lang), peak = Math.max(...f), day = f.indexOf(peak);
+  const factor = peak >= cap ? 0 : peak >= cap * 0.8 ? 0.5 : 1;
+  return { factor, peak, day, cap };
+}
+
 // ── Tes mots d'abord ──
 // Les mots des unités « Perso » (tirés de tes listes de génère) passent avant le paquet général :
 // jusqu'aux deux tiers des nouvelles cartes du jour, les unités les plus récentes d'abord.
@@ -422,7 +443,9 @@ function srsBuildQueue(lang) {
   const start = srsStartOfToday();
   const fams = new Set(srsRevlogLoad().filter(r => r[1] >= start && r[0].startsWith(lang + ':')).map(r => srsFamilyKey(r[0].split(':').slice(1).join(':'))));
   [...learnNow, ...learnLater, ...reviews].forEach(e => fams.add(srsFamilyKey(e.word)));
-  const baseLimit = filter ? Infinity : catchup ? 0 : Math.max(0, srsNewPerDay(lang) - srsIntroducedToday(lang));
+  const smooth = filter || catchup ? { factor: 1 } : srsSmooth(lang);
+  const rawLimit = filter ? Infinity : catchup ? 0 : Math.max(0, srsNewPerDay(lang) - srsIntroducedToday(lang));
+  const baseLimit = smooth.factor === 1 || rawLimit === Infinity ? rawLimit : Math.ceil(rawLimit * smooth.factor);
   const limit = baseLimit + (srsState._extraNew || 0);
   const picked = []; let buried = 0, persoPicked = 0;
   // tes mots Perso d'abord (au plus les deux tiers des nouvelles du jour), puis le paquet général
@@ -477,6 +500,7 @@ function srsBuildQueue(lang) {
     conjWaiting: cj ? cj.waiting : 0,
     extraWaiting: xq ? xq.waiting : 0,
     overdue, catchup, deferred, persoPicked, persoLeft: perso.length - persoPicked,
+    smooth: smooth.factor < 1 ? { ...smooth, from: rawLimit, to: baseLimit } : null,
   };
   return queue;
 }
@@ -493,11 +517,13 @@ function srsRefresh() {
   document.getElementById('srs-due-count').textContent = st.dueC;
   document.getElementById('srs-mastered-count').textContent = st.mastered;
   const npd = document.getElementById('srs-npd-value'); if(npd) npd.textContent = srsNewPerDay(srsState.lang);
+  const capEl = document.getElementById('srs-cap-value'); if(capEl) capEl.textContent = srsSmoothCap() || 'off';
   const npdL = document.getElementById('srs-npd-label'); if(npdL) npdL.textContent = 'Nouvelles / jour ' + ({ es: '🇪🇸', en: '🇬🇧', ln: '🇨🇩' }[srsState.lang] || '');
   const npdHint = document.getElementById('srs-npd-hint');
   if(npdHint) {
     const bits = [];
     if(st.catchup) bits.push('nouvelles en pause pendant le rattrapage');
+    if(st.smooth) { const dn = new Date(srsStartOfToday() + (st.smooth.day + 1) * 864e5).toLocaleDateString('fr-FR', { weekday: 'long' }); bits.push(`📉 lissage : ${st.smooth.peak} cartes prévues ${dn} (max ${st.smooth.cap}), nouvelles ${st.smooth.from} → ${st.smooth.to}`); }
     if(st.persoPicked) bits.push(`dont ${st.persoPicked} de tes mots Perso`);
     if(st.buried) bits.push(`${st.buried} reportée${st.buried > 1 ? 's' : ''} à demain (même famille)`);
     if(st.newLeft && !srsState.sessionFilter) bits.push(`${st.newLeft} en attente`);
@@ -509,6 +535,7 @@ function srsRefresh() {
   if(typeof xcUpdateRows === 'function') xcUpdateRows();
   if(typeof lzUpdateBtn === 'function') lzUpdateBtn();
   if(typeof cfUpdateBtn === 'function') cfUpdateBtn();
+  if(typeof mixCheck === 'function') mixCheck();
 
   const badge = document.getElementById('srs-filter-badge');
   if(srsState.sessionFilter) {
@@ -635,6 +662,7 @@ function srsGrade(grade) {
   if(top) { top.classList.remove('fx-flip', 'fx-pop', 'fx-rise'); top.classList.add('swipe-out', grade === 0 ? 'swipe-left' : 'swipe-right'); }
   document.getElementById('srs-grade-area').classList.add('fx-leave');
   srsState.sessionDone = (srsState.sessionDone || 0) + 1;
+  if(typeof mixOnGrade === 'function') mixOnGrade(srsState.lang);
   if(typeof badgeSoon === 'function') badgeSoon();
   srsState.fxRise = true;
   addXP(grade === 0 ? 2 : grade * 5);

@@ -166,6 +166,7 @@
     <div id="genere-banner" style="width:100%"></div>
     <div id="bilan-card" style="width:100%"></div>
     <div id="dg-widget" style="width:100%"></div>
+    <div id="mix-card" style="width:100%"></div>
     <div class="hub-card es" onclick="selectLang('es')">
       <div class="hc-row"><span class="hc-flag">🇪🇸</span><div><div class="hc-name">Espagnol <span class="srs-due-badge" id="srs-due-es" style="display:none;background:#fff;color:#c85a00;font-size:.62rem;font-weight:900;padding:.2rem .5rem;border-radius:999px">🧠 <span data-count>0</span></span></div><div class="hc-sub" id="hc-sub-es"></div><div class="lang-count" id="lang-count-es"></div></div><span class="hc-go">Continuer ▶</span></div>
       <div class="hc-prog"><div class="hc-bar"><i id="hc-bar-es"></i></div><div class="hc-meta"><span id="hc-unit-es"></span><span>Objectif B2</span></div></div>
@@ -568,6 +569,12 @@
         <strong id="srs-npd-value">20</strong>
         <button class="fx-step" onclick="srsSetNewPerDay(5)" aria-label="Plus">+</button>
       </div>
+      <div class="fx-row">
+        <span class="fx-npd" style="margin-left:0;flex:1" title="Au-delà, les nouvelles cartes sont réduites pour lisser la charge des 7 prochains jours. 0 = pas de lissage.">📉 Charge max / jour</span>
+        <button class="fx-step" onclick="srsSetSmoothCap(-10)" aria-label="Moins">−</button>
+        <strong id="srs-cap-value">100</strong>
+        <button class="fx-step" onclick="srsSetSmoothCap(10)" aria-label="Plus">+</button>
+      </div>
       <details class="fx-more" id="srs-more"><summary>➕ Cartes en plus <span id="srs-more-sum"></span></summary>
       <div class="fx-row" id="srs-conj-row" style="display:none">
         <span class="fx-npd" style="margin-left:0;flex:1" title="Cartes de conjugaison (verbe + temps) mêlées à tes mots. 0 = aucune.">🔁 Conjugaison / jour</span>
@@ -590,6 +597,7 @@
       </details>
       <button id="srs-leech-btn" class="fx-leech" style="display:none" onclick="lzOpen(srsState.lang)"></button>
       <button id="srs-confus-btn" class="fx-leech fx-confus" style="display:none" onclick="cfOpen(srsState.lang)"></button>
+      <div id="srs-mix" class="mix-bar" hidden></div>
       <div id="srs-catchup" class="fx-catchup" hidden></div>
       <div id="srs-npd-hint" class="fx-hint"></div>
       <div class="fx-hint srs-kbd-hint">⌨️ Espace = révéler · 1-4 = noter · Z = annuler</div>
@@ -1645,6 +1653,7 @@
 <script src="js/oral-reports.js"></script>
 <script src="js/pending.js"></script>
 <script src="js/review-reminder.js"></script>
+<script src="js/mix-session.js"></script>
 <script src="js/init.js"></script>
 <script src="js/sfx.js"></script>
 <script src="js/settings.js"></script>
