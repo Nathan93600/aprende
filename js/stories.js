@@ -172,6 +172,37 @@ const STORIES = {
     },
   ],
   en: [
+    { id: 'campfire-talk', title: '🔥 Campfire Talk', desc: 'Une nuit au camp, un cheval volé et un pressentiment. Le parler du Far West.', level: 'C1',
+      chars: { Y: ['🤠', 'You'], H: ['👴', 'Hank'] },
+      steps: [
+        { type: 'line', who: 'H', text: 'Somebody ran off with two of our horses last night. I had a hunch from the jump that stranger was trouble.', tr: 'Quelqu\'un s\'est enfui avec deux de nos chevaux cette nuit. Je sentais dès le départ que cet inconnu allait poser problème.' },
+        { type: 'q', prompt: '« From the jump » veut dire…', opts: ['Dès le départ', 'En sautant', 'À la fin'], ans: 0 },
+        { type: 'choice', who: 'Y', prompt: 'Tu proposes de les rattraper :', opts: [
+          { text: 'Don\'t sweat it, Hank. I\'ll sort it out. He can\'t have gone far.', tr: 'T\'inquiète, Hank. Je vais régler ça. Il n\'a pas pu aller loin.', best: true, note: 'Don\'t sweat it + sort it out : rassurer et prendre les choses en main, en deux tournures de la semaine.',
+            then: [{ type: 'line', who: 'H', text: 'You ain\'t as calm as all that. I see your hands shaking.', tr: 'T\'es pas si calme que ça. Je vois tes mains qui tremblent.' }] },
+          { text: 'Don\'t worry, I will sort out it.', tr: '(erreur) T\'inquiète, je vais régler ça.', ok: false, note: 'Avec un pronom, il va au milieu : sort IT out.',
+            then: [{ type: 'line', who: 'H', text: 'Sort it out, you mean. Fine, go on.', tr: 'Tu veux dire « sort it out ». Bon, vas-y.' }] },
+          { text: 'I am obliged to chase him.', tr: '(calque) Je suis obligé de le poursuivre.', ok: false, note: 'I\'m obliged to est formel et juridique. Ici : I have no choice but to go after him.',
+            then: [{ type: 'line', who: 'H', text: 'Obliged? You sound like a lawyer. Just go get him.', tr: 'Obligé ? On dirait un avocat. Vas-y, attrape-le.' }] },
+        ] },
+        { type: 'line', who: 'H', text: 'Careful. If he\'s holed up by the shore, you could get yourself in a tight spot.', tr: 'Fais gaffe. S\'il s\'est planqué près du rivage, tu pourrais te mettre dans le pétrin.' },
+        { type: 'q', prompt: '« Get yourself in a tight spot » veut dire…', opts: ['Se mettre dans le pétrin', 'Trouver un bon endroit', 'Se cacher'], ans: 0 },
+        { type: 'choice', who: 'Y', prompt: 'Tu as un mauvais pressentiment :', opts: [
+          { text: 'I can\'t shake the feeling he\'s not alone out there.', tr: 'Je n\'arrive pas à me défaire de l\'impression qu\'il n\'est pas seul là-bas.', best: true, note: 'Can\'t shake the feeling (that) : l\'impression qui te colle à la peau.',
+            then: [{ type: 'line', who: 'H', text: 'Then take shelter in the old mill if it gets ugly. And fall back on your rifle.', tr: 'Alors abrite-toi dans le vieux moulin si ça tourne mal. Et rabats-toi sur ton fusil.' }] },
+          { text: 'I can\'t shake the feeling of he is not alone.', tr: '(erreur) …l\'impression de il n\'est pas seul.', ok: false, note: 'On dit can\'t shake the feeling THAT he\'s not alone.',
+            then: [{ type: 'line', who: 'H', text: 'The feeling that he\'s not alone, yeah. Me too.', tr: 'L\'impression qu\'il n\'est pas seul, oui. Moi aussi.' }] },
+        ] },
+        { type: 'line', who: 'H', text: 'One more thing. Either you bring those horses back, or you don\'t come back at all.', tr: 'Encore une chose. Soit tu ramènes ces chevaux, soit tu ne reviens pas du tout.' },
+        { type: 'q', prompt: '« Either you…, or you… » veut dire…', opts: ['Soit tu…, soit tu…', 'De toute façon', 'Ni… ni…'], ans: 0 },
+        { type: 'choice', who: 'Y', prompt: 'Tu pars en riant :', opts: [
+          { text: 'Ha. You\'re pushing it, old man. See you by sunrise.', tr: 'Ha. T\'abuses, vieux. À l\'aube.', best: true, note: 'You\'re pushing it = tu abuses, tu pousses le bouchon. Le ton complice des deux personnages.',
+            then: [{ type: 'line', who: 'H', text: 'Ride safe. And don\'t mumble when you lie to the sheriff.', tr: 'Sois prudent. Et ne marmonne pas quand tu mens au shérif.' }] },
+          { text: 'Ha. You are abusing, old man.', tr: '(calque) Ha. Tu abuses, vieux.', ok: false, note: 'Abuse = maltraiter. « Tu abuses » = you\'re pushing it.',
+            then: [{ type: 'line', who: 'H', text: 'Abusing? I ain\'t abusing nobody. You mean I\'m pushing it.', tr: 'Maltraiter ? Je maltraite personne. Tu veux dire que j\'abuse.' }] },
+        ] },
+      ]
+    },
     { id: 'boss-rush', title: '⚔️ Boss Rush Night', desc: 'Une soirée jeux qui dérape : un boss trop costaud, un pote qui râle, et des traînards.', level: 'C1',
       chars: { Y: ['🧑', 'You'], M: ['🧔', 'Marcus'] },
       steps: [

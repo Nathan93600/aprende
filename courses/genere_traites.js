@@ -30,7 +30,8 @@ const GENERE_TRAITES = {
   "factory": "! déjà dans l'appli (unité 28) : astuce factory / plant / facility / mill / works ajoutée à sa fiche",
   "mill": "! déjà dans l'appli (unité 28) : même astuce ajoutée à sa fiche",
   "THEN I SPOTTED it UNDER the COUCH": "then I spotted it under the couch",
-  "hefty": "! déjà dans l'appli : distinction beefy / hefty ajoutée à sa fiche"
+  "hefty": "! déjà dans l'appli : distinction beefy / hefty ajoutée à sa fiche",
+  "they're getting fed up / they're sick of it": "! même expression que « to get fed up (with) »"
  },
  "ln": {}
 };

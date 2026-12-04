@@ -7,13 +7,13 @@
 // Rempli à chaque « génère » du vendredi pour les mots de la semaine.
 // Le mot de la semaine, affiché dans le bilan. Réécrit à chaque « génère ».
 const CRS_WEEK = {
-  date: "27/11/2026",
+  date: "04/12/2026",
   notes: [
-    "833 révisions cette semaine, avec un gros dimanche. En anglais, tu retiens 89 % des cartes que tu révises (85 % la semaine d'avant) : pile dans la cible de 90 %. Production et écoute à 100 % : elles passent au niveau 2 dès qu'elles sont réussies 3 fois. Mais seulement 76 cartes d'espagnol, et 172 en retard : le mode rattrapage s'en occupe, 40 par jour.",
-    "Les plus ratés (Encore) : thwart et stitching (6 fois chacun), then again, up for grabs et outright (5 fois). Then again = d'un autre côté ; thwart = contrecarrer ; outright = carrément. L'atelier « 🔀 Mots confondus » met then again face à even so, all the same et either way.",
-    "Ta lecture du 23/11 progresse nettement : TH net sur outside the box, T final propre sur laughed, flap T sur spotted it. Il reste stepped off : le -ed fait T et se lie (step-TOFF). C'est la mini-grammaire de l'unité « Stews, wraps & connecting the dots ».",
-    "Nouveau cette semaine : 27 mots en 2 unités, une histoire « Boss Rush Night », la version idiomatique et rythmée de ta lecture du 23/11, les deux voix pour chaque texte oral, et tes mots Perso en priorité dans les nouvelles cartes.",
-    "Correction : les bilans des 20 et 27/11 comptaient « Difficile » comme un échec. Ce n'est pas le cas : seul « Encore » en est un. Ta mémorisation réelle était donc meilleure que ce qui était écrit."
+    "Ta plus grosse semaine en anglais : 932 révisions et 112 nouvelles cartes, en 2 heures. Tu retiens 87 % des cartes que tu révises (89 % la semaine d'avant) : toujours dans la cible.",
+    "L'espagnol repart : 200 révisions au lieu de 76, et le retard passe de 172 à 163. Tu n'en retiens que 54 %, mais c'est normal : le rattrapage commence par les cartes les plus oubliées. Le chiffre remontera quand le retard sera résorbé.",
+    "La conjugaison coince : 32 % sur 53 cartes, avec comer au prétérit raté 6 fois (comí, comiste, comió). Les cartes de conjugaison exigent les accents : vérifie-les avant de valider. Écoute et production restent à 100 % et 93 %.",
+    "Les plus ratés (Encore) : even so, hitch et belly hold (7 fois), puis to get strung up, nosy et ruffled (6). En espagnol : aguantar et maña (5). Even so = malgré tout ; hitch = accroc ; nosy = curieux, fouineur.",
+    "Ton rapport du 01/12 (B2) : plus de 3 minutes d'un seul trait, bon flap T sur acted. À verrouiller : I've been playing for months (pas « it's been months since I'm playing ») et I sent it (pas I've sent it). Nouveau : 76 mots en 7 unités, l'histoire « Campfire Talk », et la version idiomatique et rythmée de ton rapport avec les deux voix."
   ]
 };
 

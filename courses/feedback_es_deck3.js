@@ -570,3 +570,99 @@ Object.assign(CRS_FB.es, {
   "tip": "Atar cabos = nouer les bouts de corde : on relie les indices. Atar cabos sueltos = régler les derniers détails."
  }
 });
+
+// ── Génère du 04/12/2026 ──
+Object.assign(CRS_FB.es, {
+ "se están pasando": {
+  "reg": "gen",
+  "alt": [
+   [
+    "se pasan tres pueblos",
+    "Espagne, familier"
+   ],
+   [
+    "se pasaron de la raya",
+    "ils ont dépassé les bornes"
+   ],
+   [
+    "ya se pasaron de lanza",
+    "Mexique"
+   ]
+  ],
+  "err": [
+   [
+    "*están abusando",
+    "Abusar existe mais sonne plus grave. Exagérer = pasarse."
+   ]
+  ],
+  "tip": "Pasarse = dépasser la limite. ¡Te has pasado! = t'as abusé !"
+ },
+ "es que tengo que": {
+  "reg": "gen",
+  "alt": [
+   [
+    "la verdad es que tengo que",
+    "à vrai dire, je dois"
+   ],
+   [
+    "no me queda otra que",
+    "je n'ai pas le choix"
+   ],
+   [
+    "estoy obligado a",
+    "formel"
+   ]
+  ],
+  "err": [
+   [
+    "*en hecho tengo que",
+    "« En fait » pour se justifier = es que."
+   ]
+  ],
+  "tip": "Es que… = la petite excuse de l'oral espagnol : es que no tengo tiempo."
+ },
+ "o… o…": {
+  "reg": "gen",
+  "alt": [
+   [
+    "o bien… o bien…",
+    "plus insistant"
+   ],
+   [
+    "una de dos: o… o…",
+    "c'est l'un ou l'autre"
+   ],
+   [
+    "ni… ni…",
+    "ni… ni…"
+   ]
+  ],
+  "err": [
+   [
+    "*sea… sea…",
+    "Calque de soit… soit… À l'oral : o… o…"
+   ]
+  ],
+  "tip": "Devant un mot commençant par o-, o devient u : siete u ocho."
+ },
+ "no me queda otra": {
+  "reg": "gen",
+  "alt": [
+   [
+    "no tengo más remedio",
+    "je n'ai pas d'autre solution"
+   ],
+   [
+    "no hay otra",
+    "il n'y a pas le choix"
+   ]
+  ],
+  "err": [
+   [
+    "*no me queda otro",
+    "Otra (opción) : no me queda otra."
+   ]
+  ],
+  "tip": "No me queda otra (opción) = il ne me reste pas d'autre option."
+ }
+});

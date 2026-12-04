@@ -1,0 +1,82 @@
+# Génère du vendredi 04/12/2026
+# Sauvegarde : aprende-progres-2026-12-04.json
+
+# ── Mots notés dans l'appli (rapport « Les mondes Disney dans Kingdom Hearts », 01/12) ──
+en: playing through the Frozen world   # Au lieu de « playing in the world of Frozen » · Dans le vocabulaire du jeu vidéo, play through est plus idiomatique pour désigner la progres
+en: it gave a really clear explanation   # Au lieu de « he explained very well » · En anglais, une intelligence artificielle ou un outil est neutre (it) et non masculin (he).
+en: the DLC is only about four hours long   # Au lieu de « the DLC is about four hours only » · Place l'adverbe only avant l'estimation de durée et ajoute l'adjectif long à la fin.
+en: summary / recap   # résumé · I asked Gemini to give me a quick summary of the whole storyline.
+en: he struggles with / he has a hard time getting into   # il a du mal avec · My cousin struggles with the Disney side of the game.
+en: they're getting fed up / they're sick of it  ! même expression que « to get fed up (with) »   # ils en ont marre · My friends are getting fed up with me talking about the same game for months.
+en: to play through   # parcourir / finir (un jeu ou un niveau) · I'm currently playing through the Frozen world in Kingdom Hearts 3.
+en: to get fed up (with)   # en avoir marre (de) · My friends are getting fed up with hearing about my Kingdom Hearts marathon.
+en: to drive someone crazy   # rendre quelqu'un fou / taper sur les nerfs · I've been driving them crazy with this game for the past few months.
+en: main story   # histoire principale / trame principale · Once I finish the main story, I'll jump straight into the expansion.
+en: expansion / DLC   # extension / contenu téléchargeable · The Re Mind DLC adds a lot of lore to the ending of the third game.
+en: I sent it to my friend   # Erreur : « I've sent it out to my friend » · Dans un récit au passé daté (earlier), utilise le prétérit simple plutôt que le present perfect
+en: why are there so many Disney worlds   # Erreur : « why is there so many Disney worlds » · Le sujet réel étant au pluriel (so many Disney worlds), le verbe be doit s'accorder au plu
+en: I told them   # Erreur : « I'm telling them back » · Maintiens le prétérit dans une anecdote au passé et évite la particule inutile back après tell.
+en: you look closer at the original characters   # Erreur : « you look closer to original characters » · Le verbe look se construit avec la préposition at pour désigner ce que l'on regarde, j
+en: I've been playing Kingdom Hearts games for months   # Erreur : « it's been months since I'm playing Kingdom Hearts games » · Pour une action commencée dans le passé qui dure encore, utilise le p
+en: wait until Kingdom Hearts 4   # Erreur : « wait until Kingdom Hearts 1 » · Lapsus numérique à l'oral puisque tu parles de la suite directe après Kingdom Hearts 3.
+en: called Kingdom Hearts 3 Re Mind   # Erreur : « which name is Kingdom Hearts 3 Re Mind » · En anglais, on ne dit pas which name is pour introduire un titre mais called ou whose 
+
+# ── Mots notés dans la conversation du 27/11 au 03/12 ──
+en: courtyard   # noté : countyyard
+en: canny
+en: spell it out
+en: to waver
+en: as a matter of fact
+en: have a hunch
+en: depleted
+en: part ways
+en: decay
+en: pristine
+en: ripple
+en: off topic
+en: make a leap
+en: lifesaver
+en: rip apart
+en: sweat it   # don't sweat it
+en: come along
+en: ain't
+en: as … as all that   # you ain't as tough and dense as all that (Red Dead)
+en: dense
+en: run off
+en: chase
+en: shore
+en: from the jump   # noté : right from the jack
+en: slip in
+en: whistling pipes   # Dutch à Hosea : ses bronches qui sifflent
+en: do sb good
+en: turn over
+en: see what turns up
+en: a slew of
+en: in a spot   # I've gotten myself in a spot
+en: sort out
+en: within … of   # within two kilometers of
+en: mumble
+en: pall
+en: pop off   # manga really popped off (noté d'abord : pump off)
+en: readily available
+en: wrestling
+en: not that big of a deal
+en: they're pushing it   # ils abusent
+en: map out
+en: fruit fly   # fly brain
+en: meanwhile   # ≠ in the meantime (déjà dans l'appli)
+en: gaslight
+en: conundrum
+en: shut me out
+en: frightened
+en: thaw
+en: shelter
+en: bump into
+en: fall back on
+en: can't shake the feeling
+en: wasteland
+en: I have no choice but to   # en fait je suis obligé de
+en: either you… or you…   # soit tu… soit tu…
+es: se están pasando   # ils abusent
+es: es que tengo que   # en fait je suis obligé de
+es: o… o…   # soit tu… soit tu…
