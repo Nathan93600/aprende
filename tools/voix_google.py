@@ -26,8 +26,8 @@ except Exception:
 
 # langue -> (code de langue Google, [voix homme, voix femme])
 VOICES = {
-    "en": ("en-US", ["Puck", "Aoede"]),
-    "es": ("es-ES", ["Achird", "Aoede"]),   # mettre "es-US" pour un accent d'Amérique latine
+    "en": ("en-US", ["Puck", "Aoede", "Charon", "Kore"]),     # homme, femme, 2e homme, 2e femme (histoires)
+    "es": ("es-ES", ["Achird", "Aoede", "Charon", "Kore"]),   # mettre "es-US" pour un accent d'Amérique latine
 }
 WORKERS = 4
 
@@ -144,7 +144,7 @@ def main():
             got = {v["name"] for v in json.loads(http(BASE + "voices?languageCode=" + code + "&key=" + urllib.parse.quote(key)))["voices"]}
         except Exception as e:
             print("ERREUR (clé refusée ou API non activée) :", err_text(e)); return
-        for v in (0, 1):
+        for v in range(len(names)):
             if voice_name(l, v) not in got:
                 print(f"ERREUR : la voix {voice_name(l, v)} n'existe pas chez Google. Voix Chirp 3 HD disponibles pour {code} :")
                 print("  " + ", ".join(sorted(n.split('-')[-1] for n in got if "Chirp3-HD" in n))); return

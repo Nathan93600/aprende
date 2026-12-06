@@ -1,21 +1,20 @@
 # -*- coding: utf-8 -*-
 """
-Enregistre les nouveaux textes anglais de ¡Aprende! avec ElevenLabs (tes deux voix sur mesure).
+Enregistre les nouveaux textes anglais et espagnols de ¡Aprende! avec ElevenLabs (tes voix sur mesure).
 
 Lancement (dans un terminal, depuis le dossier du script) :   python voix_elevenlabs.py
 Ensuite, lance comme d'habitude :                             python voix_google.py
-  -> Google fait seulement l'espagnol (il garde les fichiers ElevenLabs) et crée aprende-voix-nouvelles.zip.
+  -> Google ne refait pas les fichiers ElevenLabs, complète ce qui manque et crée aprende-voix-nouvelles.zip.
 
 La clé API ElevenLabs est lue, dans l'ordre : CLE_API ci-dessous, la variable d'environnement
 ELEVENLABS_API_KEY, un fichier cle_elevenlabs.txt à côté du script (il survit aux mises à jour du
 script), sinon elle est demandée au lancement (elle ne s'affiche pas et n'est enregistrée nulle part).
 Ne pousse jamais ce fichier sur GitHub avec la clé dedans.
 
-Seuls les textes anglais nouveaux (marqués n:1 dans voix_textes.json) sont enregistrés : le plan
-gratuit donne 10 000 crédits par mois et le modèle Flash v2.5 coûte 0,5 crédit par caractère.
+Seuls les textes nouveaux (marqués n:1 dans voix_textes.json) sont enregistrés. Le modèle Flash v2.5
+coûte 0,5 crédit par caractère (Starter : environ 30 000 crédits par mois).
 Le script vérifie les crédits restants avant de commencer, et reprend là où il s'est arrêté.
 Aucune dépendance à installer : bibliothèque standard Python uniquement.
-Plan gratuit : usage personnel non commercial uniquement.
 """
 import getpass, json, os, sys, threading, time, urllib.error, urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -27,15 +26,22 @@ except Exception:
 
 CLE_API = ""
 
-# tes voix sur mesure (créées le 06/12/2026) : homme, femme — américains, 25 ans
-VOICES = {"en": ["csl4xYK5I1Os6ZAkBlWk", "khw8ZpFyrvy0IXVSWfW6"]}
+# tes voix sur mesure (06/12/2026), dans l'ordre : homme 1, femme 1, homme 2 (plus grave), femme 2 (plus aiguë)
+# les voix 2 servent au 2e personnage masculin / féminin des histoires
+VOICES = {
+    "en": ["csl4xYK5I1Os6ZAkBlWk", "khw8ZpFyrvy0IXVSWfW6", "hKx14Xh8G2PCzE4PnGfH", "N7BB711HOkCgjuoHTyfq"],   # américains
+    "es": ["Np4oHsZfcJtIS3aa3ln5", "uKg7nkx7y1zdQVQYlWdn", "ZKM2oc36ZYxyIAVrtDgX", "nfK1GIUmnWTcY9p1mJTh"],   # Espagne
+}
 MODEL = "eleven_flash_v2_5"
 COST_PER_CHAR = 0.5
 FORMAT = "mp3_44100_128"
 WORKERS = 2          # le plan gratuit accepte 2 requêtes en même temps
 # voix_google.py saute un texte quand etat.json porte le nom de sa voix Google : on l'y inscrit
 # pour qu'il garde les fichiers ElevenLabs (sans avoir à modifier ta copie de voix_google.py)
-GOOGLE_NAMES = {"en": ["en-US-Chirp3-HD-Puck", "en-US-Chirp3-HD-Aoede"]}
+GOOGLE_NAMES = {
+    "en": ["en-US-Chirp3-HD-Puck", "en-US-Chirp3-HD-Aoede", "en-US-Chirp3-HD-Charon", "en-US-Chirp3-HD-Kore"],
+    "es": ["es-ES-Chirp3-HD-Achird", "es-ES-Chirp3-HD-Aoede", "es-ES-Chirp3-HD-Charon", "es-ES-Chirp3-HD-Kore"],
+}
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "aprende-voix")
@@ -119,7 +125,8 @@ def main():
     if any(v.startswith("__") for vs in VOICES.values() for v in vs):
         print("Les identifiants des voix ne sont pas renseignés, arrêt."); return
     jobs = [j for j in load_jobs() if j.get("n") and j["l"] in VOICES]
-    os.makedirs(os.path.join(OUT, "en"), exist_ok=True)
+    for l in VOICES:
+        os.makedirs(os.path.join(OUT, l), exist_ok=True)
     state, state_el = read(STATE), read(STATE_EL)
 
     def path(j):
@@ -128,7 +135,7 @@ def main():
     todo = [j for j in jobs if not (state_el.get(j["l"] + "/" + j["id"]) == tag(j) and os.path.exists(path(j)))]
     chars = sum(len(j["s"]) for j in todo)
     cost = int(chars * COST_PER_CHAR) + 1
-    print(f"{len(jobs)} nouveaux textes anglais, {len(jobs) - len(todo)} déjà faits, {len(todo)} à générer "
+    print(f"{len(jobs)} nouveaux textes (anglais et espagnol), {len(jobs) - len(todo)} déjà faits, {len(todo)} à générer "
           f"({chars} caractères, environ {cost} crédits).")
     if not todo:
         print("Rien à faire. Lance maintenant : python voix_google.py"); return
@@ -182,7 +189,7 @@ def main():
     print(f"\nGénérés : {count[0]}   Erreurs : {count[1]}")
     if errors:
         print("Relance le script pour refaire uniquement les textes en erreur."); return
-    print("Terminé. Lance maintenant : python voix_google.py  (il fait l'espagnol et crée le zip)")
+    print("Terminé. Lance maintenant : python voix_google.py  (il crée le zip)")
 
 
 if __name__ == "__main__":

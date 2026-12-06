@@ -248,7 +248,10 @@ async function cmdVoix() {
       const seen = new Set(), add = (t, v) => { if(typeof t !== 'string') return; const k = t.replace(/\(.*?\)/g, '').trim(); if(!k || seen.has(k)) return; seen.add(k); out[l].push({ k, v }); };
       const st = STORIES[l], arr = Array.isArray(st) ? st : Object.values(st || {});
       arr.forEach(s => { if(!s) return;
-        const voice = who => { const e = ((s.chars || {})[who] || [])[0] || ''; return /👩|👧|👵|🧕|👸|🙋‍♀️|💁‍♀️|👩‍/.test(e) ? 1 : 0; };
+        // voix par personnage : 1er homme = 0, 1re femme = 1, 2e homme = 2, 2e femme = 3 (ordre de « chars »)
+        const fem = who => /👩|👧|👵|🧕|👸|🙋‍♀️|💁‍♀️|👩‍/.test(((s.chars || {})[who] || [])[0] || '');
+        const vmap = {}, seenG = [0, 0]; Object.keys(s.chars || {}).forEach(w => { const g = fem(w) ? 1 : 0; vmap[w] = g + 2 * Math.min(seenG[g]++, 1); });
+        const voice = who => vmap[who] != null ? vmap[who] : (fem(who) ? 1 : 0);
         const walk = steps => (steps || []).forEach(x => { if(x.type === 'line') add(x.text, voice(x.who)); else if(x.type === 'choice') (x.opts || []).forEach(o => { if(o.ok !== false) add(o.text, voice(x.who)); walk(o.then); }); });
         walk(s.steps); });
       if(l === 'en' && typeof ORAL_IDIOMATIC !== 'undefined') Object.values(ORAL_IDIOMATIC).forEach(e => { if(e && e.audio) { add('[homme] ' + e.audio, 0); add('[femme] ' + e.audio, 1); } });   // textes oraux : les deux voix

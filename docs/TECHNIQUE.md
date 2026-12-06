@@ -304,8 +304,10 @@ partent dans `pending_words`, le rapport dans `oral_reports`, et la conversation
 
 | Script | Rôle |
 |---|---|
-| `voix_google.py` | génère les voix anglaises et espagnoles avec Google Cloud Text-to-Speech (Chirp 3 HD : Puck et Aoede en anglais, Achird et Aoede en espagnol). Lancé sur l'ordinateur de l'apprenant ; la clé est demandée au lancement. Lit `voix_textes.json`. |
-| `voix_textes.json` | liste des textes à enregistrer `{l, k, s, id, v}` |
+| `voix_google.py` | génère les voix anglaises et espagnoles avec Google Cloud Text-to-Speech (Chirp 3 HD : Puck, Aoede, Charon et Kore en anglais ; Achird, Aoede, Charon et Kore en espagnol). Sert de secours quand ElevenLabs n'a plus de crédits, et crée le zip. Lancé sur l'ordinateur de l'apprenant ; la clé est demandée au lancement. Lit `voix_textes.json`. |
+| `voix_elevenlabs.py` | enregistre les textes nouveaux (`n:1`) avec les voix ElevenLabs sur mesure : 4 par langue (homme, femme, 2e homme, 2e femme). Vérifie les crédits avant de commencer, inscrit le nom de la voix Google équivalente dans `etat.json` pour que `voix_google.py` garde ces fichiers. Clé dans `cle_elevenlabs.txt` à côté du script, jamais dans le dépôt. |
+| `lancer_voix.bat` (sur le PC, hors dépôt) | lance `voix_elevenlabs.py` puis `voix_google.py` et écrit tout dans `journal_voix.txt`. |
+| `voix_textes.json` | liste des textes à enregistrer `{l, k, s, id, v}` ; `v` : 0 homme, 1 femme, 2 deuxième homme, 3 deuxième femme. Dans les histoires, la voix suit l'ordre des personnages de `chars` (1er homme = 0, 1re femme = 1, 2e homme = 2, 2e femme = 3). |
 | `voix_lingala.py`, `voix_ln.json` | essai de voix lingala avec l'API Gemini (AI Studio). En pause : le quota gratuit est très faible. |
 | `genere.js` | outil du « génère » : doublons, vérifications, liste des voix, rangement des mp3, cache (§9) |
 | `voix_gen.py` | ancienne génération locale (Piper + vérification Whisper) |
