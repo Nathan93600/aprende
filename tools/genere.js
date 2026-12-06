@@ -236,7 +236,8 @@ function serve() {
   return new Promise(res => { const s = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0]).replace(/^\/$/, '/index.html'));
     fs.readFile(f, (e, b) => { if(e) { r.writeHead(404); r.end(); } else { r.writeHead(200, { 'content-type': types[f.split('.').pop()] || 'application/octet-stream' }); r.end(b); } }); }).listen(0, () => res(s)); });
 }
-async function cmdVoix() {
+async function cmdVoix(args = []) {
+  const redoStories = args.includes('--histoires');   // réenregistre toutes les répliques des histoires (une voix par personnage)
   let chromium; try { ({ chromium } = require('playwright')); } catch(e) { console.log(C.r('Playwright introuvable : NODE_PATH=$(npm root -g) node tools/genere.js voix')); return 1; }
   const srv = await serve(), b = await chromium.launch(), p = await b.newPage();
   await p.route(/gstatic|googleapis|firebase/, r => r.abort());
@@ -245,14 +246,14 @@ async function cmdVoix() {
   const texts = await p.evaluate(() => {
     const out = { en: [], es: [] };
     for(const l of ['en', 'es']) {
-      const seen = new Set(), add = (t, v) => { if(typeof t !== 'string') return; const k = t.replace(/\(.*?\)/g, '').trim(); if(!k || seen.has(k)) return; seen.add(k); out[l].push({ k, v }); };
+      const seen = new Set(), add = (t, v, story) => { if(typeof t !== 'string') return; const k = t.replace(/\(.*?\)/g, '').trim(); if(!k || seen.has(k)) return; seen.add(k); out[l].push({ k, v, story: !!story }); };
       const st = STORIES[l], arr = Array.isArray(st) ? st : Object.values(st || {});
       arr.forEach(s => { if(!s) return;
         // voix par personnage : 1er homme = 0, 1re femme = 1, 2e homme = 2, 2e femme = 3 (ordre de « chars »)
         const fem = who => /👩|👧|👵|🧕|👸|🙋‍♀️|💁‍♀️|👩‍/.test(((s.chars || {})[who] || [])[0] || '');
         const vmap = {}, seenG = [0, 0]; Object.keys(s.chars || {}).forEach(w => { const g = fem(w) ? 1 : 0; vmap[w] = g + 2 * Math.min(seenG[g]++, 1); });
         const voice = who => vmap[who] != null ? vmap[who] : (fem(who) ? 1 : 0);
-        const walk = steps => (steps || []).forEach(x => { if(x.type === 'line') add(x.text, voice(x.who)); else if(x.type === 'choice') (x.opts || []).forEach(o => { if(o.ok !== false) add(o.text, voice(x.who)); walk(o.then); }); });
+        const walk = steps => (steps || []).forEach(x => { if(x.type === 'line') add(x.text, voice(x.who), 1); else if(x.type === 'choice') (x.opts || []).forEach(o => { if(o.ok !== false) add(o.text, voice(x.who), 1); walk(o.then); }); });
         walk(s.steps); });
       if(l === 'en' && typeof ORAL_IDIOMATIC !== 'undefined') Object.values(ORAL_IDIOMATIC).forEach(e => { if(e && e.audio) { add('[homme] ' + e.audio, 0); add('[femme] ' + e.audio, 1); } });   // textes oraux : les deux voix
       if(l === 'en' && typeof PRON_LESSONS !== 'undefined') PRON_LESSONS.forEach(x => (x.points || []).forEach(pt => (pt.ex || []).forEach(e => add(e[0]))));
@@ -273,6 +274,13 @@ async function cmdVoix() {
   const live = new Set(); for(const l of ['en', 'es']) texts[l].forEach(t => live.add(l + audioId(l, t.k)));
   jobs = jobs.filter(j => !j.n || live.has(j.l + j.id));               // demandés mais plus lus par l'appli (texte modifié) : retirés
   let added = 0, chars = 0; const per = { en: 0, es: 0 }, alt = { en: 0, es: 0 };
+  let redone = 0;
+  if(redoStories) for(const l of ['en', 'es']) for(const t of texts[l]) {
+    if(!t.story || !(map[l] && map[l][t.k])) continue;
+    const id = audioId(l, t.k), s = spoken(t.k); if(!s) continue;
+    let j = byId.get(l + id); if(!j) { j = { l, k: t.k, s, id }; jobs.push(j); byId.set(l + id, j); }
+    j.v = t.v == null ? 0 : t.v; j.n = 1; redone++; per[l]++; chars += s.length;
+  }
   for(const l of ['en', 'es']) for(const t of texts[l]) {
     if(map[l] && map[l][t.k]) continue;
     const id = audioId(l, t.k), s = spoken(t.k); if(!s) continue;
@@ -282,6 +290,7 @@ async function cmdVoix() {
   }
   fs.writeFileSync(file, JSON.stringify(jobs));
   const pending = jobs.filter(j => j.n);
+  if(redone) console.log(C.y(`Histoires : ${redone} réplique(s) à réenregistrer avec une voix par personnage.`));
   console.log(`${texts.en.length + texts.es.length} textes lisibles, ${added} sans enregistrement (anglais ${per.en}, espagnol ${per.es}), ${chars} caractères.`);
   console.log(pending.length ? C.y(`tools/voix_textes.json mis à jour : ${pending.length} texte(s) marqués n:1. Pousser, puis lancer voix_google.py sur le PC.`) : C.g('Toutes les voix sont déjà enregistrées.'));
   pending.slice(0, 6).forEach(j => console.log(`   ${j.l}  ${j.s.slice(0, 70)}`));
@@ -302,7 +311,7 @@ function cmdAudio(args) {
       if(!j) { unknown++; continue; }
       if(fs.statSync(path.join(dir, f)).size < 800) { tiny++; continue; }   // fichier vide ou tronqué
       const dst = path.join(ROOT, 'audio', l, f);
-      if(!fs.existsSync(dst)) { fs.copyFileSync(path.join(dir, f), dst); copied++; }
+      if(!fs.existsSync(dst) || j.n) { fs.copyFileSync(path.join(dir, f), dst); copied++; }   // j.n : réenregistrement demandé, on remplace
       if(!map[l][j.k]) { map[l][j.k] = id; indexed++; }
       delete j.n;
     }
