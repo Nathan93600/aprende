@@ -35,8 +35,8 @@ VOICES = {
 }
 MODEL = "eleven_flash_v2_5"
 COST_PER_CHAR = 0.5
-# ta voix clonée sonne beaucoup mieux en anglais avec Eleven v4 (langue forcée sur l'anglais)
-MODEL_FOR = {("en", 4): ("eleven_v4", 1.0)}
+# modèle particulier pour une voix (ex. {("en", 4): ("eleven_v4", 1.0)}) ; vide = tout en Flash
+MODEL_FOR = {}
 
 
 def model_of(j):
