@@ -152,7 +152,7 @@ function openOralTexts() {
       </summary>
       <div class="ot-body">
         ${hasCorr ? `<div class="ot-section"><div class="ot-label">✅ Texte corrigé <small>(Gemini)</small></div><div class="ot-text">${esc(r.corrected)}</div></div>` : hasIdio ? '' : '<div class="ot-section"><div class="ot-label dim">Pas de texte corrigé dans ce rapport</div></div>'}
-        ${hasIdio ? `<div class="ot-section"><div class="ot-label">💎 Version idiomatique <small>(génère)</small></div>${stressTxt ? `<div class="ot-tabs"><button class="ot-tab on" onclick="otView(this,0)">💎 Expressions</button><button class="ot-tab" onclick="otView(this,1)">🥁 Rythme</button></div>` : ''}<div class="ot-text idio">${idio}</div>${stressTxt ? `<div class="ot-text idio stress" hidden>${stressTxt}</div>` : ''}<div class="ot-label dim ot-hint">En gras : les expressions de tes cartes. Lis-le à voix haute.</div>${stressTxt ? '<div class="ot-label dim ot-hint" hidden>MAJUSCULES : la syllabe accentuée. Appuie dessus, glisse sur le reste.</div>' : ''}${audioTxt ? (hasRec('homme') || hasRec('femme') ? `<div class="ot-audio"><button class="ot-play ot-speed" onclick="otSpeed(this)">${otSpeedLabel()}</button>${['homme', 'femme'].map(v => hasRec(v) ? `<button class="ot-play" onclick="otPlay(this,'${v}')" data-t="${esc(audioTxt).replace(/"/g, '&quot;')}">${v === 'homme' ? '🧔 Voix homme' : '👩 Voix femme'}</button>` : '').join('')}</div>` : '<div class="ot-label dim">🔊 Voix homme et femme : au prochain envoi des voix.</div>') : ''}</div>` : ''}
+        ${hasIdio ? `<div class="ot-section"><div class="ot-label">💎 Version idiomatique <small>(génère)</small></div>${stressTxt ? `<div class="ot-tabs"><button class="ot-tab on" onclick="otView(this,0)">💎 Expressions</button><button class="ot-tab" onclick="otView(this,1)">🥁 Rythme</button></div>` : ''}<div class="ot-text idio">${idio}</div>${stressTxt ? `<div class="ot-text idio stress" hidden>${stressTxt}</div>` : ''}<div class="ot-label dim ot-hint">En gras : les expressions de tes cartes. Lis-le à voix haute.</div>${stressTxt ? '<div class="ot-label dim ot-hint" hidden>MAJUSCULES : la syllabe accentuée. Appuie dessus, glisse sur le reste.</div>' : ''}${audioTxt ? (OT_VOICES.some(v => hasRec(v[0])) ? `<div class="ot-audio"><button class="ot-play ot-speed" onclick="otSpeed(this)">${otSpeedLabel()}</button>${OT_VOICES.map(([v, lab]) => hasRec(v) ? `<button class="ot-play" onclick="otPlay(this,'${v}')" data-t="${esc(audioTxt).replace(/"/g, '&quot;')}">${lab}</button>` : '').join('')}</div>` : '<div class="ot-label dim">🔊 Voix : au prochain envoi des voix.</div>') : ''}</div>` : ''}
         ${r.priority ? `<div class="ot-section"><div class="ot-label">🎯 Priorité</div><div class="ot-text small">${esc(r.priority)}</div></div>` : ''}
         ${r.strengths && r.strengths.length ? `<div class="ot-section"><div class="ot-label">💪 Points forts</div><ul class="ot-ul">${r.strengths.map(s => `<li>${esc(s)}</li>`).join('')}</ul></div>` : ''}
       </div>
@@ -165,7 +165,9 @@ function oralTextsBadge() {
   const n = orLoad().filter(r => r.lang === 'en' && ((r.corrected && r.corrected.trim()) || (typeof ORAL_IDIOMATIC !== 'undefined' && ORAL_IDIOMATIC[(r.d || '') + '|' + (r.theme || '')]))).length;
   el.textContent = n ? `${n} texte${n > 1 ? 's' : ''}` : 'Lecture';
 }
-// Onglets « Expressions / Rythme » et lecture du texte par les deux voix
+// Voix de lecture des textes oraux : homme, femme, et ta propre voix (clone ElevenLabs)
+const OT_VOICES = [['homme', '🧔 Voix homme'], ['femme', '👩 Voix femme'], ['moi', '🎙️ Ma voix']];
+// Onglets « Expressions / Rythme » et lecture du texte par les voix
 function otView(btn, i) {
   const sec = btn.closest('.ot-section'); if(!sec) return;
   sec.querySelectorAll('.ot-tab').forEach((b, k) => b.classList.toggle('on', k === i));

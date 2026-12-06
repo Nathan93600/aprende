@@ -29,7 +29,8 @@ CLE_API = ""
 # tes voix sur mesure (06/12/2026), dans l'ordre : homme 1, femme 1, homme 2 (plus grave), femme 2 (plus aiguë)
 # les voix 2 servent au 2e personnage masculin / féminin des histoires
 VOICES = {
-    "en": ["csl4xYK5I1Os6ZAkBlWk", "khw8ZpFyrvy0IXVSWfW6", "hKx14Xh8G2PCzE4PnGfH", "N7BB711HOkCgjuoHTyfq"],   # américains
+    "en": ["csl4xYK5I1Os6ZAkBlWk", "khw8ZpFyrvy0IXVSWfW6", "hKx14Xh8G2PCzE4PnGfH", "N7BB711HOkCgjuoHTyfq",   # américains
+           "ZLK4i6tJmVyWQ0bInJx7"],   # n° 4 : ta voix clonée (Nathan Sandja), pour lire tes textes oraux
     "es": ["Np4oHsZfcJtIS3aa3ln5", "uKg7nkx7y1zdQVQYlWdn", "ZKM2oc36ZYxyIAVrtDgX", "nfK1GIUmnWTcY9p1mJTh"],   # Espagne
 }
 MODEL = "eleven_flash_v2_5"
@@ -39,7 +40,8 @@ WORKERS = 2          # le plan gratuit accepte 2 requêtes en même temps
 # voix_google.py saute un texte quand etat.json porte le nom de sa voix Google : on l'y inscrit
 # pour qu'il garde les fichiers ElevenLabs (sans avoir à modifier ta copie de voix_google.py)
 GOOGLE_NAMES = {
-    "en": ["en-US-Chirp3-HD-Puck", "en-US-Chirp3-HD-Aoede", "en-US-Chirp3-HD-Charon", "en-US-Chirp3-HD-Kore"],
+    "en": ["en-US-Chirp3-HD-Puck", "en-US-Chirp3-HD-Aoede", "en-US-Chirp3-HD-Charon", "en-US-Chirp3-HD-Kore",
+           "ElevenLabs-Nathan"],   # pas d'équivalent Google : voix_google.py ignore ce numéro
     "es": ["es-ES-Chirp3-HD-Achird", "es-ES-Chirp3-HD-Aoede", "es-ES-Chirp3-HD-Charon", "es-ES-Chirp3-HD-Kore"],
 }
 

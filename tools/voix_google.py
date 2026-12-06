@@ -107,6 +107,8 @@ def synth(key, job):
 
 def main():
     jobs = load_jobs()
+    # voix sans équivalent Google (ex. ta voix clonée, n° 4) : laissées à voix_elevenlabs.py
+    jobs = [j for j in jobs if j["l"] in VOICES and j["v"] < len(VOICES[j["l"]][1])]
     for l in VOICES:
         os.makedirs(os.path.join(OUT, l), exist_ok=True)
     state = {}
