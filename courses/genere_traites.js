@@ -31,7 +31,20 @@ const GENERE_TRAITES = {
   "mill": "! déjà dans l'appli (unité 28) : même astuce ajoutée à sa fiche",
   "THEN I SPOTTED it UNDER the COUCH": "then I spotted it under the couch",
   "hefty": "! déjà dans l'appli : distinction beefy / hefty ajoutée à sa fiche",
-  "they're getting fed up / they're sick of it": "! même expression que « to get fed up (with) »"
+  "they're getting fed up / they're sick of it": "! même expression que « to get fed up (with) »",
+  "door vault": "vault door",
+  "tucked out": "tuckered out",
+  "spouting": "spout",
+  "they struck each other down": "strike down",
+  "dragged me along the stones": "drag sb over the coals",
+  "ghosted": "ghost",
+  "sauce me out": "suss sb out",
+  "shuddered to think": "shudder to think",
+  "woke up on the dull": "! pas une expression : « on the dull, grey Tuesday » (voir dull)",
+  "hummed": "hum",
+  "he couldn't help noticing": "can't help + -ing"
  },
- "ln": {}
+ "ln": {
+  "landa": "! déjà dans le deck (impératif : landa)"
+ }
 };

@@ -7,13 +7,13 @@
 // Rempli à chaque « génère » du vendredi pour les mots de la semaine.
 // Le mot de la semaine, affiché dans le bilan. Réécrit à chaque « génère ».
 const CRS_WEEK = {
-  date: "04/12/2026",
+  date: "06/12/2026",
   notes: [
-    "Ta plus grosse semaine en anglais : 932 révisions et 112 nouvelles cartes, en 2 heures. Tu retiens 87 % des cartes que tu révises (89 % la semaine d'avant) : toujours dans la cible.",
-    "L'espagnol repart : 200 révisions au lieu de 76, et le retard passe de 172 à 163. Tu n'en retiens que 54 %, mais c'est normal : le rattrapage commence par les cartes les plus oubliées. Le chiffre remontera quand le retard sera résorbé.",
-    "La conjugaison coince : 32 % sur 53 cartes, avec comer au prétérit raté 6 fois (comí, comiste, comió). Les cartes de conjugaison exigent les accents : vérifie-les avant de valider. Écoute et production restent à 100 % et 93 %.",
-    "Les plus ratés (Encore) : even so, hitch et belly hold (7 fois), puis to get strung up, nosy et ruffled (6). En espagnol : aguantar et maña (5). Even so = malgré tout ; hitch = accroc ; nosy = curieux, fouineur.",
-    "Ton rapport du 01/12 (B2) : plus de 3 minutes d'un seul trait, bon flap T sur acted. À verrouiller : I've been playing for months (pas « it's been months since I'm playing ») et I sent it (pas I've sent it). Nouveau : 76 mots en 7 unités, l'histoire « Campfire Talk », et la version idiomatique et rythmée de ton rapport avec les deux voix."
+    "Anglais : 1 094 révisions et 120 nouvelles cartes sur 7 jours, en 2 h 20. Tu retiens 86 % des cartes révisées (89 % la semaine d'avant) : encore dans la cible, mais 250 Encore, c'est beaucoup.",
+    "Les mots tout neufs du 04/12 coincent déjà : pall, canny (9 Encore chacun), pristine (7), shelter (6). Avec to get strung up (9), belly hold (8), hitch et ruffled (7). Pour les nouveaux, lis la phrase d'exemple à voix haute avant de valider.",
+    "Espagnol : 243 révisions mais 0 nouvelle carte, et le retard remonte de 163 à 179. Tu retiens 54 % des cartes : le rattrapage avance moins vite que les cartes qui arrivent à échéance. Une séance mixte de 15 min par jour suffit à inverser la tendance.",
+    "Conjugaison à 35 % (75 % la semaine d'avant) : ser et comer au prétérit, ratés 6 fois chacun (fui, fuiste, fue ; comí, comiste, comió). Écoute (100 %) et production (96 %) restent excellentes.",
+    "Nouveau : 25 mots anglais en 2 unités (Harry Potter et Trash Taste), l'histoire « Podcast Night », et une unité de lingala « Kolata & lisusu ». Les fiches indiquent maintenant si un mot est plutôt US ou UK."
   ]
 };
 

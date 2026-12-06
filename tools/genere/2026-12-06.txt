@@ -1,0 +1,53 @@
+# Génère du dimanche 06/12/2026
+# Sauvegarde : aprende-progres-2026-12-06.json
+
+# ── Encore dans « Mots en attente » de la sauvegarde, déjà traités le 04/12 (dans le cours) ──
+en: playing through the Frozen world   # Au lieu de « playing in the world of Frozen » · Dans le vocabulaire du jeu vidéo, play through est plus idiomatique pour désigner la progres
+en: it gave a really clear explanation   # Au lieu de « he explained very well » · En anglais, une intelligence artificielle ou un outil est neutre (it) et non masculin (he).
+en: the DLC is only about four hours long   # Au lieu de « the DLC is about four hours only » · Place l'adverbe only avant l'estimation de durée et ajoute l'adjectif long à la fin.
+en: summary / recap   # résumé · I asked Gemini to give me a quick summary of the whole storyline.
+en: he struggles with / he has a hard time getting into   # il a du mal avec · My cousin struggles with the Disney side of the game.
+en: they're getting fed up / they're sick of it  ! même expression que « to get fed up (with) »   # ils en ont marre · My friends are getting fed up with me talking about the same game for months.
+en: to play through   # parcourir / finir (un jeu ou un niveau) · I'm currently playing through the Frozen world in Kingdom Hearts 3.
+en: to get fed up (with)   # en avoir marre (de) · My friends are getting fed up with hearing about my Kingdom Hearts marathon.
+en: to drive someone crazy   # rendre quelqu'un fou / taper sur les nerfs · I've been driving them crazy with this game for the past few months.
+en: main story   # histoire principale / trame principale · Once I finish the main story, I'll jump straight into the expansion.
+en: expansion / DLC   # extension / contenu téléchargeable · The Re Mind DLC adds a lot of lore to the ending of the third game.
+en: I sent it to my friend   # Erreur : « I've sent it out to my friend » · Dans un récit au passé daté (earlier), utilise le prétérit simple plutôt que le present perfect
+en: why are there so many Disney worlds   # Erreur : « why is there so many Disney worlds » · Le sujet réel étant au pluriel (so many Disney worlds), le verbe be doit s'accorder au plu
+en: I told them   # Erreur : « I'm telling them back » · Maintiens le prétérit dans une anecdote au passé et évite la particule inutile back après tell.
+en: you look closer at the original characters   # Erreur : « you look closer to original characters » · Le verbe look se construit avec la préposition at pour désigner ce que l'on regarde, j
+en: I've been playing Kingdom Hearts games for months   # Erreur : « it's been months since I'm playing Kingdom Hearts games » · Pour une action commencée dans le passé qui dure encore, utilise le p
+en: wait until Kingdom Hearts 4   # Erreur : « wait until Kingdom Hearts 1 » · Lapsus numérique à l'oral puisque tu parles de la suite directe après Kingdom Hearts 3.
+en: called Kingdom Hearts 3 Re Mind   # Erreur : « which name is Kingdom Hearts 3 Re Mind » · En anglais, on ne dit pas which name is pour introduire un titre mais called ou whose 
+
+# ── Conversation (04/12 → 06/12) ──
+en: door vault => vault door   # porte de chambre forte
+en: whine
+en: tucked out => tuckered out   # crevé (US)
+en: spouting => spout
+en: canister
+en: care about
+en: slither off
+en: speck
+en: they struck each other down => strike down
+en: drag out
+en: slumber within
+en: dragged me along the stones => drag sb over the coals   # Trash Taste #322
+en: ghosted => ghost
+en: sauce me out => suss sb out   # « they're going to suss me out », Trash Taste #322
+en: jinx
+en: shuddered to think => shudder to think   # Harry Potter
+en: dull   # « the dull, grey Tuesday », Harry Potter
+en: woke up on the dull ! pas une expression : « on the dull, grey Tuesday » (voir dull)
+en: good-for-nothing   # Harry Potter
+en: hummed => hum
+en: pick out
+en: tie
+en: in spite of
+en: stranglehold
+en: check out
+en: he couldn't help noticing => can't help + -ing
+ln: kolata
+ln: lisusu
+ln: landa => Kolanda ! déjà dans le deck (impératif : landa)

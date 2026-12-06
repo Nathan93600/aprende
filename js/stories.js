@@ -172,6 +172,34 @@ const STORIES = {
     },
   ],
   en: [
+    { id: 'podcast-night', title: '🎙️ Podcast Night', desc: 'Un enregistrement de podcast qui dérape : ghosting, poisse et lundis gris.', level: 'C1',
+      chars: { Y: ['🎧', 'You'], S: ['🎙️', 'Sam'] },
+      steps: [
+        { type: 'line', who: 'S', text: 'Welcome back! Last week you dragged me over the coals because I ghosted your texts.', tr: 'Bon retour ! La semaine dernière, tu m\'as allumé parce que je n\'avais pas répondu à tes messages.' },
+        { type: 'q', prompt: '« Drag sb over the coals » veut dire…', opts: ['Passer un savon à quelqu\'un', 'Traîner quelqu\'un dehors', 'Réchauffer quelqu\'un'], ans: 0 },
+        { type: 'choice', who: 'Y', prompt: 'Tu réponds en riant :', opts: [
+          { text: 'You left me on read for three days! I couldn\'t help noticing you were online the whole time.', tr: 'Tu m\'as laissé en vu trois jours ! Je n\'ai pas pu m\'empêcher de remarquer que tu étais en ligne tout le temps.', best: true, note: 'Couldn\'t help + -ing : ne pas pouvoir s\'empêcher de.',
+            then: [{ type: 'line', who: 'S', text: 'Okay, okay. I was all tuckered out after the convention.', tr: 'Bon, d\'accord. J\'étais complètement crevé après la convention.' }] },
+          { text: 'I couldn\'t help to notice you were online.', tr: '(erreur) Je n\'ai pas pu m\'empêcher de remarquer…', ok: false, note: 'Après can\'t help (s\'empêcher) : -ing. Couldn\'t help noticing.',
+            then: [{ type: 'line', who: 'S', text: 'Couldn\'t help noticing, you mean. And yes, guilty.', tr: 'Tu veux dire « couldn\'t help noticing ». Et oui, coupable.' }] },
+        ] },
+        { type: 'line', who: 'S', text: 'Anyway, our listeners care about the new game, not our drama. Have you checked it out?', tr: 'Bref, nos auditeurs s\'intéressent au nouveau jeu, pas à nos histoires. Tu l\'as testé ?' },
+        { type: 'q', prompt: '« Have you checked it out? » veut dire…', opts: ['Tu l\'as testé, regardé ?', 'Tu l\'as payé ?', 'Tu as quitté l\'hôtel ?'], ans: 0 },
+        { type: 'choice', who: 'Y', prompt: 'Tu donnes ton avis :', opts: [
+          { text: 'In spite of the hype, the first hours are pretty dull. But a power slumbers within the main character, and it gets crazy.', tr: 'Malgré la hype, les premières heures sont assez ennuyeuses. Mais un pouvoir sommeille dans le personnage principal, et ça devient fou.', best: true, note: 'In spite of + nom, et dull = ennuyeux, terne.',
+            then: [{ type: 'line', who: 'S', text: 'Don\'t jinx it! Every time we praise a game, the sequel flops.', tr: 'Ne nous porte pas la poisse ! Chaque fois qu\'on encense un jeu, la suite fait un flop.' }] },
+          { text: 'Despite of the hype, it\'s dull at first.', tr: '(erreur) Malgré la hype, c\'est ennuyeux au début.', ok: false, note: 'Despite n\'a jamais de of : despite the hype, ou in spite of the hype.',
+            then: [{ type: 'line', who: 'S', text: 'Despite the hype, no of. Anyway, I agree.', tr: 'Despite the hype, sans of. Bref, je suis d\'accord.' }] },
+        ] },
+        { type: 'line', who: 'S', text: 'We\'re already at two hours. I shudder to think how long the edit will take.', tr: 'On en est déjà à deux heures. Je frémis à l\'idée du temps que prendra le montage.' },
+        { type: 'choice', who: 'Y', prompt: 'Tu conclus :', opts: [
+          { text: 'Let\'s not drag it out, then. Stop whining and say goodbye!', tr: 'Ne faisons pas traîner, alors. Arrête de pleurnicher et dis au revoir !', best: true, note: 'Drag it out (pronom au milieu) + whine = pleurnicher.',
+            then: [{ type: 'line', who: 'S', text: 'Thanks for listening, everyone. See you next week!', tr: 'Merci de nous avoir écoutés. À la semaine prochaine !' }] },
+          { text: 'Let\'s not drag out it.', tr: '(erreur) Ne faisons pas traîner.', ok: false, note: 'Avec un pronom, il se place au milieu : drag it out.',
+            then: [{ type: 'line', who: 'S', text: 'Drag it out. Fine, bye everyone!', tr: 'Drag it out. Bon, salut tout le monde !' }] },
+        ] },
+      ]
+    },
     { id: 'campfire-talk', title: '🔥 Campfire Talk', desc: 'Une nuit au camp, un cheval volé et un pressentiment. Le parler du Far West.', level: 'C1',
       chars: { Y: ['🤠', 'You'], H: ['👴', 'Hank'] },
       steps: [

@@ -6221,3 +6221,589 @@ Object.assign(CRS_FB.en, {
   "tip": "Cast a pall over sth = plomber l'ambiance. The novelty palled = l'attrait s'est estompé."
  }
 });
+
+// ── Génère du 06/12/2026 ──
+Object.assign(CRS_FB.en, {
+ "shudder to think": {
+  "alt": [
+   [
+    "dread to think"
+   ],
+   [
+    "hate to think"
+   ],
+   [
+    "shudder",
+    "frisson ; frissonner, vibrer"
+   ]
+  ],
+  "err": [
+   [
+    "*shudder to think of what",
+    "Plus naturel sans of : I shudder to think what…"
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Souvent ironique : I shudder to think how much that cost. SHUD-er (u de cut)."
+ },
+ "dull": {
+  "alt": [
+   [
+    "boring",
+    "ennuyeux"
+   ],
+   [
+    "gloomy",
+    "sombre, maussade"
+   ],
+   [
+    "blunt",
+    "émoussé (lame)"
+   ],
+   [
+    "never a dull moment",
+    "on ne s'ennuie jamais"
+   ]
+  ],
+  "err": [
+   [
+    "*doll",
+    "Doll (DAHL) = poupée. Dull = DUL, u de cut."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Grey (UK) / gray (US). Une douleur sourde = a dull ache. Contraires : bright, exciting, sharp."
+ },
+ "good-for-nothing": {
+  "alt": [
+   [
+    "deadbeat",
+    "🇺🇸 parasite, mauvais payeur"
+   ],
+   [
+    "slacker",
+    "glandeur"
+   ],
+   [
+    "layabout",
+    "🇬🇧 fainéant"
+   ]
+  ],
+  "err": [
+   [
+    "*good for nothing (sans traits d'union, devant un nom)",
+    "Devant un nom : good-for-nothing husband, avec traits d'union."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Adjectif ou nom : he's a good-for-nothing."
+ },
+ "hum": {
+  "alt": [
+   [
+    "buzz",
+    "bourdonner"
+   ],
+   [
+    "drone",
+    "ronronner (moteur)"
+   ],
+   [
+    "humming with activity",
+    "en pleine effervescence"
+   ]
+  ],
+  "err": [
+   [
+    "*hummed (2 syllabes)",
+    "-ed = D : HUMD, une syllabe."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 The hum of the fridge = le ronron du frigo. Hésiter : hem and haw 🇺🇸 / hum and haw 🇬🇧."
+ },
+ "pick out": {
+  "alt": [
+   [
+    "choose"
+   ],
+   [
+    "single out",
+    "distinguer, désigner"
+   ],
+   [
+    "spot",
+    "repérer"
+   ]
+  ],
+  "err": [
+   [
+    "*pick up (pour choisir)",
+    "Pick up = ramasser, aller chercher. Choisir = pick out."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Pick sb out in a crowd = repérer quelqu'un dans la foule. Pronom au milieu : pick it out."
+ },
+ "tie": {
+  "alt": [
+   [
+    "necktie",
+    "cravate"
+   ],
+   [
+    "draw",
+    "🇬🇧 match nul"
+   ],
+   [
+    "family ties",
+    "liens familiaux"
+   ],
+   [
+    "tie the knot",
+    "se marier"
+   ]
+  ],
+  "err": [
+   [
+    "*cravat",
+    "Cravat = foulard ancien. Cravate = tie."
+   ]
+  ],
+  "tip": "🇺🇸 Match nul = tie (🇬🇧 draw). Bow tie = nœud papillon. TYE."
+ },
+ "can't help + -ing": {
+  "alt": [
+   [
+    "can't help but + verbe",
+    "🇺🇸 surtout"
+   ],
+   [
+    "can't resist + -ing"
+   ],
+   [
+    "it can't be helped",
+    "on n'y peut rien"
+   ]
+  ],
+  "err": [
+   [
+    "*can't help to notice",
+    "Après help (s'empêcher) : -ing."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 I can't help you = je ne peux pas t'aider. I can't help laughing = je ne peux pas m'empêcher de rire."
+ },
+ "in spite of": {
+  "alt": [
+   [
+    "despite",
+    "sans of"
+   ],
+   [
+    "regardless of",
+    "sans tenir compte de"
+   ],
+   [
+    "for all…",
+    "malgré tout… (for all his efforts)"
+   ]
+  ],
+  "err": [
+   [
+    "*despite of",
+    "Despite n'a jamais de of. In spite OF, despite tout court."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 In spite of myself = malgré moi. Out of spite = par méchanceté."
+ },
+ "whine": {
+  "alt": [
+   [
+    "moan",
+    "râler"
+   ],
+   [
+    "gripe",
+    "rouspéter"
+   ],
+   [
+    "whiny",
+    "geignard"
+   ]
+  ],
+  "err": [
+   [
+    "*wine",
+    "Même son (WYNE), mais wine = vin."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 The whine of the engine = le sifflement du moteur. Whiner = râleur."
+ },
+ "care about": {
+  "alt": [
+   [
+    "care for",
+    "s'occuper de ; apprécier"
+   ],
+   [
+    "take care of",
+    "prendre soin de, gérer"
+   ],
+   [
+    "I couldn't care less",
+    "je m'en fiche complètement"
+   ]
+  ],
+  "err": [
+   [
+    "*care of",
+    "Se soucier de = care ABOUT."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Care about = sentiment. Care for a sick parent = s'occuper d'un parent malade."
+ },
+ "check out": {
+  "alt": [
+   [
+    "have a look at"
+   ],
+   [
+    "checkout",
+    "la caisse, le paiement"
+   ],
+   [
+    "his story checks out",
+    "son histoire tient la route"
+   ],
+   [
+    "check out (mentally)",
+    "décrocher"
+   ]
+  ],
+  "err": [
+   [
+    "*check out a book (🇬🇧)",
+    "Emprunter un livre : 🇺🇸 check out, 🇬🇧 borrow."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Check-in / check-out = arrivée / départ à l'hôtel. Caisse : checkout 🇺🇸 / till 🇬🇧."
+ },
+ "stranglehold": {
+  "alt": [
+   [
+    "chokehold",
+    "étranglement (combat)"
+   ],
+   [
+    "grip"
+   ],
+   [
+    "break the stranglehold",
+    "briser l'emprise"
+   ]
+  ],
+  "err": [
+   [
+    "*strangle hold (en deux mots)",
+    "Un seul mot : stranglehold."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Have a stranglehold on = tenir sous son emprise. STRANG-gul-hohld."
+ },
+ "drag sb over the coals": {
+  "alt": [
+   [
+    "haul / rake sb over the coals"
+   ],
+   [
+    "tear into sb",
+    "s'en prendre violemment à"
+   ],
+   [
+    "tell sb off",
+    "réprimander"
+   ]
+  ],
+  "err": [
+   [
+    "*drag sb along the stones",
+    "L'expression figée : over the coals (sur les braises)."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Image : traîner quelqu'un sur des braises. Haul est la forme la plus courante."
+ },
+ "ghost": {
+  "alt": [
+   [
+    "leave sb on read",
+    "laisser en « vu »"
+   ],
+   [
+    "go dark",
+    "ne plus donner de nouvelles"
+   ],
+   [
+    "ghosting",
+    "le nom"
+   ]
+  ],
+  "err": [
+   [
+    "*ghosted (3 syllabes)",
+    "GOHST-id : 2 syllabes, H muet."
+   ]
+  ],
+  "tip": "Argot 🇺🇸 devenu courant partout. Ghost town = ville fantôme."
+ },
+ "suss sb out": {
+  "alt": [
+   [
+    "figure sb out",
+    "🇺🇸"
+   ],
+   [
+    "see through sb",
+    "voir clair dans son jeu"
+   ],
+   [
+    "sus",
+    "louche, suspect (argot)"
+   ]
+  ],
+  "err": [
+   [
+    "*sauce me out",
+    "Le verbe est suss (SUSS)."
+   ]
+  ],
+  "tip": "🇬🇧 surtout (en 🇺🇸 : figure out). Suss out the situation = jauger la situation."
+ },
+ "jinx": {
+  "alt": [
+   [
+    "curse",
+    "maudire"
+   ],
+   [
+    "knock on wood",
+    "touchons du bois (🇬🇧 touch wood)"
+   ],
+   [
+    "I jinxed it",
+    "je l'ai dit trop tôt"
+   ]
+  ],
+  "err": [
+   [
+    "*jinks",
+    "Orthographe : jinx (même son)."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Jinx! = ce qu'on crie quand deux personnes disent la même chose en même temps."
+ },
+ "tuckered out": {
+  "alt": [
+   [
+    "worn out"
+   ],
+   [
+    "beat",
+    "crevé"
+   ],
+   [
+    "knackered",
+    "🇬🇧"
+   ],
+   [
+    "wiped out",
+    "lessivé"
+   ]
+  ],
+  "err": [
+   [
+    "*tucked out",
+    "Tuck in = border, rentrer sa chemise. Crevé = tuckered out."
+   ]
+  ],
+  "tip": "🇺🇸 familier (🇬🇧 knackered). TUK-er-DOWT."
+ },
+ "spout": {
+  "alt": [
+   [
+    "spout off",
+    "la ramener"
+   ],
+   [
+    "blurt out",
+    "lâcher (sans réfléchir)"
+   ],
+   [
+    "spew",
+    "vomir (des paroles)"
+   ]
+  ],
+  "err": [
+   [
+    "*sprout",
+    "Sprout = germer, pousse. Spout = débiter, jaillir."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 The spout of a teapot = le bec de la théière. SPOW-ding."
+ },
+ "vault door": {
+  "alt": [
+   [
+    "bank vault",
+    "chambre forte"
+   ],
+   [
+    "pole vault",
+    "saut à la perche"
+   ],
+   [
+    "vault over",
+    "sauter par-dessus"
+   ]
+  ],
+  "err": [
+   [
+    "*door vault",
+    "Le mot principal à la fin : vault door."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 VAWLT, le L se prononce. Vault 111 = l'abri de Fallout 4."
+ },
+ "canister": {
+  "alt": [
+   [
+    "can",
+    "canette, boîte"
+   ],
+   [
+    "tear gas canister",
+    "grenade lacrymogène"
+   ],
+   [
+    "cartridge",
+    "cartouche"
+   ]
+  ],
+  "err": [
+   [
+    "*canistère",
+    "KAN-is-ter, accent sur KAN."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Film canister = boîte de pellicule."
+ },
+ "slither off": {
+  "alt": [
+   [
+    "slink off",
+    "s'éclipser (honteux)"
+   ],
+   [
+    "sneak away"
+   ],
+   [
+    "slip away",
+    "s'éclipser"
+   ]
+  ],
+  "err": [
+   [
+    "*slider off",
+    "TH sonore : SLITH-er."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Slither = ramper comme un serpent (Slytherin vient de là)."
+ },
+ "speck": {
+  "alt": [
+   [
+    "dot",
+    "point"
+   ],
+   [
+    "fleck",
+    "moucheture"
+   ],
+   [
+    "a speck on the horizon",
+    "un point à l'horizon"
+   ]
+  ],
+  "err": [
+   [
+    "*spec",
+    "Spec = spécification (tech). Speck = petit point."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Not a speck of truth = pas une once de vérité."
+ },
+ "strike down": {
+  "alt": [
+   [
+    "cut down",
+    "abattre"
+   ],
+   [
+    "take out",
+    "éliminer"
+   ],
+   [
+    "struck down by the flu",
+    "cloué au lit par la grippe"
+   ]
+  ],
+  "err": [
+   [
+    "*striked down",
+    "Strike → struck → struck."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 The court struck down the law = le tribunal a annulé la loi."
+ },
+ "drag out": {
+  "alt": [
+   [
+    "drag on",
+    "s'éterniser"
+   ],
+   [
+    "drawn-out",
+    "interminable"
+   ],
+   [
+    "what a drag",
+    "quelle galère"
+   ]
+  ],
+  "err": [
+   [
+    "*drag out it",
+    "Pronom au milieu : drag it out."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Drag sb out of bed = sortir quelqu'un du lit."
+ },
+ "slumber within": {
+  "alt": [
+   [
+    "lie dormant",
+    "être en sommeil"
+   ],
+   [
+    "the darkness within",
+    "les ténèbres intérieures"
+   ],
+   [
+    "slumber party",
+    "🇺🇸 soirée pyjama"
+   ]
+  ],
+  "err": [
+   [
+    "*slumber in you",
+    "Tournure épique : slumbers within you."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Littéraire, typique des jeux et de la fantasy. SLUM-ber with-IN."
+ }
+});

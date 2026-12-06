@@ -158,6 +158,9 @@ const LINGALA = [
   {ln:"Biso", fr:"Nous (pronom personnel)", ex_ln:"Biso tozali awa.", ex_fr:"Nous sommes ici."},
   {ln:"Ezali na / Ezana", fr:"Qui sont dans / Qui existent dans", ex_ln:"Biloko ezana mokili.", ex_fr:"Les choses qui existent dans le monde."},
   {ln:"Mokili", fr:"Monde / Terre", ex_ln:"Biloko nyonso ya mokili.", ex_fr:"Toutes les choses du monde."},
+  // ── Session 6 décembre 2026 ──
+  {ln:"Kolata", fr:"S'habiller / Porter (un vêtement)", ex_ln:"Lata elamba, tozali kokende.", ex_fr:"Habille-toi, on y va."},
+  {ln:"Lisusu", fr:"Encore / De nouveau (avec te : ne… plus)", ex_ln:"Loba lisusu, nayoki malamu te.", ex_fr:"Répète, je n'ai pas bien entendu."},
 ];
 if(!LINGALA.length && typeof COURSE_LN !== 'undefined') LINGALA.push(...deckFromCourse(COURSE_LN, w => ({ ln: w[0], fr: w[1], ex_ln: w[2] || '', ex_fr: w[3] || '' })));
 
