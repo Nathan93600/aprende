@@ -1,5 +1,5 @@
 // ¡Aprende! Service Worker v15 — stale-while-revalidate for instant updates
-const CACHE_NAME = 'aprende-v91';
+const CACHE_NAME = 'aprende-v92';
 const ASSETS = [
   './',
   'index.html',
@@ -69,7 +69,8 @@ const ASSETS = [
 ];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  // cache: 'reload' : on ignore le cache HTTP du navigateur (sinon une ancienne version peut être reprise pendant 10 min)
+  e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(ASSETS.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -85,7 +86,8 @@ self.addEventListener('fetch', e => {
   e.respondWith(
     caches.open(CACHE_NAME).then(cache =>
       cache.match(e.request).then(cached => {
-        const fetchPromise = fetch(e.request).then(resp => {
+        // cache: 'no-cache' : le navigateur revérifie auprès du site (réponse légère si rien n'a changé)
+        const fetchPromise = fetch(e.request, { cache: 'no-cache' }).then(resp => {
           if (resp.ok && resp.type === 'basic') {
             cache.put(e.request, resp.clone());
           }
