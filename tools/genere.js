@@ -236,6 +236,8 @@ function serve() {
   return new Promise(res => { const s = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0]).replace(/^\/$/, '/index.html'));
     fs.readFile(f, (e, b) => { if(e) { r.writeHead(404); r.end(); } else { r.writeHead(200, { 'content-type': types[f.split('.').pop()] || 'application/octet-stream' }); r.end(b); } }); }).listen(0, () => res(s)); });
 }
+// Ta voix clonée sur les textes oraux : en pause (accent trop français). Remettre à true pour la réactiver.
+const MOI_VOIX = false;
 async function cmdVoix(args = []) {
   const redoStories = args.includes('--histoires');   // réenregistre toutes les répliques des histoires (une voix par personnage)
   let chromium; try { ({ chromium } = require('playwright')); } catch(e) { console.log(C.r('Playwright introuvable : NODE_PATH=$(npm root -g) node tools/genere.js voix')); return 1; }
@@ -255,7 +257,7 @@ async function cmdVoix(args = []) {
         const voice = who => vmap[who] != null ? vmap[who] : (fem(who) ? 1 : 0);
         const walk = steps => (steps || []).forEach(x => { if(x.type === 'line') add(x.text, voice(x.who), 1); else if(x.type === 'choice') (x.opts || []).forEach(o => { if(o.ok !== false) add(o.text, voice(x.who), 1); walk(o.then); }); });
         walk(s.steps); });
-      if(l === 'en' && typeof ORAL_IDIOMATIC !== 'undefined') Object.entries(ORAL_IDIOMATIC).forEach(([key, e]) => { if(e && e.audio) { add('[homme] ' + e.audio, 0); add('[femme] ' + e.audio, 1); if(key >= '2026-12-01') add('[moi] ' + e.audio, 4); } });   // textes oraux : voix homme et femme ; ta voix clonée (n° 4, ElevenLabs uniquement) à partir des rapports du 01/12/2026
+      if(l === 'en' && typeof ORAL_IDIOMATIC !== 'undefined') Object.entries(ORAL_IDIOMATIC).forEach(([key, e]) => { if(e && e.audio) { add('[homme] ' + e.audio, 0); add('[femme] ' + e.audio, 1); if(MOI_VOIX && key >= '2026-12-01') add('[moi] ' + e.audio, 4); } });   // textes oraux : voix homme et femme ; ta voix clonée (n° 4, ElevenLabs uniquement) à partir des rapports du 01/12/2026
       if(l === 'en' && typeof PRON_LESSONS !== 'undefined') PRON_LESSONS.forEach(x => (x.points || []).forEach(pt => (pt.ex || []).forEach(e => add(e[0]))));
       const course = l === 'es' ? COURSE_ES : COURSE_EN;
       (course.units || []).forEach(u => (u.w || []).forEach(w => { add(w[0]); add(w[2]); }));

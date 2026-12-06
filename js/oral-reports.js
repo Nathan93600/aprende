@@ -166,7 +166,8 @@ function oralTextsBadge() {
   el.textContent = n ? `${n} texte${n > 1 ? 's' : ''}` : 'Lecture';
 }
 // Voix de lecture des textes oraux : homme, femme, et ta propre voix (clone ElevenLabs)
-const OT_VOICES = [['homme', '🧔 Voix homme'], ['femme', '👩 Voix femme'], ['moi', '🎙️ Ma voix']];
+// ['moi', '🎙️ Ma voix'] : en pause (accent trop français)
+const OT_VOICES = [['homme', '🧔 Voix homme'], ['femme', '👩 Voix femme']];
 // Onglets « Expressions / Rythme » et lecture du texte par les voix
 function otView(btn, i) {
   const sec = btn.closest('.ot-section'); if(!sec) return;
