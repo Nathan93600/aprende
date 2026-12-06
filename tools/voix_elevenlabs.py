@@ -35,6 +35,12 @@ VOICES = {
 }
 MODEL = "eleven_flash_v2_5"
 COST_PER_CHAR = 0.5
+# ta voix clonée sonne beaucoup mieux en anglais avec Eleven v4 (langue forcée sur l'anglais)
+MODEL_FOR = {("en", 4): ("eleven_v4", 1.0)}
+
+
+def model_of(j):
+    return MODEL_FOR.get((j["l"], j["v"]), (MODEL, COST_PER_CHAR))
 FORMAT = "mp3_44100_128"
 WORKERS = 2          # le plan gratuit accepte 2 requêtes en même temps
 # voix_google.py saute un texte quand etat.json porte le nom de sa voix Google : on l'y inscrit
@@ -85,7 +91,7 @@ def load_jobs():
 
 
 def tag(j):
-    return f"{MODEL}:{VOICES[j['l']][j['v']]}"
+    return f"{model_of(j)[0]}:{VOICES[j['l']][j['v']]}"
 
 
 def read(p):
@@ -104,7 +110,7 @@ def save(state, state_el):
 
 def synth(key, job):
     url = f"{API}text-to-speech/{VOICES[job['l']][job['v']]}?output_format={FORMAT}"
-    payload = {"text": job["s"], "model_id": MODEL,
+    payload = {"text": job["s"], "model_id": model_of(job)[0], "language_code": job["l"],
                "voice_settings": {"stability": 0.5, "similarity_boost": 0.75, "speed": 1.0}}
     wait = 2
     for attempt in range(7):
@@ -136,7 +142,7 @@ def main():
 
     todo = [j for j in jobs if not (state_el.get(j["l"] + "/" + j["id"]) == tag(j) and os.path.exists(path(j)))]
     chars = sum(len(j["s"]) for j in todo)
-    cost = int(chars * COST_PER_CHAR) + 1
+    cost = int(sum(len(j["s"]) * model_of(j)[1] for j in todo)) + 1
     print(f"{len(jobs)} nouveaux textes (anglais et espagnol), {len(jobs) - len(todo)} déjà faits, {len(todo)} à générer "
           f"({chars} caractères, environ {cost} crédits).")
     if not todo:
