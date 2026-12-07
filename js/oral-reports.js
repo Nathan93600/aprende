@@ -152,7 +152,7 @@ function openOralTexts() {
       </summary>
       <div class="ot-body">
         ${hasCorr ? `<div class="ot-section"><div class="ot-label">✅ Texte corrigé <small>(Gemini)</small></div><div class="ot-text">${esc(r.corrected)}</div></div>` : hasIdio ? '' : '<div class="ot-section"><div class="ot-label dim">Pas de texte corrigé dans ce rapport</div></div>'}
-        ${hasIdio ? `<div class="ot-section"><div class="ot-label">💎 Version idiomatique <small>(génère)</small></div>${stressTxt ? `<div class="ot-tabs"><button class="ot-tab on" onclick="otView(this,0)">💎 Expressions</button><button class="ot-tab" onclick="otView(this,1)">🥁 Rythme</button></div>` : ''}<div class="ot-text idio">${idio}</div>${stressTxt ? `<div class="ot-text idio stress" hidden>${stressTxt}</div>` : ''}<div class="ot-label dim ot-hint">En gras : les expressions de tes cartes. Lis-le à voix haute.</div>${stressTxt ? '<div class="ot-label dim ot-hint" hidden>MAJUSCULES : la syllabe accentuée. Appuie dessus, glisse sur le reste.</div>' : ''}${audioTxt ? (OT_VOICES.some(v => hasRec(v[0])) ? `<div class="ot-audio"><button class="ot-play ot-speed" onclick="otSpeed(this)">${otSpeedLabel()}</button>${OT_VOICES.map(([v, lab]) => hasRec(v) ? `<button class="ot-play" onclick="otPlay(this,'${v}')" data-t="${esc(audioTxt).replace(/"/g, '&quot;')}">${lab}</button>` : '').join('')}</div>` : '<div class="ot-label dim">🔊 Voix : au prochain envoi des voix.</div>') : ''}</div>` : ''}
+        ${hasIdio ? `<div class="ot-section"><div class="ot-label">💎 Version idiomatique <small>(génère)</small></div>${stressTxt ? `<div class="ot-tabs"><button class="ot-tab on" onclick="otView(this,0)">💎 Expressions</button><button class="ot-tab" onclick="otView(this,1)">🥁 Rythme</button></div>` : ''}<div class="ot-text idio">${idio}</div>${stressTxt ? `<div class="ot-text idio stress" hidden>${stressTxt}</div>` : ''}<div class="ot-label dim ot-hint">En gras : les expressions de tes cartes. Lis-le à voix haute.</div>${stressTxt ? '<div class="ot-label dim ot-hint" hidden>MAJUSCULES : la syllabe accentuée. Appuie dessus, glisse sur le reste.</div>' : ''}${audioTxt ? (OT_VOICES.some(v => hasRec(v[0])) ? `<div class="ot-audio"><button class="ot-play ot-speed" onclick="otSpeed(this)">${otSpeedLabel()}</button>${OT_VOICES.map(([v, lab]) => hasRec(v) ? `<button class="ot-play" onclick="otPlay(this,'${v}')" data-t="${esc(audioTxt).replace(/"/g, '&quot;')}">${lab}</button>` : '').join('')}${OT_SEEK_HTML}</div>` : '<div class="ot-label dim">🔊 Voix : au prochain envoi des voix.</div>') : ''}</div>` : ''}
         ${r.priority ? `<div class="ot-section"><div class="ot-label">🎯 Priorité</div><div class="ot-text small">${esc(r.priority)}</div></div>` : ''}
         ${r.strengths && r.strengths.length ? `<div class="ot-section"><div class="ot-label">💪 Points forts</div><ul class="ot-ul">${r.strengths.map(s => `<li>${esc(s)}</li>`).join('')}</ul></div>` : ''}
       </div>
@@ -178,10 +178,51 @@ function otView(btn, i) {
 function otPlay(btn, v) {
   const playing = btn.classList.contains('on');
   document.querySelectorAll('.ot-play.on').forEach(b => b.classList.remove('on'));
+  document.querySelectorAll('.ot-seek').forEach(el => { el.hidden = true; });
   if(typeof _recAudio !== 'undefined' && _recAudio) { try { _recAudio.pause(); } catch(e) {} _recAudio = null; }
   if(playing) return;
-  const ok = playRecorded('en', '[' + v + '] ' + btn.dataset.t, 0.95 * otSpeedGet(), () => btn.classList.remove('on'));
-  if(ok) { btn.classList.add('on'); if(_recAudio) _recAudio.onended = () => btn.classList.remove('on'); }
+  const ok = playRecorded('en', '[' + v + '] ' + btn.dataset.t, 0.95 * otSpeedGet(), () => { btn.classList.remove('on'); otSeekHide(btn); });
+  if(ok) { btn.classList.add('on'); if(_recAudio) otSeekBind(btn, _recAudio); }
+}
+// Barre de lecture (comme un lecteur vidéo) : glisser pour avancer / reculer, ±5 s, pause
+const OT_SEEK_HTML = '<div class="ot-seek" hidden><button class="ot-skip" onclick="otSkip(this,-5)" aria-label="Reculer de 5 secondes">⟲ 5 s</button><button class="ot-pp" onclick="otPause(this)" aria-label="Pause">⏸</button><input type="range" class="ot-range" min="0" max="1000" value="0" step="1" oninput="otSeek(this)" aria-label="Position dans l\'audio"><span class="ot-time">0:00 / 0:00</span><button class="ot-skip" onclick="otSkip(this,5)" aria-label="Avancer de 5 secondes">5 s ⟳</button></div>';
+let _otSeekA = null, _otDragging = false;
+function otFmt(t) { t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); }
+function otSeekBox(el) { const box = el && el.closest('.ot-audio'); return box && box.querySelector('.ot-seek'); }
+function otSeekHide(btn) { const sk = otSeekBox(btn); if(sk) sk.hidden = true; }
+function otSeekUpdate(sk, a) {
+  if(!sk || !a) return;
+  const d = isFinite(a.duration) ? a.duration : 0, r = sk.querySelector('.ot-range');
+  if(r && !_otDragging) r.value = d ? Math.round(a.currentTime / d * 1000) : 0;
+  const t = sk.querySelector('.ot-time'); if(t) t.textContent = otFmt(a.currentTime) + ' / ' + otFmt(d);
+  const pp = sk.querySelector('.ot-pp'); if(pp) pp.textContent = a.paused ? '▶' : '⏸';
+}
+function otSeekBind(btn, a) {
+  const sk = otSeekBox(btn); if(!sk) return;
+  _otSeekA = a; a._otBtn = btn; sk.hidden = false; otSeekUpdate(sk, a);
+  const up = () => { if(_otSeekA === a) otSeekUpdate(sk, a); };
+  a.addEventListener('timeupdate', up); a.addEventListener('loadedmetadata', up); a.addEventListener('pause', up); a.addEventListener('play', up);
+  a.addEventListener('ended', () => { btn.classList.remove('on'); up(); });
+  const r = sk.querySelector('.ot-range');
+  if(r && !r._otBound) { r._otBound = true; r.addEventListener('pointerdown', () => { _otDragging = true; }); ['pointerup', 'change', 'touchend'].forEach(ev => r.addEventListener(ev, () => { _otDragging = false; })); }
+}
+function otSeek(r) {
+  const a = _otSeekA; if(!a || !isFinite(a.duration)) return;
+  a.currentTime = r.value / 1000 * a.duration; otSeekUpdate(otSeekBox(r), a);
+}
+function otSkip(b, s) {
+  const a = _otSeekA; if(!a) return;
+  a.currentTime = Math.min(Math.max(0, a.currentTime + s), isFinite(a.duration) ? a.duration : a.currentTime + s); otSeekUpdate(otSeekBox(b), a);
+}
+function otPause(b) {
+  const a = _otSeekA; if(!a) return;
+  if(a.paused) {
+    if(a.ended || (isFinite(a.duration) && a.currentTime >= a.duration)) a.currentTime = 0;
+    _recAudio = a; a.playbackRate = otSpeedGet();
+    const p = a.play(); if(p && p.catch) p.catch(() => {});
+    if(a._otBtn) a._otBtn.classList.add('on');
+  } else a.pause();
+  otSeekUpdate(otSeekBox(b), a);
 }
 // Vitesse de lecture des textes oraux (la hauteur de la voix ne change pas) : 1×, 0,85×, 0,75×
 const OT_SPEEDS = [1, 0.85, 0.75];
@@ -192,6 +233,7 @@ function otSpeed(btn) {
   try { localStorage.setItem('ot_speed', String(v)); } catch(e) {}
   document.querySelectorAll('.ot-speed').forEach(b => { b.textContent = otSpeedLabel(); });
   if(typeof _recAudio !== 'undefined' && _recAudio && document.querySelector('.ot-play.on')) _recAudio.playbackRate = v;
+  if(_otSeekA) _otSeekA.playbackRate = v;
 }
 
 // ── Suivi de l'oral : niveau rapport après rapport, régularité ──
