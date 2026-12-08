@@ -227,11 +227,11 @@ function buildDirectoryData(lang) {
       });
     });
   }
-  // 4. Cartes acquises (révisées 5 fois ou plus, intervalle ≥ 21 jours) : même règle que le compteur « Acquis »
+  // 4. Cartes acquises (prochaine révision dans 21 jours ou plus) : même règle que le compteur « Acquis » et le plan C1
   const frOf = {};
   [...sources.vocab, ...sources.journal, ...sources.courses].forEach(x => { const k = srsKey(lang, x.word); if(!frOf[k]) frOf[k] = x; });
   sources.mastered = Object.entries(srsData)
-    .filter(([k, c]) => c && c.lang === lang && c.reps >= 5 && c.interval >= 21)
+    .filter(([k, c]) => c && c.lang === lang && c.reps > 0 && c.interval >= 21)
     .map(([k, c]) => { const w = frOf[k]; return { word: w ? w.word : k.split(':').slice(1).join(':'), fr: w ? w.fr : '', srs: c, mastered: true }; });
   return sources;
 }
@@ -288,7 +288,7 @@ function filterDirectory() {
     box.innerHTML = '<div style="text-align:center;color:var(--muted);padding:2rem;font-size:.85rem">Aucun mot trouvé</div>';
     return;
   }
-  let html = `<div style="font-size:.72rem;color:var(--muted);margin-bottom:.6rem">${items.length} mot${items.length > 1 ? 's' : ''}${tab === 'mastered' ? ' acquis · revus 5 fois ou plus, prochaine révision dans 3 semaines ou plus' : ''}</div>`;
+  let html = `<div style="font-size:.72rem;color:var(--muted);margin-bottom:.6rem">${items.length} mot${items.length > 1 ? 's' : ''}${tab === 'mastered' ? ' acquis · prochaine révision dans 3 semaines ou plus' : ''}</div>`;
   const dirLang = srsState.lang || currentLang || 'es';
   window._dirItems = items;
   items.forEach((w, wi) => {
@@ -495,7 +495,7 @@ function srsBuildQueue(lang) {
     dueC: learnNow.length + reviews.length + learnLater.length,
     learnC: learnNow.length + learnLater.length,
     buried, newLeft: Math.max(0, news.length - picked.length - buried),
-    mastered: entries.filter(e => e.reps >= 5 && e.interval >= 21).length,
+    mastered: entries.filter(e => e.reps > 0 && e.interval >= 21).length,   // même règle que le plan C1
     leeches: entries.filter(e => e.leech).length,
     conjWaiting: cj ? cj.waiting : 0,
     extraWaiting: xq ? xq.waiting : 0,

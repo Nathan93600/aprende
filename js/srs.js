@@ -360,7 +360,7 @@ function showSRSCalendar() {
     .filter(([k, c]) => c.lang === lang && c.reps === 0 && (!filter || filter.has(k)))
     .map(([k, c]) => ({ key: k, word: k.split(':').slice(1).join(':') }));
   const mastered = Object.entries(data)
-    .filter(([k, c]) => c.lang === lang && c.reps >= 5 && c.interval >= 21 && (!filter || filter.has(k)));
+    .filter(([k, c]) => c.lang === lang && c.reps > 0 && c.interval >= 21 && (!filter || filter.has(k)));
 
   const bucketColors = {
     'Aujourd\'hui': { c: 'var(--error)', bg: 'rgba(255,23,68,.12)', bd: 'rgba(255,23,68,.35)' },

@@ -79,7 +79,7 @@ Autres éléments de l'écran :
 - **suivi de l'oral** : dans « Mes textes oraux » et le tableau C1, la courbe du niveau de chaque rapport (objectif C1) et la régularité (dernier vocal, vocaux sur 30 jours) ; à l'ouverture, un rappel si aucun vocal depuis 7 jours, avec un bouton vers les consignes Gemini ;
 - **lissage de la charge** (réglage « 📉 Charge max / jour », 100 par défaut, 0 = désactivé) : l'appli regarde les 7 prochains jours ; si un jour dépasse la charge max (révisions de mots + cartes en plus + conjugaison), les nouvelles cartes du jour sont coupées ; s'il en approche (80 %), elles sont divisées par deux. La ligne d'aide l'indique (« 📉 lissage : 112 cartes prévues jeudi ») ;
 - **⏱️ séance mixte** (carte de l'accueil, et bouton du rappel d'ouverture) : 15 minutes, l'espagnol d'abord puis l'anglais, le temps partagé selon ce qu'il reste dans chaque langue (au moins un quart chacune). Une langue finie plus tôt laisse son temps à l'autre. Bandeau avec le temps restant, bouton « Arrêter », bilan à la fin ;
-- le compteur **✨ Acquis** ouvre l'annuaire sur l'onglet « Acquis » : les cartes revues 5 fois ou plus dont l'intervalle atteint 3 semaines, avec la date de leur prochain passage ;
+- le compteur **✨ Acquis** ouvre l'annuaire sur l'onglet « Acquis » : les cartes dont la prochaine révision est dans 3 semaines ou plus (même règle que le plan C1), avec la date de leur prochain passage ;
 - **↶** annule la dernière note ; **📊** statistiques ; **📅** planning des révisions à venir ;
   **📖** annuaire de tous les mots, avec filtres par source (vocabulaire, journal, cours) ;
 - **Simulation** : un jour = 3 secondes, pour voir l'algorithme travailler ;
