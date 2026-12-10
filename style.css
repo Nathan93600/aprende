@@ -1,3 +1,4 @@
+[hidden] { display: none !important; }   /* l'attribut hidden doit toujours masquer, même avec un display:flex dans une classe */
 /* ¡Aprende! — Styles */
 
 :root {
@@ -2722,6 +2723,7 @@ body.pop .ot-text.idio.stress b { background: none; padding: 0; font-weight: 800
 .dir-ivl { font-size: .7rem; font-weight: 700; color: var(--muted); white-space: nowrap; }
 /* Mode rattrapage */
 .fx-catchup { margin: .6rem 0 .2rem; padding: .7rem .85rem; border-radius: 16px; border: 2px dashed color-mix(in srgb, var(--tx, #fff) 30%, transparent); display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .7rem; font-size: .8rem; color: var(--tx, var(--text)); }
+.fx-catchup[hidden] { display: none; }   /* sinon display:flex garde le bandeau visible (et périmé) */
 .fx-catchup.on { border: 2.5px solid var(--ink, #000); background: var(--mint, #9be8b0); color: #10301c; box-shadow: 0 3px 0 var(--ink, #000); }
 .fx-catchup-t { font-weight: 900; font-size: .9rem; width: 100%; }
 .fx-catchup-d { flex: 1; min-width: 12rem; line-height: 1.4; }

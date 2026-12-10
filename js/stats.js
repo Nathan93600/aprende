@@ -720,7 +720,7 @@ function srsMigrateAllToFsrs() {
 function srsCatchupBanner(st) {
   const el = document.getElementById('srs-catchup'); if(!el) return;
   const lang = srsState.lang;
-  if(srsState.sessionFilter || !st) { el.hidden = true; return; }
+  if(srsState.sessionFilter || !st) { el.hidden = true; el.innerHTML = ''; return; }
   if(st.catchup) {
     const left = st.overdue, days = Math.max(1, Math.ceil(left / SRS_CATCHUP.perDay));
     el.className = 'fx-catchup on';
@@ -732,5 +732,5 @@ function srsCatchupBanner(st) {
     el.className = 'fx-catchup';
     el.innerHTML = `<div class="fx-catchup-d">🛟 <strong>${st.overdue}</strong> cartes en retard.</div><button class="fx-catchup-b" onclick="srsCatchupSet('${lang}', true)">Activer le rattrapage</button>`;
     el.hidden = false;
-  } else el.hidden = true;
+  } else { el.hidden = true; el.innerHTML = ''; el.className = 'fx-catchup'; }
 }
