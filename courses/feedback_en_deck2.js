@@ -6807,3 +6807,1629 @@ Object.assign(CRS_FB.en, {
   "tip": "🇺🇸🇬🇧 Littéraire, typique des jeux et de la fantasy. SLUM-ber with-IN."
  }
 });
+
+// ── Génère du 11/12/2026 ──
+Object.assign(CRS_FB.en, {
+ "officially released on PC": {
+  "alt": [
+   [
+    "officially out on PC"
+   ],
+   [
+    "the PC version dropped",
+    "familier"
+   ],
+   [
+    "release date",
+    "date de sortie"
+   ]
+  ],
+  "err": [
+   [
+    "*officially out of PC",
+    "Sorti sur une plateforme : out / released ON PC."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Release = sortie (jeu, film). Out tout court à l'oral : it's out on PC."
+ },
+ "six months or something": {
+  "alt": [
+   [
+    "or so",
+    "environ (après un chiffre)"
+   ],
+   [
+    "give or take",
+    "à peu près"
+   ],
+   [
+    "-ish",
+    "six-ish months, familier"
+   ]
+  ],
+  "err": [
+   [
+    "*six months and something",
+    "Approximation : or something, or so."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Or something = ou un truc du genre, très oral. Or so = environ, plus neutre."
+ },
+ "unofficial port": {
+  "alt": [
+   [
+    "fan-made port"
+   ],
+   [
+    "port",
+    "portage, adaptation sur une autre machine"
+   ],
+   [
+    "to port a game",
+    "porter un jeu"
+   ]
+  ],
+  "err": [
+   [
+    "*unofficial portage",
+    "Portage = port en anglais."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Port = version d'un jeu adaptée à une autre plateforme."
+ },
+ "to be worth doing something": {
+  "alt": [
+   [
+    "it's worth it",
+    "ça vaut le coup"
+   ],
+   [
+    "worth a shot",
+    "ça vaut le coup d'essayer"
+   ],
+   [
+    "not worth the hassle",
+    "pas la peine de se compliquer"
+   ]
+  ],
+  "err": [
+   [
+    "*it's worth to wait",
+    "Worth + -ing : worth waiting."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 It's worth + -ing. Worth = WURTH (TH soufflé)."
+ },
+ "The Game Awards": {
+  "alt": [
+   [
+    "awards show",
+    "cérémonie de récompenses"
+   ],
+   [
+    "reveal",
+    "annonce d'un jeu"
+   ],
+   [
+    "world premiere",
+    "première mondiale"
+   ]
+  ],
+  "err": [
+   [
+    "*the Games Award",
+    "Le S est sur Awards : The Game Awards."
+   ]
+  ],
+  "tip": "🇺🇸 Cérémonie annuelle du jeu vidéo, pleine d'annonces (reveals)."
+ },
+ "console-exclusive (at launch)": {
+  "alt": [
+   [
+    "timed exclusive",
+    "exclusivité temporaire"
+   ],
+   [
+    "at launch",
+    "au lancement"
+   ],
+   [
+    "day one",
+    "dès la sortie"
+   ]
+  ],
+  "err": [
+   [
+    "*exclusive console",
+    "Ordre anglais : console-exclusive."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Timed exclusive = exclusivité limitée dans le temps."
+ },
+ "to run smoothly": {
+  "alt": [
+   [
+    "run well"
+   ],
+   [
+    "frame drops",
+    "chutes de fps"
+   ],
+   [
+    "stutter",
+    "saccader"
+   ]
+  ],
+  "err": [
+   [
+    "*the game works really fine",
+    "Pour un jeu sur une machine : it runs smoothly."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Run = tourner (logiciel). Smoothly = SMOOTH-lee, TH sonore."
+ },
+ "there are two subjects": {
+  "alt": [
+   [
+    "there are two things"
+   ],
+   [
+    "two topics"
+   ]
+  ],
+  "err": [
+   [
+    "*there's two subject",
+    "Pluriel : there ARE two subjectS (le S final se prononce)."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 À l'oral, les natifs disent souvent there's two… mais garde there are : c'est la forme correcte."
+ },
+ "has been out for more than two weeks": {
+  "alt": [
+   [
+    "came out two weeks ago",
+    "prétérit + ago"
+   ],
+   [
+    "since December 1st",
+    "since + date"
+   ]
+  ],
+  "err": [
+   [
+    "*since more than two weeks",
+    "Durée chiffrée : for. Since + point de départ."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Depuis + durée = for. Depuis + date = since."
+ },
+ "the game isn't officially out": {
+  "alt": [
+   [
+    "hasn't been officially released"
+   ],
+   [
+    "hasn't come out yet"
+   ]
+  ],
+  "err": [
+   [
+    "*hasn't be officially out",
+    "Après has/hasn't : been. Plus simple : isn't out."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Be out = être sorti (jeu, film, album)."
+ },
+ "I can still play it": {
+  "alt": [
+   [
+    "I can play it anyway"
+   ],
+   [
+    "still",
+    "quand même, toujours"
+   ]
+  ],
+  "err": [
+   [
+    "*I can still playing it",
+    "Après can : base verbale (play)."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Modal (can, could, will, must) + base verbale, jamais -ing."
+ },
+ "whereas I couldn't": {
+  "alt": [
+   [
+    "while I couldn't"
+   ],
+   [
+    "but I couldn't"
+   ]
+  ],
+  "err": [
+   [
+    "*but me, I could not",
+    "Pas de « me » en tête comme en français : whereas / while I couldn't."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Whereas = alors que (contraste). Wair-AZ."
+ },
+ "I'm going to play it": {
+  "alt": [
+   [
+    "I'll play it"
+   ],
+   [
+    "I'm gonna play it",
+    "oral 🇺🇸"
+   ]
+  ],
+  "err": [
+   [
+    "*I'm going to playing it",
+    "Be going to + base verbale."
+   ]
+  ],
+  "tip": "🇺🇸 Gonna = going to à l'oral : I'm gonna play it."
+ },
+ "there's no real number one or number two": {
+  "alt": [
+   [
+    "number one",
+    "le n° 1 d'un classement"
+   ],
+   [
+    "top spot",
+    "la première place"
+   ]
+  ],
+  "err": [
+   [
+    "*top one or top two",
+    "Classement : number one / number two."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 My number one = mon préféré absolu. Top five = les cinq premiers."
+ },
+ "my unranked top five": {
+  "alt": [
+   [
+    "in no particular order",
+    "sans ordre particulier"
+   ],
+   [
+    "unranked",
+    "non classé"
+   ],
+   [
+    "ranked",
+    "classé"
+   ]
+  ],
+  "err": [
+   [
+    "*my top not in order",
+    "En un mot : unranked, ou in no particular order."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Unranked = un-RANKT. In no particular order = la formule figée."
+ },
+ "was added as a DLC fighter": {
+  "alt": [
+   [
+    "roster",
+    "liste des personnages jouables"
+   ],
+   [
+    "DLC fighter"
+   ],
+   [
+    "guest character",
+    "personnage invité"
+   ]
+  ],
+  "err": [
+   [
+    "*was a playable character in DLC",
+    "Jargon des jeux de combat : DLC fighter."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Fighter = combattant jouable. The roster = la liste des combattants."
+ },
+ "franchise / series": {
+  "alt": [
+   [
+    "series",
+    "série, saga"
+   ],
+   [
+    "IP",
+    "propriété intellectuelle (jargon)"
+   ],
+   [
+    "installment",
+    "épisode d'une série"
+   ]
+  ],
+  "err": [
+   [
+    "*license",
+    "Faux ami : license = permis, licence d'utilisation. Une saga = franchise / series."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Franchise = FRAN-chyze. The Final Fantasy series = la saga Final Fantasy."
+ },
+ "to give something a try": {
+  "alt": [
+   [
+    "give it a shot"
+   ],
+   [
+    "try it out"
+   ],
+   [
+    "give it a go",
+    "🇬🇧"
+   ]
+  ],
+  "err": [
+   [
+    "*make a try",
+    "On dit give sth a try."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Give it a try! = essaie ! Très courant à l'oral."
+ },
+ "main character / main": {
+  "alt": [
+   [
+    "protagonist",
+    "protagoniste"
+   ],
+   [
+    "my main",
+    "mon perso principal (jeux de combat)"
+   ],
+   [
+    "to main a character",
+    "jouer principalement un perso"
+   ]
+  ],
+  "err": [
+   [
+    "*principal character",
+    "Principal = directeur d'école. Main character."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 I main Joker = je joue principalement Joker. Main character energy = argot."
+ },
+ "a game that I played three years ago": {
+  "alt": [
+   [
+    "back in 2022",
+    "en 2022 (déjà loin)"
+   ],
+   [
+    "picked up",
+    "commencé (un jeu)"
+   ]
+  ],
+  "err": [
+   [
+    "*that I have played three years ago",
+    "Ago = moment passé : prétérit."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Ago, yesterday, in 2022, when I was… : toujours le prétérit."
+ },
+ "I discovered this game": {
+  "alt": [
+   [
+    "came across",
+    "tomber sur"
+   ],
+   [
+    "stumbled upon",
+    "découvrir par hasard"
+   ]
+  ],
+  "err": [
+   [
+    "*I have discovered this game",
+    "Récit au passé : prétérit."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Discovered = dih-SKUV-erd."
+ },
+ "during the 2019 Game Awards": {
+  "alt": [
+   [
+    "at the Game Awards"
+   ],
+   [
+    "TGA",
+    "abréviation"
+   ],
+   [
+    "was revealed",
+    "a été dévoilé"
+   ]
+  ],
+  "err": [
+   [
+    "*the 2019 Games Award",
+    "Le S est sur Awards."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 L'année se place avant le nom : the 2019 Game Awards."
+ },
+ "I played as Joker": {
+  "alt": [
+   [
+    "play as sb",
+    "incarner un personnage"
+   ],
+   [
+    "pick",
+    "choisir (un perso)"
+   ]
+  ],
+  "err": [
+   [
+    "*I had played the game as Joker",
+    "Pas de plus-que-parfait sans raison : prétérit."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Play AS a character = jouer un personnage."
+ },
+ "this has become": {
+  "alt": [
+   [
+    "it's turned into"
+   ],
+   [
+    "it ended up being",
+    "ça a fini par être"
+   ]
+  ],
+  "err": [
+   [
+    "*this has became",
+    "Has + participe passé : become (become, became, become)."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Become → became → become : le participe est identique à la base."
+ },
+ "one of my favorite games": {
+  "alt": [
+   [
+    "one of my all-time favorites"
+   ],
+   [
+    "of all time",
+    "de tous les temps"
+   ]
+  ],
+  "err": [
+   [
+    "*one of my favorite game",
+    "One of my + pluriel : games."
+   ]
+  ],
+  "tip": "🇺🇸 favorite / 🇬🇧 favourite. One of + pluriel, toujours."
+ },
+ "there isn't any franchise": {
+  "alt": [
+   [
+    "there's no other series like it"
+   ],
+   [
+    "nothing else comes close",
+    "rien ne lui arrive à la cheville"
+   ]
+  ],
+  "err": [
+   [
+    "*there is not any license game",
+    "Saga = franchise / series, pas license."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 There isn't any + nom = there's no + nom."
+ },
+ "I used to play the game every day": {
+  "alt": [
+   [
+    "I'd play",
+    "would + base, habitude passée"
+   ],
+   [
+    "I was hooked on it",
+    "j'étais accro"
+   ]
+  ],
+  "err": [
+   [
+    "*I was playing the game every day",
+    "Habitude passée terminée : used to play."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Used to = YOOS-tuh à l'oral."
+ },
+ "I've put over 300 hours into Sonic Generations": {
+  "alt": [
+   [
+    "put hours into a game",
+    "passer des heures sur un jeu"
+   ],
+   [
+    "sink hours into",
+    "engloutir des heures dans"
+   ],
+   [
+    "clock 300 hours",
+    "cumuler 300 heures"
+   ]
+  ],
+  "err": [
+   [
+    "*I have played it for more than 300 hours",
+    "Correct mais lourd. Jargon : put 300 hours into."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Over = plus de (over 300 hours)."
+ },
+ "the first and third Dark Souls games": {
+  "alt": [
+   [
+    "entry",
+    "épisode d'une série"
+   ],
+   [
+    "installment",
+    "volet"
+   ]
+  ],
+  "err": [
+   [
+    "*Dark Souls one and three",
+    "Compréhensible, mais the first and third… est plus fluide."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Entry / installment = un épisode d'une saga."
+ },
+ "massive crossover": {
+  "alt": [
+   [
+    "crossover",
+    "rencontre d'univers"
+   ],
+   [
+    "all-star",
+    "qui réunit les stars"
+   ]
+  ],
+  "err": [
+   [
+    "*a big mix of licenses",
+    "Saga = franchise ; mélange d'univers = crossover."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Massive = énorme (familier). MASS-iv."
+ },
+ "online mode": {
+  "alt": [
+   [
+    "multiplayer",
+    "multijoueur"
+   ],
+   [
+    "single-player",
+    "solo"
+   ],
+   [
+    "co-op",
+    "coopération"
+   ]
+  ],
+  "err": [
+   [
+    "*online mod",
+    "Mode (MOHD) ≠ mod (modification par des fans)."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 A mod = modification créée par des joueurs."
+ },
+ "I played the game as a teenager": {
+  "alt": [
+   [
+    "back in my teens"
+   ],
+   [
+    "as a kid",
+    "enfant"
+   ]
+  ],
+  "err": [
+   [
+    "*I have played the game as a teenager",
+    "Période révolue : prétérit."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 As a teenager = pendant mon adolescence."
+ },
+ "a Final Fantasy fan": {
+  "alt": [
+   [
+    "a die-hard fan",
+    "un fan inconditionnel"
+   ],
+   [
+    "a huge fan"
+   ]
+  ],
+  "err": [
+   [
+    "*a Final Fantasy's fan",
+    "Nom propre complément d'un nom : pas de 's."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 A Sonic fan, a Persona fan : le nom propre sert d'adjectif."
+ },
+ "even though I'm not..., I'm like": {
+  "alt": [
+   [
+    "although"
+   ],
+   [
+    "even if",
+    "même si (hypothèse)"
+   ]
+  ],
+  "err": [
+   [
+    "*even though I'm not…, but I'm…",
+    "Jamais but après even though."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Even though = EE-vun THOH, deux mots."
+ },
+ "my friend recommended this game to me": {
+  "alt": [
+   [
+    "recommend sth to sb"
+   ],
+   [
+    "get sb into sth",
+    "faire découvrir"
+   ]
+  ],
+  "err": [
+   [
+    "*my friend has recommended me this game",
+    "Recommend sth TO sb, et prétérit pour un récit."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Recommend = rek-uh-MEND, un seul C, deux M."
+ },
+ "I mentioned it earlier": {
+  "alt": [
+   [
+    "like I said"
+   ],
+   [
+    "as I said earlier"
+   ]
+  ],
+  "err": [
+   [
+    "*I have mentioned it earlier",
+    "Earlier = moment passé : prétérit."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Earlier, ago, yesterday : prétérit."
+ },
+ "many video game franchises": {
+  "alt": [
+   [
+    "tons of",
+    "plein de"
+   ],
+   [
+    "a slew of",
+    "une flopée de"
+   ]
+  ],
+  "err": [
+   [
+    "*many video game license",
+    "Franchises, au pluriel."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Video game reste au singulier devant le nom : video game franchises."
+ },
+ "out of all the multiplayer games I've played": {
+  "alt": [
+   [
+    "of all the…"
+   ],
+   [
+    "among all the…"
+   ]
+  ],
+  "err": [
+   [
+    "*out of multiplayer games I have played",
+    "Ajoute all the et contracte : out of all the games I've played."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Out of = parmi (sélection)."
+ },
+ "right now, I'm mostly playing Valorant": {
+  "alt": [
+   [
+    "these days",
+    "ces temps-ci"
+   ],
+   [
+    "mostly",
+    "surtout"
+   ]
+  ],
+  "err": [
+   [
+    "*currently I'm playing Valorant online",
+    "Plus oral : right now ; online est redondant."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Mostly = MOHST-lee."
+ },
+ "to rage / to tilt": {
+  "alt": [
+   [
+    "tilted",
+    "énervé, déstabilisé (gaming)"
+   ],
+   [
+    "rage quit",
+    "quitter la partie de rage"
+   ],
+   [
+    "lose one's cool"
+   ]
+  ],
+  "err": [
+   [
+    "*to be in rage",
+    "On dit to rage, ou to be tilted."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Tilt vient du poker. Rage quit = quitter sur un coup de colère."
+ },
+ "to grind (a game)": {
+  "alt": [
+   [
+    "grind ranked",
+    "enchaîner les parties classées"
+   ],
+   [
+    "the grind",
+    "l'effort répétitif"
+   ]
+  ],
+  "err": [
+   [
+    "*to grind at a game",
+    "Grind + jeu, sans préposition."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Grind → ground → ground. GRYND."
+ },
+ "competitive shooter": {
+  "alt": [
+   [
+    "FPS",
+    "first-person shooter"
+   ],
+   [
+    "tactical shooter",
+    "jeu de tir tactique"
+   ],
+   [
+    "go-to",
+    "de référence"
+   ]
+  ],
+  "err": [
+   [
+    "*competition shooter",
+    "Adjectif : competitive."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Shooter = jeu de tir. Competitive = kum-PET-ih-tiv."
+ },
+ "to burn out on a game": {
+  "alt": [
+   [
+    "burnout",
+    "épuisement"
+   ],
+   [
+    "get sick of"
+   ],
+   [
+    "lose interest in"
+   ]
+  ],
+  "err": [
+   [
+    "*to be burned of a game",
+    "Burn out ON a game."
+   ]
+  ],
+  "tip": "🇺🇸 burned out / 🇬🇧 burnt out."
+ },
+ "I also forgot about multiplayer games": {
+  "alt": [
+   [
+    "slip my mind",
+    "m'échapper"
+   ],
+   [
+    "too",
+    "aussi, en fin de phrase"
+   ]
+  ],
+  "err": [
+   [
+    "*I forgot also about",
+    "Also avant le verbe : I also forgot."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Also avant le verbe, too en fin de phrase."
+ },
+ "I played a lot of League of Legends": {
+  "alt": [
+   [
+    "a ton of",
+    "énormément de"
+   ],
+   [
+    "a lot of"
+   ]
+  ],
+  "err": [
+   [
+    "*I had played a lot League",
+    "Prétérit, et a lot OF."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 A lot + nom : a lot OF. A lot seul en fin : I played a lot."
+ },
+ "between the ages of 13 and 16": {
+  "alt": [
+   [
+    "from 13 to 16"
+   ],
+   [
+    "in my early teens",
+    "au début de mon adolescence"
+   ]
+  ],
+  "err": [
+   [
+    "*between 13 and 16 years old",
+    "Between the ages of 13 and 16."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Years old se met après un seul chiffre : I was 13 years old."
+ },
+ "I played Call of Duty: Black Ops 3": {
+  "alt": [
+   [
+    "back then",
+    "à l'époque"
+   ],
+   [
+    "I was big on",
+    "j'étais à fond sur"
+   ]
+  ],
+  "err": [
+   [
+    "*I had played Call of Duty",
+    "Pas de plus-que-parfait pour une liste au passé."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Play + nom du jeu, sans préposition : I played Valorant."
+ },
+ "impound": {
+  "alt": [
+   [
+    "impound lot",
+    "🇺🇸 la fourrière"
+   ],
+   [
+    "car pound",
+    "🇬🇧 la fourrière"
+   ],
+   [
+    "get towed",
+    "se faire embarquer par la dépanneuse"
+   ]
+  ],
+  "err": [
+   [
+    "*search for the impound (pour fouiller)",
+    "Search the impound = la fouiller. Search for = chercher où elle est."
+   ]
+  ],
+  "tip": "🇺🇸 Nom : IM-pownd. Verbe : im-POWND (my car got impounded)."
+ },
+ "a sink": {
+  "alt": [
+   [
+    "kitchen sink",
+    "évier"
+   ],
+   [
+    "bathroom sink",
+    "🇺🇸 lavabo"
+   ],
+   [
+    "everything but the kitchen sink",
+    "absolument tout"
+   ]
+  ],
+  "err": [
+   [
+    "*a sink (pour couler)",
+    "Le verbe sink = couler (sink, sank, sunk)."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 SINK, i court. It's starting to sink in = je commence à réaliser."
+ },
+ "plunger": {
+  "alt": [
+   [
+    "clogged",
+    "bouché"
+   ],
+   [
+    "to plunge",
+    "plonger ; déboucher à la ventouse"
+   ],
+   [
+    "take the plunge",
+    "se jeter à l'eau"
+   ]
+  ],
+  "err": [
+   [
+    "*plonger",
+    "PLUN-jer : le g se dit dj."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Clogged / blocked (🇬🇧) = bouché."
+ },
+ "pay rent": {
+  "alt": [
+   [
+    "make rent",
+    "🇺🇸 réussir à payer son loyer"
+   ],
+   [
+    "rent is due",
+    "le loyer est à payer"
+   ],
+   [
+    "rent-free",
+    "sans loyer"
+   ]
+  ],
+  "err": [
+   [
+    "*pay a rent",
+    "Pay rent / pay the rent, sans a."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Rent = loyer, indénombrable ici."
+ },
+ "nasty": {
+  "alt": [
+   [
+    "gross",
+    "dégoûtant"
+   ],
+   [
+    "get nasty",
+    "tourner mal"
+   ],
+   [
+    "a nasty piece of work",
+    "🇬🇧 un sale type"
+   ]
+  ],
+  "err": [
+   [
+    "*nasty (toujours négatif)",
+    "Argot 🇺🇸 : that dunk was nasty = impressionnant."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 NAS-tee, a de cat."
+ },
+ "wrench": {
+  "alt": [
+   [
+    "adjustable wrench",
+    "clé à molette"
+   ],
+   [
+    "throw a wrench in the works",
+    "🇺🇸 mettre des bâtons dans les roues"
+   ],
+   [
+    "wrench your ankle",
+    "se tordre la cheville"
+   ]
+  ],
+  "err": [
+   [
+    "*wrench (avec le w)",
+    "W muet : RENCH."
+   ]
+  ],
+  "tip": "🇺🇸 wrench / 🇬🇧 spanner. Gut-wrenching = déchirant."
+ },
+ "mortgage": {
+  "alt": [
+   [
+    "take out a mortgage",
+    "contracter un prêt"
+   ],
+   [
+    "pay off the mortgage",
+    "rembourser son crédit"
+   ],
+   [
+    "down payment",
+    "🇺🇸 apport"
+   ]
+  ],
+  "err": [
+   [
+    "*mort-gage",
+    "T muet : MOR-gij."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Mortgage rate = taux du crédit immobilier."
+ },
+ "locked out of": {
+  "alt": [
+   [
+    "lock sb out",
+    "enfermer quelqu'un dehors"
+   ],
+   [
+    "locked out of my account",
+    "bloqué hors de mon compte"
+   ],
+   [
+    "lockout",
+    "lock-out ; blocage"
+   ]
+  ],
+  "err": [
+   [
+    "*locked out on",
+    "Locked out OF."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Locked = LAHKT, une syllabe."
+ },
+ "cramped": {
+  "alt": [
+   [
+    "cramped for space",
+    "qui manque de place"
+   ],
+   [
+    "a cramp",
+    "une crampe"
+   ],
+   [
+    "cramp sb's style",
+    "gêner quelqu'un"
+   ]
+  ],
+  "err": [
+   [
+    "*cramp-ed",
+    "Une syllabe : KRAMPT."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Cramped conditions = vivre à l'étroit."
+ },
+ "get stood up": {
+  "alt": [
+   [
+    "stand sb up",
+    "poser un lapin à quelqu'un"
+   ],
+   [
+    "no-show",
+    "personne qui ne vient pas"
+   ],
+   [
+    "ghost sb",
+    "disparaître sans répondre"
+   ]
+  ],
+  "err": [
+   [
+    "*get stand up",
+    "Participe : stood (stand, stood, stood)."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Stood up se lie : STOO-dup."
+ },
+ "walk out on sb": {
+  "alt": [
+   [
+    "walk out",
+    "partir d'un coup ; faire grève"
+   ],
+   [
+    "walk away from",
+    "renoncer à"
+   ]
+  ],
+  "err": [
+   [
+    "*walk out sb",
+    "Avec on : walk out ON sb."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 L muet dans walk : WAWK."
+ },
+ "hang out with sb": {
+  "alt": [
+   [
+    "a hangout",
+    "un lieu où on traîne"
+   ],
+   [
+    "wanna hang?",
+    "🇺🇸 on se voit ?"
+   ],
+   [
+    "hang on",
+    "attends"
+   ]
+  ],
+  "err": [
+   [
+    "*I hanged out",
+    "Hang out → hung out. Hanged = pendu."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Hung out se lie : HUNG-GOWT."
+ },
+ "grab sth off sth": {
+  "alt": [
+   [
+    "grab sth off sb",
+    "🇬🇧 arracher à quelqu'un (🇺🇸 from)"
+   ],
+   [
+    "grab a bite",
+    "manger un morceau"
+   ],
+   [
+    "up for grabs",
+    "à prendre"
+   ]
+  ],
+  "err": [
+   [
+    "*grab off sth",
+    "L'objet vient avant off : grab the keys off the table."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Grab off se lie : GRA-BAWF."
+ },
+ "trench": {
+  "alt": [
+   [
+    "in the trenches",
+    "en première ligne, au charbon"
+   ],
+   [
+    "trench warfare",
+    "guerre de tranchées"
+   ],
+   [
+    "trench coat",
+    "trench"
+   ]
+  ],
+  "err": [
+   [
+    "*trench / wrench / drench",
+    "Trench = tranchée ; wrench = clé ; drench = tremper."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 TRENCH, le t se prononce."
+ },
+ "wreck": {
+  "alt": [
+   [
+    "to wreck",
+    "démolir, bousiller"
+   ],
+   [
+    "wrecked",
+    "crevé ; 🇬🇧 bourré"
+   ],
+   [
+    "a nervous wreck",
+    "une boule de nerfs"
+   ],
+   [
+    "shipwreck",
+    "naufrage"
+   ]
+  ],
+  "err": [
+   [
+    "*to wrecked",
+    "Le verbe : to wreck. Wrecked = passé, participe ou adjectif."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 REK, w muet. We got wrecked = on s'est fait laminer (gaming)."
+ },
+ "battered": {
+  "alt": [
+   [
+    "beat-up",
+    "🇺🇸 déglingué"
+   ],
+   [
+    "battered and bruised",
+    "couvert de coups"
+   ],
+   [
+    "battered fish",
+    "poisson pané"
+   ]
+  ],
+  "err": [
+   [
+    "*batted",
+    "Battered = BA-derd (T battu)."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Battered and bruised = laminé, physiquement ou moralement."
+ },
+ "bruised": {
+  "alt": [
+   [
+    "a bruise",
+    "un bleu"
+   ],
+   [
+    "bruised ego",
+    "amour-propre blessé"
+   ],
+   [
+    "banged up",
+    "🇺🇸 amoché"
+   ]
+  ],
+  "err": [
+   [
+    "*brui-sed",
+    "Une syllabe : BROOZD."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Ui = « ou », s = Z."
+ },
+ "oblivion": {
+  "alt": [
+   [
+    "oblivious (to)",
+    "inconscient de, qui ne remarque pas"
+   ],
+   [
+    "fade into oblivion",
+    "tomber dans l'oubli"
+   ]
+  ],
+  "err": [
+   [
+    "*oubli = forgetting",
+    "Tomber dans l'oubli = fade into oblivion."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 uh-BLIV-ee-un. Oblivious est très courant à l'oral."
+ },
+ "wisp": {
+  "alt": [
+   [
+    "wispy",
+    "fin, vaporeux"
+   ],
+   [
+    "will-o'-the-wisp",
+    "feu follet ; chimère"
+   ]
+  ],
+  "err": [
+   [
+    "*whisp",
+    "Pas de h : wisp."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 WISP, sp final bien net."
+ },
+ "makeover": {
+  "alt": [
+   [
+    "give sth a makeover",
+    "relooker"
+   ],
+   [
+    "glow-up",
+    "argot : transformation en mieux"
+   ],
+   [
+    "facelift",
+    "rénovation légère"
+   ]
+  ],
+  "err": [
+   [
+    "*make over (en deux mots)",
+    "Le nom s'écrit en un mot : makeover."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 MAYK-oh-ver, accent sur MAKE."
+ },
+ "deceptive": {
+  "alt": [
+   [
+    "looks can be deceiving",
+    "🇺🇸 il ne faut pas se fier aux apparences"
+   ],
+   [
+    "deceptively simple",
+    "faussement simple"
+   ],
+   [
+    "deceive",
+    "tromper"
+   ]
+  ],
+  "err": [
+   [
+    "*deceptive = décevant",
+    "Faux ami : décevant = disappointing."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 dih-SEP-tiv."
+ },
+ "feast your eyes": {
+  "alt": [
+   [
+    "a feast for the eyes",
+    "un régal pour les yeux"
+   ],
+   [
+    "feast on",
+    "se régaler de"
+   ]
+  ],
+  "err": [
+   [
+    "*feast your eye",
+    "Pluriel : eyes."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Souvent ironique : feast your eyes on my masterpiece."
+ },
+ "to slander": {
+  "alt": [
+   [
+    "slander",
+    "calomnie (orale)"
+   ],
+   [
+    "libel",
+    "diffamation écrite"
+   ],
+   [
+    "smear campaign",
+    "campagne de dénigrement"
+   ]
+  ],
+  "err": [
+   [
+    "*slander (pour l'écrit)",
+    "Juridiquement, l'écrit = libel."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 SLAN-der."
+ },
+ "bright": {
+  "alt": [
+   [
+    "look on the bright side",
+    "voir le bon côté"
+   ],
+   [
+    "bright and early",
+    "de bon matin"
+   ],
+   [
+    "bright red",
+    "rouge vif"
+   ]
+  ],
+  "err": [
+   [
+    "*bright (pour brillant au sens génial)",
+    "Bright = intelligent ; brilliant = génial, brillant."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 BRYTE, gh muet."
+ },
+ "to have second thoughts": {
+  "alt": [
+   [
+    "on second thought",
+    "🇺🇸 à la réflexion (🇬🇧 thoughts)"
+   ],
+   [
+    "without a second thought",
+    "sans hésiter"
+   ],
+   [
+    "get cold feet",
+    "se dégonfler"
+   ]
+  ],
+  "err": [
+   [
+    "*have a second thought",
+    "Au pluriel : second thoughts."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 THAWTS, TH soufflé."
+ },
+ "gym sessions": {
+  "alt": [
+   [
+    "workout",
+    "séance d'entraînement"
+   ],
+   [
+    "hit the gym",
+    "aller à la salle"
+   ],
+   [
+    "leg day",
+    "séance jambes"
+   ]
+  ],
+  "err": [
+   [
+    "*sport sessions",
+    "Pour la salle : gym sessions / workouts."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Work out (verbe) / workout (nom)."
+ },
+ "I work out in the mornings now": {
+  "alt": [
+   [
+    "first thing in the morning",
+    "dès le réveil"
+   ],
+   [
+    "these days",
+    "ces temps-ci"
+   ]
+  ],
+  "err": [
+   [
+    "*my sessions are the morning now",
+    "Le matin = in the morning(s)."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Plus naturel avec le verbe : I work out…"
+ },
+ "stomach / belly": {
+  "alt": [
+   [
+    "tummy",
+    "ventre (enfantin)"
+   ],
+   [
+    "gut",
+    "bide ; intestin"
+   ],
+   [
+    "abs",
+    "abdos"
+   ]
+  ],
+  "err": [
+   [
+    "*stomac",
+    "STUM-uk, le ch se dit K."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Stomach = le plus neutre ; belly = plus familier."
+ },
+ "draw a conclusion": {
+  "alt": [
+   [
+    "jump to conclusions",
+    "conclure trop vite"
+   ],
+   [
+    "too early to call it",
+    "trop tôt pour le dire"
+   ]
+  ],
+  "err": [
+   [
+    "*make a conclusion",
+    "On dit draw a conclusion."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Draw → drew → drawn."
+ },
+ "lay the groundwork": {
+  "alt": [
+   [
+    "lay the foundation"
+   ],
+   [
+    "pave the way",
+    "ouvrir la voie"
+   ]
+  ],
+  "err": [
+   [
+    "*make an installation for",
+    "Poser les bases = lay the groundwork."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Lay → laid → laid (ne pas confondre avec lie → lay → lain)."
+ },
+ "that trailer is what got me into Persona": {
+  "alt": [
+   [
+    "get sb into sth",
+    "faire découvrir et accrocher"
+   ],
+   [
+    "gateway",
+    "porte d'entrée"
+   ],
+   [
+    "hooked on",
+    "accro à"
+   ]
+  ],
+  "err": [
+   [
+    "*I've litteraly become a persona fan years later",
+    "Literally (un T), Persona (majuscule), became (moment passé)."
+   ]
+  ],
+  "tip": "🇺🇸 Literally = LID-ruh-lee à l'oral."
+ }
+});

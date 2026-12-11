@@ -666,3 +666,107 @@ Object.assign(CRS_FB.es, {
   "tip": "No me queda otra (opción) = il ne me reste pas d'autre option."
  }
 });
+
+// ── Génère du 11/12/2026 ──
+Object.assign(CRS_FB.es, {
+ "los entrenos": {
+  "reg": "es",
+  "alt": [
+   [
+    "los entrenamientos",
+    "général"
+   ],
+   [
+    "las sesiones en el gimnasio",
+    "général"
+   ],
+   [
+    "ir al gym",
+    "aller à la salle"
+   ]
+  ],
+  "err": [
+   [
+    "*las sesiones a la sala",
+    "La salle de sport = el gimnasio (el gym)."
+   ]
+  ],
+  "tip": "Entreno = familier (Espagne). Entrenamiento = neutre partout."
+ },
+ "ahora entreno por las mañanas": {
+  "reg": "gen",
+  "alt": [
+   [
+    "en la mañana",
+    "Amérique latine"
+   ],
+   [
+    "a primera hora",
+    "dès le matin"
+   ],
+   [
+    "entrenar",
+    "s'entraîner"
+   ]
+  ],
+  "err": [
+   [
+    "*mis sesiones son la mañana",
+    "Le matin = por la mañana / en la mañana."
+   ]
+  ],
+  "tip": "Por la mañana (Espagne), en la mañana (Amérique latine)."
+ },
+ "la barriga": {
+  "reg": "gen",
+  "alt": [
+   [
+    "el vientre",
+    "soutenu, médical"
+   ],
+   [
+    "la tripa",
+    "Espagne, familier"
+   ],
+   [
+    "la panza",
+    "Amérique latine"
+   ],
+   [
+    "el estómago",
+    "l'estomac"
+   ]
+  ],
+  "err": [
+   [
+    "*el ventre",
+    "Ventre = el vientre (avec i)."
+   ]
+  ],
+  "tip": "Bajar barriga = perdre du ventre. Me duele la tripa = j'ai mal au ventre (Espagne)."
+ },
+ "hacer pesas": {
+  "reg": "gen",
+  "alt": [
+   [
+    "levantar pesas",
+    "soulever des poids"
+   ],
+   [
+    "el día de pierna",
+    "la séance jambes"
+   ],
+   [
+    "hacer cardio",
+    "faire du cardio"
+   ]
+  ],
+  "err": [
+   [
+    "*hacer musculación",
+    "Existe, mais à l'oral : hacer pesas."
+   ]
+  ],
+  "tip": "Las pesas = les poids, les haltères."
+ }
+});

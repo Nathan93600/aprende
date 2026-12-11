@@ -7,13 +7,13 @@
 // Rempli à chaque « génère » du vendredi pour les mots de la semaine.
 // Le mot de la semaine, affiché dans le bilan. Réécrit à chaque « génère ».
 const CRS_WEEK = {
-  date: "06/12/2026",
+  date: "11/12/2026",
   notes: [
-    "Anglais : 1 094 révisions et 120 nouvelles cartes sur 7 jours, en 2 h 20. Tu retiens 86 % des cartes révisées (89 % la semaine d'avant) : encore dans la cible, mais 250 Encore, c'est beaucoup.",
-    "Les mots tout neufs du 04/12 coincent déjà : pall, canny (9 Encore chacun), pristine (7), shelter (6). Avec to get strung up (9), belly hold (8), hitch et ruffled (7). Pour les nouveaux, lis la phrase d'exemple à voix haute avant de valider.",
-    "Espagnol : 243 révisions mais 0 nouvelle carte, et le retard remonte de 163 à 179. Tu retiens 54 % des cartes : le rattrapage avance moins vite que les cartes qui arrivent à échéance. Une séance mixte de 15 min par jour suffit à inverser la tendance.",
-    "Conjugaison à 35 % (75 % la semaine d'avant) : ser et comer au prétérit, ratés 6 fois chacun (fui, fuiste, fue ; comí, comiste, comió). Écoute (100 %) et production (96 %) restent excellentes.",
-    "Nouveau : 25 mots anglais en 2 unités (Harry Potter et Trash Taste), l'histoire « Podcast Night », et une unité de lingala « Kolata & lisusu ». Les fiches indiquent maintenant si un mot est plutôt US ou UK."
+    "Anglais : 1 165 révisions et 121 nouvelles cartes, en presque 2 h 30. Tu retiens 85 % des cartes révisées (87 % la semaine d'avant) : encore correct, mais la pente descend. Ralentir un peu les nouvelles cartes aiderait.",
+    "L'espagnol remonte nettement : 78 % retenu (54 % la semaine d'avant). Mais aucune nouvelle carte, et le retard grimpe à 216. La conjugaison passe de 32 % à 63 %.",
+    "Les plus ratés (Encore) : pall et canny (10 fois), slither off (9), pristine (7), shelter et tuckered out (6). Pall = voile, ombre (cast a pall over) ; canny = malin, avisé (≠ uncanny).",
+    "Oral : 4 rapports cette semaine, au-dessus de ton objectif de 3. Même erreur dans les quatre : le present perfect ou le plus-que-parfait avec un moment passé (I have played three years ago, I had played as a teenager). Ago, earlier, as a teenager, in 2020 : toujours le prétérit (I played).",
+    "Nouveau : 78 mots anglais en 7 unités (tes 4 rapports, la mission avec Mandy, wrecks & trenches, gym), une unité d'espagnol, l'histoire « The Clogged Sink » à trois voix, et les versions idiomatiques de tes 4 rapports avec les voix ElevenLabs."
   ]
 };
 

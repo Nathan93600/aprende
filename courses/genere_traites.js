@@ -2,7 +2,11 @@
 // Généré par « node tools/genere.js traites » à partir de tools/genere/*.txt : ne pas modifier à la main.
 // js/pending.js s'en sert pour retirer ces mots de « Mots en attente ».
 const GENERE_TRAITES = {
- "es": {},
+ "es": {
+  "Les sceances à la salle": "los entrenos",
+  "Mes sceance sont le matin maintenant": "ahora entreno por las mañanas",
+  "Ventre": "la barriga"
+ },
  "en": {
   "on my dad's side": "! même expression que « on my dad's side, it's more complex » (noté dans l'appli)",
   "share the same grandparents": "! même correction que « we share the same grandma and granddad »",
@@ -42,7 +46,22 @@ const GENERE_TRAITES = {
   "shuddered to think": "shudder to think",
   "woke up on the dull": "! pas une expression : « on the dull, grey Tuesday » (voir dull)",
   "hummed": "hum",
-  "he couldn't help noticing": "can't help + -ing"
+  "he couldn't help noticing": "can't help + -ing",
+  "if it's worth waiting": "! même carte que « to be worth doing something »",
+  "unranked": "! même carte que « my unranked top five »",
+  "DLC fighter": "! même carte que « was added as a DLC fighter »",
+  "to put hours into a game": "! même carte que « I've put over 300 hours into Sonic Generations »",
+  "franchise / IP": "! même carte que « franchise / series »",
+  "pay a rent": "pay rent",
+  "grab off": "grab sth off sth",
+  "locked out on": "locked out of",
+  "Les sceances à la salle": "gym sessions",
+  "Mes sceance sont le matin maintenant": "I work out in the mornings now",
+  "make that conclusion": "draw a conclusion",
+  "an installation for the next 10 years": "lay the groundwork",
+  "I've litteraly become a persona fan": "that trailer is what got me into Persona",
+  "hung out with you": "hang out with sb",
+  "Ventre": "stomach / belly"
  },
  "ln": {
   "landa": "! déjà dans le deck (impératif : landa)"

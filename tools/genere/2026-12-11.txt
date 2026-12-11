@@ -1,0 +1,93 @@
+# Génère du vendredi 11/12/2026
+# Sauvegarde : aprende-progres-2026-12-11.json
+
+# ── Mots notés dans l'appli (4 rapports oraux du 11/12) ──
+en: officially released on PC
+en: six months or something
+en: unofficial port
+en: to be worth doing something
+en: The Game Awards
+en: console-exclusive (at launch)
+en: to run smoothly
+en: there are two subjects
+en: has been out for more than two weeks
+en: the game isn't officially out
+en: I can still play it
+en: whereas I couldn't
+en: if it's worth waiting ! même carte que « to be worth doing something »
+en: I'm going to play it
+en: there's no real number one or number two
+en: my unranked top five
+en: was added as a DLC fighter
+en: unranked ! même carte que « my unranked top five »
+en: franchise / series
+en: DLC fighter ! même carte que « was added as a DLC fighter »
+en: to give something a try
+en: main character / main
+en: a game that I played three years ago
+en: I discovered this game
+en: during the 2019 Game Awards
+en: I played as Joker
+en: this has become
+en: one of my favorite games
+en: there isn't any franchise
+en: I used to play the game every day
+en: I've put over 300 hours into Sonic Generations
+en: the first and third Dark Souls games
+en: to put hours into a game ! même carte que « I've put over 300 hours into Sonic Generations »
+en: massive crossover
+en: online mode
+en: franchise / IP ! même carte que « franchise / series »
+en: I played the game as a teenager
+en: a Final Fantasy fan
+en: even though I'm not..., I'm like
+en: my friend recommended this game to me
+en: I mentioned it earlier
+en: many video game franchises
+en: out of all the multiplayer games I've played
+en: right now, I'm mostly playing Valorant
+en: to rage / to tilt
+en: to grind (a game)
+en: competitive shooter
+en: to burn out on a game
+en: I also forgot about multiplayer games
+en: I played a lot of League of Legends
+en: between the ages of 13 and 16
+en: I played Call of Duty: Black Ops 3
+
+# ── Conversation (07/12 → 10/12) ──
+en: to have second thoughts
+en: impound   # « search the impound », GTA VI
+en: a sink   # mission avec Mandy, GTA VI
+en: plunger
+en: pay a rent => pay rent
+en: nasty
+en: wrench
+en: get stood up
+en: trench   # trenches
+en: wreck   # le nom, + to wreck, wrecked
+en: battered
+en: bruised
+en: oblivion
+en: wisp
+en: makeover
+en: walk out on sb
+en: deceptive
+en: grab off => grab sth off sth
+en: cramped
+en: feast your eyes
+en: to slander
+en: bright
+en: locked out on => locked out of
+en: Les sceances à la salle => gym sessions
+en: Mes sceance sont le matin maintenant => I work out in the mornings now
+en: make that conclusion => draw a conclusion   # tweet Sonic
+en: an installation for the next 10 years => lay the groundwork   # tweet Sonic
+en: I've litteraly become a persona fan => that trailer is what got me into Persona
+en: hung out with you => hang out with sb
+en: Ventre => stomach / belly
+en: mortgage
+es: Les sceances à la salle => los entrenos
+es: Mes sceance sont le matin maintenant => ahora entreno por las mañanas
+es: Ventre => la barriga
+es: hacer pesas   # variante pour compléter l'unité

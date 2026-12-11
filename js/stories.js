@@ -172,6 +172,31 @@ const STORIES = {
     },
   ],
   en: [
+    { id: 'clogged-sink', title: '🔧 The Clogged Sink', desc: 'Un appart exigu, un évier bouché et une proprio pressée. Le vocabulaire de la mission avec Mandy.', level: 'C1',
+      chars: { Y: ['🧑', 'You'], R: ['👩', 'Rosa'], D: ['🧔', 'Dex'] },
+      steps: [
+        { type: 'line', who: 'R', text: 'The kitchen sink is clogged again, and the tenant upstairs says there\'s a leak. Can you take a look?', tr: 'L\'évier de la cuisine est encore bouché, et le locataire du dessus parle d\'une fuite. Tu peux jeter un œil ?' },
+        { type: 'choice', who: 'Y', prompt: 'Tu demandes un outil à Dex :', opts: [
+          { text: 'Dex, can you grab the plunger off the shelf? And a wrench too.', tr: 'Dex, tu peux attraper la ventouse sur l\'étagère ? Et une clé aussi.', best: true, note: 'Grab sth off sth = attraper quelque chose sur. Wrench = clé (🇺🇸).',
+            then: [{ type: 'line', who: 'D', text: 'Here. Man, this apartment is cramped. I can barely turn around.', tr: 'Tiens. Franchement, cet appart est exigu. J\'arrive à peine à me retourner.' }] },
+          { text: 'Dex, can you grab off the plunger the shelf?', tr: '(erreur) Dex, tu peux attraper la ventouse sur l\'étagère ?', ok: false, note: 'L\'objet vient avant off : grab the plunger off the shelf.',
+            then: [{ type: 'line', who: 'D', text: 'Grab the plunger off the shelf? Sure, here you go.', tr: 'Attraper la ventouse sur l\'étagère ? Bien sûr, tiens.' }] },
+        ] },
+        { type: 'q', prompt: '« Cramped » veut dire…', opts: ['Exigu, à l\'étroit', 'Sale', 'Bruyant'], ans: 0 },
+        { type: 'line', who: 'R', text: 'Please hurry. The tenant hasn\'t paid rent in two months, and I still have a mortgage on this building.', tr: 'Dépêchez-vous, s\'il vous plaît. Le locataire n\'a pas payé son loyer depuis deux mois, et j\'ai encore un crédit sur cet immeuble.' },
+        { type: 'q', prompt: '« A mortgage » veut dire…', opts: ['Un crédit immobilier', 'Un loyer', 'Une assurance'], ans: 0 },
+        { type: 'choice', who: 'Y', prompt: 'Tu découvres la cause :', opts: [
+          { text: 'Found it. Something nasty is stuck in the pipe. Give me five minutes.', tr: 'Trouvé. Il y a un truc dégoûtant coincé dans le tuyau. Donne-moi cinq minutes.', best: true, note: 'Nasty = dégoûtant, infect.',
+            then: [{ type: 'line', who: 'D', text: 'Better you than me. Last time I did this, I got locked out of the building.', tr: 'Mieux vaut toi que moi. La dernière fois, je me suis retrouvé enfermé dehors.' }] },
+          { text: 'Something nasty is stuck. I need to pay a rent for the tools.', tr: '(erreur) Il y a un truc coincé. Je dois payer un loyer pour les outils.', ok: false, note: 'Pay rent, sans a. Et pour des outils, on dit rent the tools (louer).',
+            then: [{ type: 'line', who: 'D', text: 'You mean rent the tools? We already have them, relax.', tr: 'Tu veux dire louer les outils ? On les a déjà, détends-toi.' }] },
+        ] },
+        { type: 'q', prompt: '« Locked out of the building » veut dire…', opts: ['Enfermé dehors', 'Enfermé dedans', 'Expulsé'], ans: 0 },
+        { type: 'line', who: 'R', text: 'Thank you both. Oh, and Dex, your car got impounded this morning. You parked in front of the fire hydrant again.', tr: 'Merci à vous deux. Ah, et Dex, ta voiture est partie en fourrière ce matin. Tu t\'es encore garé devant la bouche d\'incendie.' },
+        { type: 'line', who: 'D', text: 'Are you kidding me? I had a date tonight. Great, she\'s going to think I stood her up.', tr: 'Tu rigoles ? J\'avais un rencard ce soir. Génial, elle va croire que je lui ai posé un lapin.' },
+        { type: 'q', prompt: '« Impounded » veut dire…', opts: ['Mise en fourrière', 'Volée', 'Rayée'], ans: 0 },
+      ]
+    },
     { id: 'podcast-night', title: '🎙️ Podcast Night', desc: 'Un enregistrement de podcast qui dérape : ghosting, poisse et lundis gris.', level: 'C1',
       chars: { Y: ['🎧', 'You'], S: ['🎙️', 'Sam'] },
       steps: [
