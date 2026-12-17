@@ -808,6 +808,32 @@ const AUDIT = (min) => {
       await p.close();
     }
 
+    if(want('niveau')) {
+      console.log('\nTest de niveau');
+      const p = await open(browser, base);
+      const r = await p.evaluate(() => {
+        const o = {}; localStorage.removeItem('level_tests');
+        o.data = LT_VOCAB.every(x => x[3].length === 3 && !x[3].includes(x[2])) && LT_GRAMMAR.every(x => x[1].includes('___') && x[3].length === 3 && !x[3].includes(x[2]));
+        o.link = c1DashHTML().includes('ltOpen()');
+        ltOpen(); ltStart();
+        o.n = lt.q.length; o.order = lt.q.filter(q => q.part === 'v').map(q => q.lvl).join('') === 'B1'.repeat(8) + 'B2'.repeat(8) + 'C1'.repeat(8) + 'C2'.repeat(8);
+        o.opts = document.querySelectorAll('.lt-opt').length;
+        // bonnes réponses jusqu'au C1, « je ne sais pas » au C2
+        while(lt) { const Q = lt.q[lt.i]; ltAnswer(Q.lvl === 'C2' ? -1 : Q.opts.indexOf(Q.ans)); }
+        const T = ltLoad()[0];
+        o.levels = [T.vLevel, T.gLevel, T.wrong.length];
+        o.gap = ltLevel([{ part: 'v', lvl: 'B1', ok: false }, { part: 'v', lvl: 'B2', ok: true }], 'v').level;
+        o.prompt = ltOralPrompt().includes('=== RAPPORT APRENDE ===') && ltOralPrompt().includes('Task 3') && !ltOralPrompt().includes('{');
+        o.exported = buildProgressExport().level_tests.length === 1;
+        o.summary = ltSummaryHTML().includes('C1');
+        return o;
+      });
+      ok('le test est relié au plan C1, 56 questions du B1 au C2', r.data && r.link && r.n === 56 && r.order && r.opts === 5, JSON.stringify(r));
+      ok('le niveau est le plus haut validé à 75 %, sans trou', JSON.stringify(r.levels) === JSON.stringify(['C1', 'C1', 14]) && r.gap === 'B1 non atteint', JSON.stringify(r));
+      ok('consigne orale au format du rapport ; résultat sauvegardé', r.prompt && r.exported && r.summary && p.errs.length === 0, p.errs.join(' | '));
+      await p.close();
+    }
+
     if(want('sauvegarde') && process.env.APRENDE_BACKUP) {
       console.log('\nSauvegarde réelle');
       const bk = JSON.parse(fs.readFileSync(process.env.APRENDE_BACKUP, 'utf8')), src = bk.data || bk;

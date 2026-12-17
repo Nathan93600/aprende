@@ -54,6 +54,7 @@ function c1Render() {
       <div class="c1-tasks">${tasks}</div>
       <div class="c1-row"><button class="c1-btn" onclick="c1GeminiMenu()">🎙️ Gemini : vocal</button><button class="c1-btn" onclick="c1CopyPrompt('chat')">💬 ChatGPT : conversation</button></div>
       <div class="c1-row"><button class="c1-btn ghost" onclick="orOpen()">📥 Importer le rapport</button><button class="c1-btn ghost" onclick="c1OpenPlan()">📅 Programme</button></div>
+      ${typeof ltLoad !== 'function' || ltLoad().length ? '' : '<div class="c1-row"><button class="c1-btn" onclick="ltOpen()">📝 Test de niveau</button></div>'}
       <div class="c1-row c1-meta"><span class="c1-days">${days}</span><span class="c1-mat"><span class="c1-bar"><b style="width:${pct}%"></b></span>${st.mature}/${W.mature} mots acquis</span></div>
       ${npdWarn}
     </div>`;
@@ -167,6 +168,7 @@ function c1DashHTML() {
     </div>
     ${typeof orLevelHTML === 'function' ? orLevelHTML('en') : ''}
     ${typeof orLastHTML === 'function' ? orLastHTML() : ''}
+    ${typeof ltSummaryHTML === 'function' ? ltSummaryHTML() + '<br>' : ''}
     <button class="c1-link" onclick="c1OpenPlan()">Voir le programme complet</button>
   </div>`;
 }

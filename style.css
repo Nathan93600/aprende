@@ -2775,3 +2775,17 @@ body.pop .ot-text.idio.stress b { background: none; padding: 0; font-weight: 800
 .mix-sum b { display: block; font: 800 1.5rem/1 'Poppins', sans-serif; } .mix-sum span { font: 700 .72rem 'Poppins', sans-serif; color: var(--muted); }
 .rr-txt { font: 500 .86rem/1.45 'Poppins', sans-serif; color: var(--tx); margin: 0 0 .4rem; }
 .mix-btn { background: var(--sun, #ffd54a) !important; color: #2b1408 !important; }
+
+/* Test de niveau */
+.lt-bar { height: 8px; border-radius: 99px; background: var(--fx-field); border: 2px solid var(--ink); overflow: hidden; }
+.lt-bar > div { height: 100%; background: #ffd60a; transition: width .25s; }
+.lt-count { font-size: .75rem; color: var(--muted); text-align: right; }
+.lt-q { font-size: 1.05rem; line-height: 1.45; margin: .3rem 0 .4rem; }
+.lt-opt { padding: .6rem .8rem; }
+.lt-idk b { font-weight: 600; color: var(--muted); }
+.lt-res { border: 2.5px solid var(--ink); border-radius: 18px; padding: .6rem .8rem; background: var(--fx-field); }
+.lt-res b { display: block; font-size: 1.05rem; margin-bottom: .35rem; }
+.lt-sc { display: inline-block; font-size: .75rem; padding: .1rem .45rem; margin: 0 .25rem .25rem 0; border-radius: 99px; border: 1.5px solid var(--muted); color: var(--muted); }
+.lt-sc.ok { border-color: #34c759; color: #34c759; font-weight: 700; }
+.lt-wrong summary { cursor: pointer; font-weight: 700; }
+.lt-wrong > div { font-size: .82rem; padding: .45rem 0; border-bottom: 1px solid var(--fx-field); line-height: 1.4; }

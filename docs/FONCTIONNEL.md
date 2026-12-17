@@ -251,3 +251,11 @@ Le contenu évolue chaque semaine selon ce cycle :
 4. L'appli se met à jour d'elle-même au rechargement suivant.
 
 Le détail technique de ce cycle est dans [PERSONNALISER.md](PERSONNALISER.md), §6.
+
+## Test de niveau d'anglais
+
+Bouton « 📝 Test de niveau » dans le widget C1 (tant qu'aucun test n'a été passé) et lien dans le bilan anglais (js/level-test.js).
+- Vocabulaire : 32 questions, 8 par niveau B1, B2, C1, C2. Grammaire : 24 questions, 6 par niveau. Choix multiples + « Je ne sais pas ».
+- Niveau d'une partie : le plus haut niveau réussi à 75 % ou plus, en montant depuis le B1 sans trou.
+- Oral : trois sujets, une consigne Gemini au format du rapport habituel (THEME « Test de niveau oral »), importée avec « 📥 Importer le rapport ».
+- Résultats dans `level_tests` (sauvegardés avec la progression), avec les erreurs.
