@@ -770,3 +770,127 @@ Object.assign(CRS_FB.es, {
   "tip": "Las pesas = les poids, les haltères."
  }
 });
+
+// ── Génère du 18/12/2026 ──
+Object.assign(CRS_FB.es, {
+ "vete a lavarte": {
+  "reg": "gen",
+  "alt": [
+   [
+    "ve a lavarte",
+    "aussi correct (ir)"
+   ],
+   [
+    "lávate",
+    "lave-toi"
+   ],
+   [
+    "date una ducha",
+    "prends une douche"
+   ]
+  ],
+  "err": [
+   [
+    "*vas a lavarte",
+    "Vas a = tu vas (futur proche). Ordre : vete / ve."
+   ]
+  ],
+  "tip": "Vete = impératif de irse (va-t'en, vas-y). Le pronom s'accroche au verbe : lavarte."
+ },
+ "lavar los trastes": {
+  "reg": "latam",
+  "alt": [
+   [
+    "fregar los platos",
+    "Espagne"
+   ],
+   [
+    "lavar los platos",
+    "général"
+   ],
+   [
+    "fregar",
+    "faire la vaisselle (Espagne)"
+   ]
+  ],
+  "err": [
+   [
+    "*hacer la vajilla",
+    "Calque. La vajilla = le service de vaisselle. Faire la vaisselle = fregar / lavar los platos."
+   ]
+  ],
+  "tip": "Los trastes = la vaisselle sale (Mexique, Amérique centrale). En Espagne : fregar los platos."
+ },
+ "despegar": {
+  "reg": "gen",
+  "alt": [
+   [
+    "el despegue",
+    "le décollage"
+   ],
+   [
+    "aterrizar",
+    "atterrir"
+   ],
+   [
+    "arrancar",
+    "démarrer"
+   ]
+  ],
+  "err": [
+   [
+    "*decolar",
+    "Décoller = despegar (pegar = coller)."
+   ]
+  ],
+  "tip": "Pegar = coller, despegar = décoller : l'avion se décolle du sol."
+ },
+ "desconocido": {
+  "reg": "gen",
+  "alt": [
+   [
+    "un extraño",
+    "un étranger, un inconnu"
+   ],
+   [
+    "anónimo",
+    "anonyme"
+   ],
+   [
+    "conocido",
+    "connu ; une connaissance"
+   ]
+  ],
+  "err": [
+   [
+    "*inconocido",
+    "Le préfixe est des- : desconocido."
+   ]
+  ],
+  "tip": "Conocer = connaître, desconocido = inconnu. Nombre desconocido = numéro inconnu."
+ },
+ "torcer": {
+  "reg": "es",
+  "alt": [
+   [
+    "girar",
+    "tourner, général"
+   ],
+   [
+    "doblar",
+    "tourner (Amérique latine)"
+   ],
+   [
+    "torcerse el tobillo",
+    "se tordre la cheville"
+   ]
+  ],
+  "err": [
+   [
+    "*torzo",
+    "O → UE : tuerzo, tuerces, tuerce."
+   ]
+  ],
+  "tip": "Torcer a la derecha = tourner à droite (Espagne). Torcer : o → ue (tuerzo), c → z devant o/a."
+ }
+});

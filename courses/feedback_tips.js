@@ -128,7 +128,7 @@
       "on the fence": "B2. Assis sur la clôture, entre deux terrains : tu n'as pas choisi ton côté.",
       "a blessing in disguise": "C1. Blessing = bénédiction, disguise = déguisement : une chance déguisée en malheur.",
       "beat around the bush": "B2. Battre les buissons autour sans aller au centre. Souvent : Don't beat around the bush.",
-      "get the hang of it": "B2. Trouver comment la chose « tient » en main. You'll get the hang of it.",
+      "get the hang of it": "B2. Trouver comment la chose « tient » en main. You'll get the hang of it. ⚠️ Deux « coup de main » : prendre le coup de main (savoir-faire) = get the hang of it · donner un coup de main (aide) = give sb a hand · un petit coup de main = a quick hand.",
       "play it by ear": "B2. Jouer à l'oreille, sans partition = improviser selon la situation.",
       "low-key": "C1, argot. Low key = ton bas : discrètement, un peu. I low-key love it.",
       "high-key": "C1, argot. Contraire de low-key : ouvertement, à fond.",

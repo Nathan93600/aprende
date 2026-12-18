@@ -4,6 +4,23 @@
 // ═══════════════════════════════════════════════
 const STORIES = {
   es: [
+    { id: 'vuelo-temprano', title: '🛫 El vuelo de las seis', desc: 'Una amiga mexicana, los platos sucios y un vuelo muy temprano.', level: 'B2',
+      chars: { Y: ['🧑', 'Tú'], C: ['👩', 'Carmen'], P: ['🧔', 'Pablo'] },
+      steps: [
+        { type: 'line', who: 'C', text: '¡Pablo, vete a lavarte! El avión despega a las seis y todavía estás en pijama.', tr: 'Pablo, va te laver ! L\'avion décolle à six heures et tu es encore en pyjama.' },
+        { type: 'line', who: 'P', text: 'Ya voy, ya voy. Pero primero alguien tiene que lavar los trastes.', tr: 'J\'arrive, j\'arrive. Mais d\'abord quelqu\'un doit faire la vaisselle.' },
+        { type: 'q', prompt: '« Lavar los trastes » veut dire…', opts: ['Faire la vaisselle', 'Ranger la chambre', 'Sortir les poubelles'], ans: 0 },
+        { type: 'choice', who: 'Y', prompt: 'Tu proposes de t\'en occuper :', opts: [
+          { text: 'Tranquilos, yo friego los platos. Vosotros preparad las maletas.', tr: 'Tranquilles, je fais la vaisselle. Vous, préparez les valises.', best: true, note: 'Fregar los platos = faire la vaisselle (Espagne). Lavar los trastes = la même chose au Mexique.',
+            then: [{ type: 'line', who: 'C', text: 'Gracias. En México decimos lavar los trastes, aquí decís fregar. Es lo mismo.', tr: 'Merci. Au Mexique on dit lavar los trastes, ici vous dites fregar. C\'est pareil.' }] },
+          { text: 'Tranquilos, yo hago la vajilla.', tr: '(erreur) Tranquilles, je fais la vaisselle.', ok: false, note: 'Calque. La vajilla = le service de vaisselle. On dit fregar / lavar los platos.',
+            then: [{ type: 'line', who: 'C', text: '¿Haces la vajilla? ¿Eres alfarero? Se dice fregar los platos.', tr: 'Tu fabriques la vaisselle ? Tu es potier ? On dit fregar los platos.' }] },
+        ] },
+        { type: 'line', who: 'P', text: 'En el taxi, el conductor torció a la derecha sin avisar y casi me tuerzo el tobillo al bajar.', tr: 'Dans le taxi, le chauffeur a tourné à droite sans prévenir et j\'ai failli me tordre la cheville en descendant.' },
+        { type: 'q', prompt: '« Torcer a la derecha » veut dire…', opts: ['Tourner à droite', 'Se garer à droite', 'Rester à droite'], ans: 0 },
+        { type: 'line', who: 'C', text: 'Y en el aeropuerto, un desconocido me pidió que le vigilara la maleta. ¡Ni loca!', tr: 'Et à l\'aéroport, un inconnu m\'a demandé de surveiller sa valise. Même pas en rêve !' },
+        { type: 'q', prompt: '« Un desconocido » veut dire…', opts: ['Un inconnu', 'Un douanier', 'Un voisin'], ans: 0 },
+      ] },
     { id: 'lujo', title: '✨ Un lujo de tarde', desc: 'Une sortie avec Lucía : chaussures neuves, oranges et concours télé.', level: 'B1',
       chars: { T: ['🧑', 'Tú'], L: ['👩', 'Lucía'] },
       steps: [
@@ -172,6 +189,37 @@ const STORIES = {
     },
   ],
   en: [
+    { id: 'heatwave-getaway', title: '🛻 The Heatwave Getaway', desc: 'Une voiture à voler sans clé, un butin à planquer et une canicule. Le vocabulaire de GTA VI.', level: 'C1',
+      chars: { Y: ['🧑', 'You'], N: ['👩', 'Nina'], M: ['🧔', 'Marco'] },
+      steps: [
+        { type: 'line', who: 'N', text: 'Our ride just died. We need another car, now. Anyone know how to hotwire a truck?', tr: 'Notre caisse vient de lâcher. Il nous faut une autre voiture, tout de suite. Quelqu\'un sait démarrer un camion sans clé ?' },
+        { type: 'choice', who: 'Y', prompt: 'Tu proposes ton aide :', opts: [
+          { text: 'Give me a hand with the door. I\'ve got a slim jim in my bag.', tr: 'Donne-moi un coup de main avec la portière. J\'ai une lame dans mon sac.', best: true, note: 'Give sb a hand = donner un coup de main. Slim jim = lame pour ouvrir une portière.',
+            then: [{ type: 'line', who: 'M', text: 'Nice. Door\'s open. Now hotwire it before someone sees us.', tr: 'Bien. La portière est ouverte. Maintenant démarre-le avant que quelqu\'un nous voie.' }] },
+          { text: 'I can get the hang of the door if you want.', tr: '(erreur) Je peux prendre le coup de main avec la portière si tu veux.', ok: false, note: 'Get the hang of it = piger le truc. Aider = give sb a hand.',
+            then: [{ type: 'line', who: 'M', text: 'Get the hang of it? We don\'t have time to learn. Just give me a hand.', tr: 'Piger le truc ? On n\'a pas le temps d\'apprendre. Donne-moi juste un coup de main.' }] },
+        ] },
+        { type: 'q', prompt: '« Hotwire » veut dire…', opts: ['Démarrer sans clé en trafiquant les fils', 'Réparer un moteur', 'Faire le plein'], ans: 0 },
+        { type: 'line', who: 'N', text: 'We\'re almost out of gas. Grab the gas can from the shed, and stash the bags beneath the back seat.', tr: 'On est presque à sec. Prends le jerrican dans la cabane, et planque les sacs sous la banquette arrière.' },
+        { type: 'q', prompt: '« Stash » veut dire…', opts: ['Planquer', 'Vendre', 'Jeter'], ans: 0 },
+        { type: 'line', who: 'M', text: 'Cops behind us. Open the throttle! Overtake that bus and take the next exit.', tr: 'Les flics derrière nous. Mets les gaz ! Double ce bus et prends la prochaine sortie.' },
+        { type: 'choice', who: 'Y', prompt: 'Tu gères la poursuite :', opts: [
+          { text: 'Hold them off for ten seconds. I know a back road.', tr: 'Retiens-les dix secondes. Je connais une petite route.', best: true, note: 'Hold sb off = retenir, tenir à distance.',
+            then: [{ type: 'line', who: 'M', text: 'You nailed it! We lost them. This old truck is coming apart, though.', tr: 'Tu as assuré ! On les a semés. Mais ce vieux camion part en morceaux.' }] },
+          { text: 'Hold off to shoot, I know a back road.', tr: '(erreur) Attends avant de tirer, je connais une petite route.', ok: false, note: 'Hold off + -ing : hold off shooting.',
+            then: [{ type: 'line', who: 'M', text: 'You mean hold off shooting? Fine. Just drive!', tr: 'Tu veux dire attendre avant de tirer ? D\'accord. Conduis !' }] },
+        ] },
+        { type: 'q', prompt: '« Coming apart » veut dire…', opts: ['Partir en morceaux', 'Accélérer', 'Tomber en panne d\'essence'], ans: 0 },
+        { type: 'line', who: 'N', text: 'The whole city is in turmoil. We need to deconflict with the other crew, or we\'ll run into them.', tr: 'Toute la ville est en pleine agitation. On doit se coordonner avec l\'autre équipe, sinon on va leur tomber dessus.' },
+        { type: 'line', who: 'M', text: 'It\'s a hundred degrees in here. I\'m fading, man. I think I\'m getting heatstroke.', tr: 'Il fait quarante degrés là-dedans. Je m\'éteins, mec. Je crois que je fais un coup de chaleur.' },
+        { type: 'choice', who: 'Y', prompt: 'Tu rassures Marco :', opts: [
+          { text: 'Drink some water and rest up. The boss is flying us out tomorrow morning.', tr: 'Bois de l\'eau et repose-toi. Le boss nous fait partir en avion demain matin.', best: true, note: 'Rest up = récupérer. Fly sb out = faire voyager qqn en avion.',
+            then: [{ type: 'line', who: 'N', text: 'Good. And Marco, take your stinky shoes out of the truck. The smell is all over me.', tr: 'Parfait. Et Marco, sors tes chaussures puantes du camion. J\'en ai l\'odeur partout sur moi.' }] },
+          { text: 'Drink some water and rest you. The boss is flying out us tomorrow.', tr: '(erreur) Bois de l\'eau et repose-toi. Le boss nous fait partir en avion demain.', ok: false, note: 'Rest up (pas de pronom). Pronom au milieu : flying us out.',
+            then: [{ type: 'line', who: 'N', text: 'You mean rest up, and he\'s flying us out? Perfect. I need a vacation.', tr: 'Tu veux dire se reposer, et il nous fait partir en avion ? Parfait. J\'ai besoin de vacances.' }] },
+        ] },
+        { type: 'q', prompt: '« Fly us out » veut dire…', opts: ['Nous faire voyager en avion', 'Nous chasser', 'Nous survoler'], ans: 0 },
+      ] },
     { id: 'clogged-sink', title: '🔧 The Clogged Sink', desc: 'Un appart exigu, un évier bouché et une proprio pressée. Le vocabulaire de la mission avec Mandy.', level: 'C1',
       chars: { Y: ['🧑', 'You'], R: ['👩', 'Rosa'], D: ['🧔', 'Dex'] },
       steps: [

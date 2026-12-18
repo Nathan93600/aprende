@@ -1,0 +1,84 @@
+# Génère du vendredi 18/12/2026
+# Sauvegarde : aprende-progres-2026-12-18.json
+
+# ── Mots notés dans l'appli (3 rapports oraux du 18/12) ──
+# Coaching sportif
+en: coaching program
+en: progress pic
+en: junk food
+en: I have three gym sessions a week
+en: two running sessions a week
+en: my results
+en: Anytime I eat something
+en: ANYTIME I EAT something, say at LUNCH ! même carte que « Anytime I eat something »
+en: my gym sessions ! même règle que « I have three gym sessions a week » (gym sessions est déjà dans l'appli)
+en: 94 kilograms
+en: send him a progress pic ! même carte que « progress pic »
+# Fêtes et fin d'année
+en: my time off is about to start
+en: my vacation is almost starting ! même carte que « my time off is about to start »
+en: I don't have much left on my plate
+en: to have nothing left on my plate ! même carte que « I don't have much left on my plate »
+en: working for three days
+en: time off / vacation
+en: to chill at home
+en: immediate family
+en: plans for the holidays
+en: for New Year's
+en: my dad's side of the family
+en: I won't have anything to do
+en: tell my colleague something
+en: she needs to be trained
+en: trained / onboarded ! même carte que « she needs to be trained »
+en: to be trained / to get up to speed => to get up to speed
+# GTA 6 sur PC
+en: drops the official PC version
+en: PC gamers have to wait a whole year
+en: it's really frustrating because
+en: dump files
+en: at launch
+en: to port a game (to PC)
+en: when Rockstar Games ports the game to PC ! même carte que « to port a game (to PC) »
+en: flagship title
+en: the game has been out for a month ! même règle que « has been out for more than two weeks », déjà dans l'appli
+en: playing right now on an unofficial port => on an unofficial port
+en: turned it into a PC version
+en: as the updates come out
+en: any Rockstar game comes out
+en: this is complete nonsense
+
+# ── Mots notés dans la conversation ──
+en: throttle
+en: dial
+en: give sb a hand
+en: shed
+en: cuddle
+en: turmoil
+en: rampant
+en: hold off
+en: come apart
+en: be on the box
+en: heatstroke
+en: beneath
+en: I'm fading
+en: overtake
+en: deconflict
+en: to nail
+en: rest up
+en: fly sb out
+en: stash
+en: housekeeping
+en: scold
+en: pay in installments
+en: hand over the rent ! déjà dans l'appli (hand over, unité « Phrasal verbs of the week »)
+en: put one over on sb
+en: stinky
+en: it's all over me
+en: gas can
+en: hotwire
+en: slim jim
+es: vete a lavarte
+es: lavar los trastes
+es: despegar
+es: desconocido
+es: torcer

@@ -7,13 +7,13 @@
 // Rempli à chaque « génère » du vendredi pour les mots de la semaine.
 // Le mot de la semaine, affiché dans le bilan. Réécrit à chaque « génère ».
 const CRS_WEEK = {
-  date: "11/12/2026",
+  date: "18/12/2026",
   notes: [
-    "Anglais : 1 165 révisions et 121 nouvelles cartes, en presque 2 h 30. Tu retiens 85 % des cartes révisées (87 % la semaine d'avant) : encore correct, mais la pente descend. Ralentir un peu les nouvelles cartes aiderait.",
-    "L'espagnol remonte nettement : 78 % retenu (54 % la semaine d'avant). Mais aucune nouvelle carte, et le retard grimpe à 216. La conjugaison passe de 32 % à 63 %.",
-    "Les plus ratés (Encore) : pall et canny (10 fois), slither off (9), pristine (7), shelter et tuckered out (6). Pall = voile, ombre (cast a pall over) ; canny = malin, avisé (≠ uncanny).",
-    "Oral : 4 rapports cette semaine, au-dessus de ton objectif de 3. Même erreur dans les quatre : le present perfect ou le plus-que-parfait avec un moment passé (I have played three years ago, I had played as a teenager). Ago, earlier, as a teenager, in 2020 : toujours le prétérit (I played).",
-    "Nouveau : 78 mots anglais en 7 unités (tes 4 rapports, la mission avec Mandy, wrecks & trenches, gym), une unité d'espagnol, l'histoire « The Clogged Sink » à trois voix, et les versions idiomatiques de tes 4 rapports avec les voix ElevenLabs."
+    "Anglais : 1 007 révisions et 121 nouvelles cartes, en 2 h. Tu retiens 87 % des cartes révisées (85 % la semaine d'avant) : la pente remonte, garde ce rythme. 341 mots acquis (21 jours et plus) ; il en faut environ 690 fin janvier, donc ne baisse pas les nouvelles cartes.",
+    "Espagnol stable à 79 % (78 % avant), 5 nouvelles cartes et seulement 9 en retard. La conjugaison chute à 43 % (63 % avant) : ser au conditionnel et au subjonctif imparfait (seria, fuera) reviennent le plus. 10 minutes de conjugaison par jour suffiraient.",
+    "Les plus ratés (Encore) : etched (11 fois), wrench et laid out (7), battered, cramped et nurtured (6). Etched = gravé (etched in my memory) ; laid out = disposé, étalé (lay → laid).",
+    "Test de niveau : vocabulaire B1 validé, mais 5 sur 8 aux niveaux B2, C1 et C2 : tu reconnais des mots C2, il manque surtout des B2 courants (thorough, scarce, outcome). Grammaire : 2 sur 6 au B1 (have been vs went, will stay vs would stay, where I lived, used to + -ing). Ce sont les bases à verrouiller avant les inversions C1. Passe la partie orale quand tu peux.",
+    "Oral : 3 rapports, tous B2. À l'oral, les S finaux (sessionZ, kilogramZ), le TH de three (pas free), won't au lieu de will don't, et for + durée (for a month, pas since). Nouveau : 61 mots anglais en 6 unités (tes 3 rapports, GTA VI, loyer et ménage, chaleur et chaos), une unité d'espagnol, l'histoire « The Heatwave Getaway » et les versions idiomatiques de tes 3 rapports."
   ]
 };
 
@@ -271,7 +271,7 @@ const CRS_FB = {
     "on the fence": { alt: [["undecided"], ["torn", "= partagé"], ["of two minds", "US"], ["in two minds", "UK"], ["sitting on the fence"]], err: [["in the fence", "C'est ON the fence (assis sur la barrière)."], ["indecise", "Ce mot n'existe pas. Indécis = undecided / indecisive."], ["on the wall", "L'idiome est on the FENCE."], ["between two chairs", "Calque de « entre deux chaises »."]] },
     "a blessing in disguise": { alt: [["blessing in disguise"], ["a silver lining", "= le bon côté d'un malheur"], ["a good thing in the end"]], err: [["a bad for a good", "Calque de « un mal pour un bien »."], ["a blessing in disguised", "Disguise est ici un nom : in disguise."], ["a benediction in disguise", "C'est BLESSING."], ["a blessing disguised", "L'expression figée : a blessing IN disguise."]] },
     "beat around the bush": { alt: [["beat about the bush", "UK"], ["dodge the question"], ["skirt around the issue"], ["avoid the point"]], err: [["turn around the pot", "Calque de « tourner autour du pot » 😄"], ["beat around the bushes", "Bush au singulier."], ["turn around the bush", "C'est BEAT around the bush."], ["beat round the pot", "C'est the BUSH."]] },
-    "get the hang of it": { alt: [["get the hang of"], ["get the knack of it"], ["get used to it", "nuance : s'habituer"], ["pick it up", "= apprendre sur le tas"]], err: [["take the hand", "Calque de « prendre la main »."], ["take the hang of it", "C'est GET the hang of it."], ["get the hand of it", "HanG, pas hand."], ["get the hang on it", "C'est OF it."]] },
+    "get the hang of it": { alt: [["get the hang of"], ["≠ give sb a hand", "donner un coup de main = aider"], ["get the knack of it"], ["get used to it", "nuance : s'habituer"], ["pick it up", "= apprendre sur le tas"]], err: [["take the hand", "Calque de « prendre la main »."], ["take the hang of it", "C'est GET the hang of it."], ["get the hand of it", "HanG, pas hand."], ["get the hang on it", "C'est OF it."]] },
     "play it by ear": { alt: [["wing it", "familier : y aller sans préparation"], ["improvise"], ["see how it goes"], ["go with the flow", "= se laisser porter"]], err: [["play it by the ear", "Sans article : by ear."], ["play it by hear", "Ear (l'oreille), pas hear."], ["see on the moment", "Calque de « voir sur le moment »."], ["play by ear", "Il manque IT : play it by ear."]] },
 
     // ── Slang US ──

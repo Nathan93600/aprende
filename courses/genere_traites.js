@@ -61,7 +61,18 @@ const GENERE_TRAITES = {
   "an installation for the next 10 years": "lay the groundwork",
   "I've litteraly become a persona fan": "that trailer is what got me into Persona",
   "hung out with you": "hang out with sb",
-  "Ventre": "stomach / belly"
+  "Ventre": "stomach / belly",
+  "ANYTIME I EAT something, say at LUNCH": "! même carte que « Anytime I eat something »",
+  "my gym sessions": "! même règle que « I have three gym sessions a week » (gym sessions est déjà dans l'appli)",
+  "send him a progress pic": "! même carte que « progress pic »",
+  "my vacation is almost starting": "! même carte que « my time off is about to start »",
+  "to have nothing left on my plate": "! même carte que « I don't have much left on my plate »",
+  "trained / onboarded": "! même carte que « she needs to be trained »",
+  "to be trained / to get up to speed": "to get up to speed",
+  "when Rockstar Games ports the game to PC": "! même carte que « to port a game (to PC) »",
+  "the game has been out for a month": "! même règle que « has been out for more than two weeks », déjà dans l'appli",
+  "playing right now on an unofficial port": "on an unofficial port",
+  "hand over the rent": "! déjà dans l'appli (hand over, unité « Phrasal verbs of the week »)"
  },
  "ln": {
   "landa": "! déjà dans le deck (impératif : landa)"
