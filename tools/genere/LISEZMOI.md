@@ -21,3 +21,9 @@ en attendant les voix).
 
 Les lignes avec `=>` ou `!` : lancer `node tools/genere.js traites` pour que l'appli retire aussi ces formes de
 « Mots en attente » (sinon elles y restent, puisqu'elles ne sont pas dans l'appli sous ce nom). `complet` le vérifie.
+
+Doublons : `node tools/genere.js jumelles` (aussi lancé par `verif` et `pret`) refuse une expression déjà en carte
+sous une autre écriture. Garder une seule écriture, ou justifier dans `tools/jumelles_ok.json` si ce sont deux mots.
+
+Cartes qui bloquent : `node tools/genere.js semaine <sauvegarde>` liste celles qui n'ont pas encore de deuxième
+phrase ; les écrire dans `courses/phrases2.js`.

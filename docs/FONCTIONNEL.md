@@ -269,3 +269,19 @@ Quand une expression existe sous deux écritures (« get hold of sb » / « to g
 Au-dessus de la carte (js/srs-types.js) :
 - **menu des types** : toutes, Nouvelles et À revoir (exactement les cartes des deux compteurs du haut ; une carte qu'on vient de commencer passe dans « À revoir »), Mes mots (unités Perso), Conjugaison (espagnol), Production, Écoute. Chaque type affiche son nombre de cartes. Il choisit seulement ce qui sort maintenant : ni le calendrier ni les compteurs ne changent. Il revient à « toutes » à chaque ouverture de Réviser.
 - **🎲 Autre carte** (touche A) : repousse la carte à la fin de la séance, sans la noter ni toucher à son calendrier.
+
+## La journée commence à 4 h
+
+Une séance avant 4 h du matin compte pour la veille : série, nouvelles cartes du jour, cartes à revoir, quêtes, bilans, plan C1. Tout passe par `js/day.js` (heure locale, changements d'heure compris).
+
+## Cartes qui bloquent
+
+Une carte (mot ou expression) notée « Encore » 4 fois en 14 jours sort de la pile pour 3 jours, puis 5, puis 7 si elle rebloque. Le bouton « Encore » l'annonce (« pause 3 j »). Elle passe en tête de l'atelier, avec une deuxième phrase et un test à trou, et revient seule avec l'étiquette « 🧗 De retour », l'astuce et l'autre phrase au verso. Une réponse réussie la débloque. Les phrases sont dans `courses/phrases2.js` ; à défaut, l'appli en cherche une dans les histoires.
+
+## Conjugaison espagnole par étapes
+
+Deux temps à la fois, dans l'ordre : présent, prétérit, passé composé, imparfait, futur, subjonctif, impératif, conditionnel, subjonctif imparfait. Un temps est acquis à 80 % de bonnes réponses du premier coup sur les 15 dernières (12 au moins) ; le suivant s'ouvre. Les temps acquis restent en révision, les suivants attendent sans rien perdre. Le bouton 🎯 (Cartes en plus) montre l'avancée et permet de valider ou de reprendre un temps à la main.
+
+## Grammaire anglaise
+
+Cartes « 🧩 Grammaire » mêlées aux mots anglais : phrase à trou, réponse à taper, règle et erreur typique après la réponse. 28 règles, 168 phrases (`courses/grammar_en.js`), choisies d'après le test de niveau et les rapports d'oral. Une carte = 2 phrases d'une règle ; 4 nouvelles cartes par jour au plus. Réglage « 🧩 Grammaire / jour » (8 par défaut, 0 pour couper). Les contractions sont acceptées.

@@ -2794,14 +2794,36 @@ body.pop .ot-text.idio.stress b { background: none; padding: 0; font-weight: 800
 #screen-srs .fx-cardbar { display: flex; gap: .5rem; margin-bottom: .8rem; }
 #screen-srs .fx-types { flex: 1 1 0; min-width: 0; position: relative; display: block; }
 #screen-srs .fx-types[hidden] { display: none; }
-#screen-srs .fx-types::after { content: '▾'; position: absolute; right: .85rem; top: 50%; transform: translateY(-54%); pointer-events: none; font-size: .9rem; color: var(--tx); }
+#screen-srs .fx-types::after { content: '▾'; position: absolute; right: .65rem; top: 50%; transform: translateY(-54%); pointer-events: none; font-size: .9rem; color: var(--tx); }
 #screen-srs .fx-types:has(.on)::after { color: #14110a; }
 #screen-srs .fx-types select, #screen-srs .fx-skip {
   height: 42px; border-radius: 999px; border: 2px solid var(--ink); background: var(--white); color: var(--tx); box-shadow: 0 3px 0 var(--ink); cursor: pointer;
 }
-#screen-srs .fx-types select { appearance: none; -webkit-appearance: none; width: 100%; padding: 0 1.8rem 0 .9rem; font: 600 16px 'Poppins',sans-serif; text-overflow: ellipsis; }
+#screen-srs .fx-types select { appearance: none; -webkit-appearance: none; width: 100%; padding: 0 1.5rem 0 .7rem; font: 600 16px 'Poppins',sans-serif; text-overflow: ellipsis; }
 #screen-srs .fx-types select { background: var(--white) !important; color: var(--tx) !important; }
 #screen-srs .fx-types select.on { background: var(--sun) !important; color: #14110a !important; font-weight: 700; }
-#screen-srs .fx-skip { flex: none; padding: 0 1rem; font: 700 .84rem 'Poppins',sans-serif; white-space: nowrap; margin-left: auto; }
+#screen-srs .fx-skip { flex: none; padding: 0 .65rem; font: 700 .78rem 'Poppins',sans-serif; white-space: nowrap; margin-left: auto; }
 #screen-srs .fx-skip:active { transform: translateY(3px); box-shadow: 0 0 0 var(--ink); }
 #screen-srs .fx-btn-yellow, #screen-srs #srs-undo-btn { color: #14110a !important; }
+
+/* Grammaire, étapes de conjugaison, cartes en pause */
+#screen-srs .srs-card.conj-card.gram-card, #screen-srs .srs-card.conj-card.gram-card.revealed { background-color: #ffd9a8; }
+.gram-sent { line-height: 1.5; }
+.gram-hint { display: inline-block; font: 700 .8rem 'Poppins', sans-serif; margin: .1rem auto .3rem; padding: .2rem .7rem; border-radius: 999px; border: 2px dashed currentColor; }
+.gram-trap { font: 600 .8rem/1.5 'Poppins', sans-serif; margin: .3rem 0 .6rem; }
+.gram-trap s { opacity: .7; }
+#screen-srs .fx-stage { width: 100%; min-height: 38px; border-radius: 999px; border: 2px solid var(--ink); background: var(--white); color: var(--tx); font: 600 .74rem 'Poppins', sans-serif; cursor: pointer; margin-top: .4rem; padding: .3rem .8rem; }
+.stg { display: flex; align-items: center; gap: .7rem; padding: .55rem .8rem; border: 2px solid var(--ink); border-radius: 16px; background: var(--fx-field); }
+.stg > div { flex: 1; min-width: 0; } .stg b { display: block; } .stg small { color: var(--muted); }
+.stg.off { opacity: .55; } .stg.on { border-width: 3px; }
+.stg button { flex: none; min-height: 36px; padding: .3rem .7rem; border-radius: 999px; border: 2px solid var(--ink); background: #ffd60a; color: #14110a; font: 700 .72rem 'Poppins', sans-serif; cursor: pointer; }
+.stg-bar { position: relative; display: block; height: 8px; margin-top: .35rem; border-radius: 99px; background: rgba(127,127,127,.3); overflow: hidden; }
+.stg-bar i { display: block; height: 100%; background: #34c759; } .stg-bar em { position: absolute; left: 80%; top: 0; bottom: 0; width: 2px; background: currentColor; }
+.lz-ph { font: 500 .82rem/1.45 'Poppins', sans-serif; margin-top: .45rem; } .lz-ph small { opacity: .75; }
+.lz-ph-tip { padding: .4rem .6rem; border: 2px dashed currentColor; border-radius: 12px; }
+.lz-pause { font: 700 .8rem 'Poppins', sans-serif; padding: .45rem .7rem; margin-bottom: .6rem; border-radius: 12px; border: 2px solid var(--ink); background: #ffd60a; color: #14110a; }
+.lz-cloze .xc-gap { border-bottom-color: var(--tx); } .conj-card .xc-gap { border-bottom-color: #06070d; }
+.lz-cloze { font: 700 1.1rem/1.5 'Poppins', sans-serif; margin: .3rem 0; }
+#screen-srs .srs-stack.pz-mode { height: auto; min-height: clamp(270px, 41vh, 420px); }
+#screen-srs .srs-stack.pz-mode .srs-card.top { position: relative; inset: auto; height: auto; min-height: clamp(270px, 41vh, 420px); }
+#screen-srs .srs-stack.pz-mode .srs-card.top .fx-body { overflow: visible; }

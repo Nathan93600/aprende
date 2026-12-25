@@ -79,6 +79,38 @@ function known(D) {
   }
   return K;
 }
+// ── Cartes jumelles : la même expression sous deux écritures (« get hold of sb » / « to get hold of sb ») ──
+// On compare les mots qui font une carte (paquet, unités, journal). Les vraies paires différentes (corner / to corner)
+// ou déjà masquées par l'appli (srsTwinOf) sont dans tools/jumelles_ok.json, avec la raison.
+const TWINS_OK = path.join(ROOT, 'tools', 'jumelles_ok.json');
+function twinNorm(l, w) {
+  let s = String(w).toLowerCase().replace(/[’‘`´]/g, "'").replace(/[()[\]]/g, ' ');
+  if(l !== 'ln') s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');   // en lingala, l'accent est un ton : il change le mot
+  s = s.replace(/\b(somebody|someone)\b/g, 'sb').replace(/\bsomething\b/g, 'sth').replace(/\b(?:one|sb)'s\b/g, 'sb').replace(/[^\p{L}\p{M}0-9' ]/gu, ' ').replace(/\s+/g, ' ').trim();
+  return s.replace(l === 'es' ? /^(el|la|los|las|un|una) / : /^(to be|to|the|a|an) /, '');
+}
+function twins(D) {
+  const out = [];
+  for(const l of LANGS) {
+    const m = new Map(), add = (w, where) => { if(typeof w !== 'string' || !w.trim()) return; const n = twinNorm(l, w); if(!n) return; if(!m.has(n)) m.set(n, new Map()); const g = m.get(n); if(![...g.keys()].some(x => x.toLowerCase() === w.toLowerCase())) g.set(w, where); };
+    D.deck[l].forEach(c => add(c[l], 'paquet'));
+    (D.course[l].units || []).forEach((u, i) => (u.w || []).forEach(w => add(w[0], `unité ${i + 1} « ${u.t} »`)));
+    D.journal.forEach(s => (s[l] || (l === 'es' ? s.mots : null) || []).forEach(x => add(x[0], `journal du ${s.date}`)));
+    for(const g of m.values()) if(g.size > 1) out.push({ l, words: [...g.keys()], where: [...g.values()] });
+  }
+  return out;
+}
+const twinId = (l, words) => l + ':' + words.map(w => w.toLowerCase()).sort().join(' | ');
+function twinsOk() { try { return JSON.parse(fs.readFileSync(TWINS_OK, 'utf8')); } catch(e) { return {}; } }
+function newTwins(D) { const okd = twinsOk(); return twins(D).filter(t => !okd[twinId(t.l, t.words)]); }
+function cmdJumelles() {
+  const D = load(readWork), okd = twinsOk(), all = twins(D); let n = 0;
+  for(const t of all) { const why = okd[twinId(t.l, t.words)];
+    if(why) console.log(C.g('  ok ') + ` ${t.l}  ${t.words.join('  /  ')}  (${why})`);
+    else { n++; console.log(C.r('  ✗  ') + ` ${t.l}  ${t.words.map((w, i) => `${w} [${t.where[i]}]`).join('  /  ')}\n       clé : ${JSON.stringify(twinId(t.l, t.words))}`); } }
+  console.log(n ? C.r(`\n${n} doublon(s) : garde une seule écriture, ou ajoute la clé et la raison dans tools/jumelles_ok.json si ce sont deux mots différents.`) : C.g('\nAucun doublon.'));
+  return n ? 1 : 0;
+}
 function cmdDoublons(args) {
   const D = load(readWork), K = known(D), asked = [];
   for(const a of args) {
@@ -179,6 +211,10 @@ function cmdVerif() {
   D.journal.forEach(s => { if(!isS(s.date)) { ko('journal : session sans date'); bad++; } });
   D.conjSent.forEach(s => { const f = D.conjDb[s[0]] && D.conjDb[s[0]][s[1]]; if(!f || !f[s[2]] || String(s[3]).split('___').length !== 2 || !isS(s[4]) || !String(s[3]).includes(s[5])) { ko(`phrase de conjugaison invalide : ${s[3]}`); bad++; } });
   if(!bad) ok('unités, paquets, fiches, histoires, journal et conjugaison bien formés');
+
+  const tw = newTwins(D);
+  if(tw.length) tw.forEach(t => ko(`doublon ${t.l} : ${t.words.map((w, i) => `« ${w} » (${t.where[i]})`).join(' et ')} — une seule carte suffit (détail : node tools/genere.js jumelles)`));
+  else ok('aucune carte en double sous deux écritures');
 
   // 3. Voix
   console.log(C.b('\nVoix'));
@@ -507,7 +543,13 @@ function cmdSemaine(args) {
   const enc = {}; log.filter(r => inW(r, from, end + 1) && r[2] === 0).forEach(r => { enc[r[0]] = (enc[r[0]] || 0) + 1; });
   console.log(C.b('\nLes plus ratés (Encore) :'));
   Object.entries(enc).sort((a, b) => b[1] - a[1]).slice(0, 15).forEach(([k, n]) => console.log(`  ${n}×  ${k}`));
-  const sod = new Date(end); sod.setHours(0, 0, 0, 0); const late = {};
+  // Cartes qui bloquent (4 « Encore » en 14 jours, ou déjà mises en pause) : il leur faut une deuxième phrase
+  let ph = {}; try { ph = new Function((readWork('courses/phrases2.js') || '') + '\n;return PHRASES2;')(); } catch(e) {}
+  const enc14 = {}; log.filter(r => r[2] === 0 && r[1] > end - 14 * 864e5).forEach(r => { enc14[r[0]] = (enc14[r[0]] || 0) + 1; });
+  const lack = Object.keys(cards).filter(k => (enc14[k] >= 4 || cards[k].pzN) && !(ph[lang(k)] || {})[k.slice(3)]).sort((a, b) => (enc14[b] || 0) - (enc14[a] || 0));
+  console.log(C.b('\nCartes qui bloquent sans deuxième phrase (à écrire dans courses/phrases2.js) :'), lack.length ? '' : 'aucune');
+  lack.slice(0, 60).forEach(k => console.log(`  ${enc14[k] || 0}×  ${k}  ${cards[k].fr || ''}`));
+  const sod = new Date(end); if(sod.getHours() < 4) sod.setDate(sod.getDate() - 1); sod.setHours(4, 0, 0, 0); const late = {};
   for(const k in cards) { const c = cards[k]; if(c && c.reps && c.due < sod.getTime()) late[c.lang] = (late[c.lang] || 0) + 1; }
   console.log(C.b('\nEn retard :'), Object.entries(late).map(([l, n]) => `${l} ${n}`).join(' · ') || 'aucune');
   return 0;
@@ -541,6 +583,6 @@ function cmdPret(args) {
 }
 
 const [cmd, ...args] = process.argv.slice(2);
-const run = { semaine: cmdSemaine, traites: cmdTraites, doublons: cmdDoublons, verif: cmdVerif, complet: cmdComplet, cache: cmdCache, voix: cmdVoix, audio: cmdAudio, pret: cmdPret }[cmd];
+const run = { semaine: cmdSemaine, traites: cmdTraites, doublons: cmdDoublons, jumelles: cmdJumelles, verif: cmdVerif, complet: cmdComplet, cache: cmdCache, voix: cmdVoix, audio: cmdAudio, pret: cmdPret }[cmd];
 if(!run) { console.log(fs.readFileSync(__filename, 'utf8').split('\n').slice(1, 15).map(l => l.replace(/^\/\/ ?/, '')).join('\n')); process.exit(cmd ? 1 : 0); }
 Promise.resolve(run(args)).then(c => process.exit(c || 0)).catch(e => { console.error(C.r(e.stack || e)); process.exit(1); });

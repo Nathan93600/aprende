@@ -295,6 +295,49 @@ function conjEntry(key, rec, now) {
 }
 function conjEntryByKey(key) { if(!conjIsKey(key)) return null; const { verb, tense } = conjParse(key); if(!CONJ_DB[verb] || !CONJ_DB[verb][tense]) return null; return conjEntry(key, conjLoad()[key], Date.now()); }
 
+// ── Étapes : deux temps à la fois ──
+// On travaille les deux premiers temps pas encore acquis. Un temps est acquis à 80 % de réussite sur ses 15 dernières
+// réponses « du premier coup » (nouvelle carte ou révision, pas les répétitions de la même séance), 12 au moins.
+// Les temps acquis restent en révision ; les suivants attendent, leurs cartes déjà commencées aussi.
+const CONJ_SEQ = ['presente', 'preterito', 'perfecto', 'imperfecto', 'futuro', 'subjuntivo', 'imperativo', 'condicional', 'subj_imperfecto'];
+const CONJ_STAGE = { active: 2, last: 15, min: 12, goal: 0.8 };
+function conjStageRaw() { try { const s = localStorage.getItem('conj_stage'); return s && typeof JSON.parse(s) === 'object' ? s : '{}'; } catch(e) { return '{}'; } }
+function conjStageRestore(raw) { try { localStorage.setItem('conj_stage', raw || '{}'); } catch(e) {} }
+function conjKnown() { const k = (JSON.parse(conjStageRaw()) || {}).known; return k && typeof k === 'object' ? k : {}; }
+function conjActive(known) { known = known || conjKnown(); return CONJ_SEQ.filter(t => !known[t]).slice(0, CONJ_STAGE.active); }
+function conjOpen(tense, known) { known = known || conjKnown(); return !!known[tense] || conjActive(known).includes(tense); }
+// Réponses du premier coup, par temps : { n, ok } sur les 15 dernières (depuis la remise au travail du temps, le cas échéant)
+function conjTenseStats() {
+  const since = (JSON.parse(conjStageRaw()) || {}).since || {}, all = {};
+  for(const r of srsRevlogLoad()) if(conjIsKey(r[0]) && (r[3] === 0 || r[3] === 2)) { const t = conjParse(r[0]).tense; if(r[1] >= (since[t] || 0)) (all[t] = all[t] || []).push(r[2] > 0); }
+  const out = {}; CONJ_SEQ.forEach(t => { const l = (all[t] || []).slice(-CONJ_STAGE.last); out[t] = { n: l.length, ok: l.filter(Boolean).length }; });
+  return out;
+}
+function conjReady(s) { return s.n >= CONJ_STAGE.min && s.ok / s.n >= CONJ_STAGE.goal; }
+function conjSetKnown(tense, on) {
+  const s = JSON.parse(conjStageRaw()) || {}; s.known = { ...(s.known || {}) }; s.since = { ...(s.since || {}) };
+  if(on) s.known[tense] = Date.now(); else { delete s.known[tense]; s.since[tense] = Date.now(); }   // à retravailler : les anciennes réponses ne comptent plus
+  conjStageRestore(JSON.stringify(s));
+}
+// Après chaque réponse : un temps en cours est-il acquis ? Alors le suivant s'ouvre.
+function conjStageCheck() {
+  const st = conjTenseStats(), done = conjActive().find(t => conjReady(st[t])); if(!done) return null;
+  conjSetKnown(done, true);
+  const next = conjActive().pop();
+  try { showToast(`🎉 ${CONJ_TENSE_FR[done]} acquis !${next ? ` Nouveau temps : ${CONJ_TENSE_FR[next].toLowerCase()}.` : ' Tu as tous les temps.'}`, 'correct-toast'); } catch(e) {}
+  return done;
+}
+function conjStageOpen() {
+  const known = conjKnown(), act = conjActive(known), st = conjTenseStats();
+  const row = t => { const s = st[t], isAct = act.includes(t), pct = s.n ? Math.round(100 * s.ok / s.n) : 0;
+    const state = known[t] ? '✅ Acquis, en révision' : isAct ? (s.n ? `🎯 En cours : ${s.ok}/${s.n} juste${s.ok > 1 ? 's' : ''}` : '🎯 En cours') : '🔒 Plus tard';
+    return `<div class="stg${isAct ? ' on' : ''}${!known[t] && !isAct ? ' off' : ''}"><div><b>${CONJ_TENSE_FR[t]}</b><small>${state}</small>${isAct ? `<span class="stg-bar"><i style="width:${pct}%"></i><em></em></span>` : ''}</div>
+      ${known[t] ? `<button type="button" onclick="conjSetKnown('${t}', false);conjStageOpen();srsRefresh()">À retravailler</button>` : isAct ? `<button type="button" onclick="conjSetKnown('${t}', true);conjStageOpen();srsRefresh()">Je le connais</button>` : ''}</div>`; };
+  crsModal(`<div class="pw-sheet"><div class="pw-head"><h3>🔁 Tes temps en espagnol</h3><button type="button" class="pw-x" onclick="crsCloseModal()" aria-label="Fermer">✕</button></div>
+    <p class="pw-foot" style="margin:0">Deux temps à la fois. À 80 % de bonnes réponses du premier coup sur les 15 dernières, le temps est acquis et le suivant s'ouvre.</p>
+    ${CONJ_SEQ.map(row).join('')}</div>`);
+}
+
 // Cartes de conjugaison à mêler à la file de Réviser (espagnol seulement)
 function conjQueue(now) {
   const out = { learnNow: [], learnLater: [], reviews: [], news: [], waiting: 0 };
@@ -302,10 +345,10 @@ function conjQueue(now) {
   if(cap <= 0 && !Object.keys(store).length) return out;
   const start = srsStartOfToday(), seen = new Set(), intro = new Set();
   srsRevlogLoad().forEach(r => { if(r[1] >= start && conjIsKey(r[0])) { if(r[3] === 0) { intro.add(r[0]); seen.add(r[0]); } else if(r[3] === 2) seen.add(r[0]); } });
-  const due = [], fresh = [];
+  const due = [], fresh = [], known = conjKnown(), active = conjActive(known);
   for(const k in store) {
     const { verb, tense } = conjParse(k);
-    if(!CONJ_DB[verb] || !CONJ_DB[verb][tense]) continue;
+    if(!CONJ_DB[verb] || !CONJ_DB[verb][tense] || !conjOpen(tense, known)) continue;
     const e = conjEntry(k, store[k], now);
     if(!e.reps) fresh.push(e);
     else if(srsIsIntraday(e)) (e.due <= now ? out.learnNow : out.learnLater).push(e);
@@ -318,7 +361,7 @@ function conjQueue(now) {
   // d'abord les verbes ratés en leçon, puis l'ordre normal
   fresh.sort((a, b) => (b.pri || 0) - (a.pri || 0));
   for(const e of fresh) { if(nNew <= 0) break; out.news.push(e); nNew--; }
-  if(nNew > 0) for(const k of conjOrder()) { if(nNew <= 0) break; if(store[k]) continue; out.news.push(conjEntry(k, null, now)); nNew--; }
+  if(nNew > 0) for(const k of conjOrder()) { if(nNew <= 0) break; if(store[k] || !active.includes(conjParse(k).tense)) continue; out.news.push(conjEntry(k, null, now)); nNew--; }
   return out;
 }
 
@@ -391,8 +434,10 @@ function conjUpdateRow() {
   const row = document.getElementById('srs-conj-row'); if(!row) return;
   const on = srsState.lang === 'es' && !srsState.sessionFilter;
   row.style.display = on ? '' : 'none';
+  const stg = document.getElementById('srs-conj-stage'); if(stg) stg.style.display = on ? '' : 'none';
   if(!on) return;
   document.getElementById('srs-conj-value').textContent = conjPerDay();
+  if(stg) { const st = conjTenseStats(), act = conjActive(); stg.textContent = act.length ? '🎯 ' + act.map(t => `${CONJ_TENSE_FR[t]} ${st[t].ok}/${st[t].n}`).join(' · ') + ' ›' : '🏆 Tous les temps acquis ›'; }
 }
 
 // ── Leçons : un verbe raté en contexte revient dans Réviser ──

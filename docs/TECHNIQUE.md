@@ -398,3 +398,17 @@ python3 -m http.server 8000      # à la racine du dépôt
 - Tester avec une sauvegarde réelle : la restaurer depuis Réglages, ou l'injecter dans
   `localStorage` avec un navigateur automatisé (Playwright).
 - Publier : pousser sur la branche servie par GitHub Pages, après avoir incrémenté `CACHE_NAME`.
+
+### Paquets à part (`SRS_DECKS`, js/srs-types.js)
+
+Conjugaison (`conj_srs`), cartes en plus (`extra_srs`) et grammaire (`gram_srs`) ont chacun leur stockage et leur affichage. Réviser passe par `srsDeckOf(clé)` pour charger, afficher, corriger, noter et annuler : ajouter un paquet = une entrée dans `SRS_DECKS`, une file (`…Queue`) dans `srsBuildQueue`, un type dans `SRS_TYPES`, et les clés dans `backup.js` et `sync.js`.
+
+Champs ajoutés à une carte bloquée : `pz` (date de mise en pause), `pzN` (nombre de pauses), `pzOn` (en pause ou tout juste revenue). `conj_stage` = `{ known: { temps: date }, since: { temps: date } }`.
+
+### Doublons (`node tools/genere.js jumelles`)
+
+`verif` et `pret` refusent deux cartes qui sont la même expression sous deux écritures (to, article, sb/sth, crochets, accents). Les vraies paires différentes sont dans `tools/jumelles_ok.json`, avec la raison.
+
+### Tests
+
+`marathon` : 900 gestes au hasard (graine fixe) sur 10 jours, avec les invariants de la file. `jour`, `bloque`, `etapes`, `grammaire`, `jumelles` : une partie par fonction.

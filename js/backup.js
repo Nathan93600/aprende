@@ -34,6 +34,9 @@ function buildProgressExport() {
     conj_srs: JSON.parse(localStorage.getItem('conj_srs') || '{}'),
     conj_per_day: conjPerDay(),
     conj_ustedes: conjUstedes() ? '1' : '0',
+    conj_stage: crsJ('conj_stage', {}),
+    gram_srs: JSON.parse(localStorage.getItem('gram_srs') || '{}'),
+    gram_per_day: gramPerDay(),
     extra_srs: JSON.parse(localStorage.getItem('extra_srs') || '{}'),
     xc_prod_per_day: xcPerDay('prod', 'en'),
     xc_ecoute_per_day: xcPerDay('ecoute', 'en'),
@@ -142,18 +145,20 @@ function openFiche(lang, word, back) {
 /* ── Bilan de la semaine : calculé sur l'appareil à partir de l'historique des révisions (srs_revlog).
    Le « mot de Claude » (CRS_WEEK, dans courses/feedback.js) est la seule partie écrite à la main, à chaque « génère ». ── */
 function bilanData() {
-  const day = 86400000, end = srsStartOfToday() + day, wStart = end - 7 * day, pStart = end - 14 * day;
+  const end = dayAdd(srsStartOfToday(), 1), wStart = dayAdd(end, -7), pStart = dayAdd(end, -14);
   const log = srsRevlogLoad(), cards = srsLoad();
   const sum = rows => ({ n: rows.length, ok: rows.filter(r => r[2] > 0).length, ms: rows.reduce((a, r) => a + (r[5] || 0), 0) });
   const wk = log.filter(r => r[1] >= wStart && r[1] < end), pv = log.filter(r => r[1] >= pStart && r[1] < wStart);
   const w = sum(wk), p = sum(pv);
   const days = []; // du plus ancien au plus récent
-  for(let i = 6; i >= 0; i--) { const a = end - (i + 1) * day; days.push({ t: a, n: wk.filter(r => r[1] >= a && r[1] < a + day).length }); }
+  for(let i = 6; i >= 0; i--) { const a = dayAdd(end, -i - 1), b = dayAdd(a, 1); days.push({ t: a, n: wk.filter(r => r[1] >= a && r[1] < b).length }); }
   const langs = ['es', 'en', 'ln'].map(l => Object.assign({ l }, sum(wk.filter(r => r[0].startsWith(l + ':')))));
   const miss = {};
   for(const r of wk) if(r[2] === 0) miss[r[0]] = (miss[r[0]] || 0) + 1;
   const worst = Object.entries(miss).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, n]) => {
     const c = cards[k] || {}, i = k.indexOf(':');
+    const deck = srsDeckOf(k), e = deck && deck.entry(k);   // conjugaison, grammaire, cartes en plus : un nom lisible
+    if(deck) return { k, n, lang: '', word: e ? e.word : k.slice(i + 1), fr: { conj: 'conjugaison', gram: 'grammaire', xc: 'production ou écoute' }[deck.flag] };
     return { k, n, lang: k.slice(0, i), word: c.word || k.slice(i + 1), fr: c.fr || '' };
   });
   // nouveaux mots = cartes vues pour la toute première fois cette semaine (type 0 dans l'historique)
@@ -265,7 +270,7 @@ function importProgress(file) {
       if(!confirm(msg)) return;
 
       // Restore all keys
-      if(data.srs_data) localStorage.setItem('srs_data', JSON.stringify(data.srs_data));
+      if(data.srs_data) { localStorage.setItem('srs_data', JSON.stringify(data.srs_data)); srsInvalidateCache(); }   // sinon la prochaine carte notée réécrit l'ancien état
       if(data.es_xp !== undefined) localStorage.setItem('es_xp', String(data.es_xp));
       if(data.ln_xp !== undefined) localStorage.setItem('ln_xp', String(data.ln_xp));
       if(data.en_xp !== undefined) localStorage.setItem('en_xp', String(data.en_xp));
@@ -276,13 +281,16 @@ function importProgress(file) {
       if(data.ln_mastered) localStorage.setItem('ln_mastered', JSON.stringify(data.ln_mastered));
       if(data.en_mastered) localStorage.setItem('en_mastered', JSON.stringify(data.en_mastered));
       if(data.aura_map) localStorage.setItem('aura_map', JSON.stringify(data.aura_map));
-      if(data.srs_revlog) localStorage.setItem('srs_revlog', JSON.stringify(data.srs_revlog));
+      if(data.srs_revlog) { localStorage.setItem('srs_revlog', JSON.stringify(data.srs_revlog)); srsRevlogInvalidateCache(); }
       if(data.srs_new_per_day !== undefined) localStorage.setItem('srs_new_per_day', String(data.srs_new_per_day));
       if(data.srs_new_per_day_by_lang) Object.entries(data.srs_new_per_day_by_lang).forEach(([l, v]) => localStorage.setItem('srs_new_per_day_' + l, String(v)));
       if(data.xc_per_day_by_lang) Object.entries(data.xc_per_day_by_lang).forEach(([l, o]) => ['prod', 'ecoute'].forEach(k => { if(o[k] !== undefined) localStorage.setItem('xc_' + k + '_per_day_' + l, String(o[k])); }));
       if(data.pron_srs) localStorage.setItem('pron_srs', JSON.stringify(data.pron_srs));
       if(data.grammar_srs) localStorage.setItem('grammar_srs', JSON.stringify(data.grammar_srs));
       if(data.conj_srs) { localStorage.setItem('conj_srs', JSON.stringify(data.conj_srs)); conjInvalidateCache(); }
+      if(data.gram_srs) { localStorage.setItem('gram_srs', JSON.stringify(data.gram_srs)); gramInvalidateCache(); }
+      if(data.gram_per_day !== undefined) localStorage.setItem('gram_per_day', String(data.gram_per_day));
+      if(data.conj_stage && typeof data.conj_stage === 'object') localStorage.setItem('conj_stage', JSON.stringify(data.conj_stage));
       if(data.conj_per_day !== undefined) localStorage.setItem('conj_per_day', String(data.conj_per_day));
       if(data.extra_srs) { localStorage.setItem('extra_srs', JSON.stringify(data.extra_srs)); xcInvalidateCache(); }
       ['xc_prod_per_day', 'xc_ecoute_per_day'].forEach(k => { if(data[k] !== undefined) localStorage.setItem(k, String(data[k])); });
@@ -300,7 +308,8 @@ function importProgress(file) {
       if(data.rpg && typeof rpgInit === 'function') rpgInit();
       else if(typeof rpg !== 'undefined' && rpg) { rpg.seen = rpgLangXP(); rpg.revSeen = srsRevlogLoad().length; rpgSave(); }
       srsMigrateAllToFsrs(); // une ancienne sauvegarde SM-2 est convertie automatiquement
-      srsState.undo = [];
+      srsInvalidateCache(); srsRevlogInvalidateCache();   // la migration et le parcours ont pu écrire directement
+      srsState.undo = []; srsState.skipped = []; srsState.currentCard = null;
 
       // Reload state in memory
       if(typeof state === 'object' && state) {

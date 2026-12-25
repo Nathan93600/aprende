@@ -6,12 +6,12 @@
 const RR_LANGS = ['es', 'en'];
 const RR_AWAY_MS = 20 * 60 * 1000;
 
-function rrToday() { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+function rrToday() { return dayKeyOf(); }
 
 // Cartes encore à faire aujourd'hui pour une langue, sans toucher à la séance en cours
 function rrTodo(lang) {
   const data = srsLoad(), start = srsStartOfToday(), log = srsRevlogLoad();
-  const pref = lang + ':', isLang = k => k.startsWith(pref) || (lang === 'es' && k.startsWith('conj:'));
+  const pref = lang + ':', isLang = k => k.startsWith(pref) || (lang === 'es' && k.startsWith('conj:')) || (lang === 'en' && k.startsWith('gram:'));
   let due = 0, news = 0, overdue = 0;
   for(const k in data) {
     const c = data[k]; if(!c || c.lang !== lang) continue;
@@ -23,7 +23,7 @@ function rrTodo(lang) {
   const catchup = typeof srsCatchupActive === 'function' && srsCatchupActive(lang, overdue);
   if(catchup) due = Math.min(due, Math.max(0, SRS_CATCHUP.perDay - srsReviewedToday(lang)));
   const newLeft = catchup ? 0 : Math.min(news, Math.max(0, srsNewPerDay(lang) - srsIntroducedToday(lang)));
-  const daysAway = last ? Math.floor((start - new Date(new Date(last).getFullYear(), new Date(last).getMonth(), new Date(last).getDate()).getTime()) / 864e5) : null;
+  const daysAway = last ? dayDiff(last, start) : null;
   return { lang, due, newLeft, todo: due + newLeft, doneToday, daysAway, catchup };
 }
 

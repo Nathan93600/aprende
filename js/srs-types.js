@@ -1,15 +1,24 @@
 // ¡Aprende! — js/srs-types.js : écran Réviser — filtre par type de carte et « Autre carte »
 // Le filtre ne change ni le calendrier ni les compteurs : il choisit seulement ce qui sort maintenant.
 // « Autre carte » repousse la carte affichée à la fin de la séance, sans la noter.
+// ── Paquets à part ── conjugaison, cartes en plus, grammaire : chacun son stockage, le reste de Réviser les traite pareil
+const SRS_DECKS = [
+  { flag: 'conj', is: k => conjIsKey(k), load: () => conjLoad(), save: d => conjSave(d), rec: () => conjNewRec(), html: (c, h) => conjCardHTML(c, h), check: () => conjCheck(), entry: k => conjEntryByKey(k), turn: true },
+  { flag: 'xc', is: k => xcIsKey(k), load: () => xcLoad(), save: d => xcSave(d), rec: k => xcNewRec(k), html: (c, h) => xcCardHTML(c, h), check: () => xcCheck(), entry: k => xcEntryByKey(k) },
+  { flag: 'gram', is: k => gramIsKey(k), load: () => gramLoad(), save: d => gramSave(d), rec: () => gramNewRec(), html: (c, h) => gramCardHTML(c, h), check: () => gramCheck(), entry: k => gramEntryByKey(k), turn: true },
+];   // turn : la carte change de phrase à chaque réussite (compteur p)
+function srsDeckOf(key) { return SRS_DECKS.find(d => d.is(key)) || null; }
+
 const SRS_TYPES = {
   new:    { icon: '🆕', name: 'Nouvelles',   ok: e => !e.reps && !e.xc },   // mêmes cartes que le compteur 🆕
   rev:    { icon: '🔄', name: 'À revoir',    ok: e => !!e.reps || !!e.xc },   // mêmes cartes que le compteur 🔄, y compris celles qu'on vient de commencer
   mine:   { icon: '✨', name: 'Mes mots',    ok: (e, lang) => srsIsBase(e) && srsIsPerso(lang, e.key) },
   conj:   { icon: '🔁', name: 'Conjugaison', ok: e => !!e.conj, langs: ['es'] },
+  gram:   { icon: '🧩', name: 'Grammaire',   ok: e => !!e.gram, langs: ['en'] },
   prod:   { icon: '🗣️', name: 'Production',  ok: e => e.xc === 'prod' },
   ecoute: { icon: '🎧', name: 'Écoute',      ok: e => e.xc === 'ecoute', langs: ['es', 'en'] },
 };
-function srsIsBase(e) { return !e.conj && !e.xc; }
+function srsIsBase(e) { return !e.conj && !e.xc && !e.gram; }
 function srsTypeOk(type, lang) { const T = SRS_TYPES[type]; return T ? e => T.ok(e, lang) : () => true; }
 
 function srsSetType(type) {

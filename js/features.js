@@ -260,7 +260,7 @@ function bcData() {
     if(k.startsWith('en:') || k.startsWith('es:')) {
       const l = k.slice(0, 2); d[l].rev++;
       if(r[3] === 2 && r[1] >= since) { r30[l][0]++; if(ok) r30[l][1]++; }
-      if(r[1] >= now - 60 * DAY) { const day = new Date(r[1]).toDateString(); (days[l] = days[l] || {})[day] = ((days[l] || {})[day] || 0) + 1; }
+      if(r[1] >= now - 60 * DAY) { const day = dayStart(r[1]); (days[l] = days[l] || {})[day] = ((days[l] || {})[day] || 0) + 1; }
     } else if(k.startsWith('conj:')) { if(ok) { conjOk++; conjTenses.add(k.split('|')[1]); } }
     else if(/^(prod|ecoute):/.test(k) && ok) { const p = k.split(':'); if(d[p[1]]) d[p[1]][p[0] + 'Ok']++; }
   }

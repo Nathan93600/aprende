@@ -30,6 +30,17 @@ run('la forme retenue (=>) est celle qui est contrôlée', ['en: forme notée =>
   const r = cp.spawnSync(process.execPath, [path.join(ROOT, 'tools', 'genere.js'), 'semaine', bk], { cwd: ROOT, encoding: 'utf8' });
   const out = (r.stdout + r.stderr).replace(/\x1b\[[0-9;]*m/g, ''), ok = r.status === 0 && /\ben\s+10\s+0\s+90 %/.test(out) && /1×\s+en:w9/.test(out);
   console.log((ok ? '  ✓ ' : '  ✗ ') + 'bilan de la semaine : 9 révisions sur 10 retenues (Difficile = réussite), w9 le plus raté'); if(!ok) { console.log(out); fail++; } else pass++; }
+// Doublons : l'appli actuelle n'en a pas ; une jumelle ajoutée est refusée, une vraie paire différente ou un mot voisin non
+{ const G = path.join(ROOT, 'tools', 'genere.js'), src = fs.readFileSync(G, 'utf8').replace(/^#!.*/, '');
+  const m = { exports: {} }; new Function('require', 'module', '__dirname', '__filename', 'process', src.replace(/\nconst run = \{[\s\S]*$/, '\nmodule.exports = { twins, newTwins, twinNorm };'))(require, m, path.join(ROOT, 'tools'), G, { ...process, argv: ['node', G], exit() {}, cwd: () => ROOT });
+  const D = (en, unit, ln) => ({ deck: { es: [], en: en.map(w => ({ en: w })), ln: (ln || []).map(w => ({ ln: w })) }, course: { es: {}, en: { units: [{ t: 'Test', w: unit.map(w => [w, 'x']) }] }, ln: {} }, journal: [] });
+  const t = (name, ok, d) => { console.log((ok ? '  ✓ ' : '  ✗ ') + name); if(!ok) { console.log('      ' + JSON.stringify(d)); fail++; } else pass++; };
+  const T = m.exports.newTwins, a = [['to get over sth', 'get over something'], ['to be on the box', 'on the box'], ['fathom [sth]', 'fathom sth'], ['Hassle', 'a hassle']].map(([x, y]) => T(D([x], [y])).length);
+  t('une même expression sous deux écritures est refusée (to, article, sb/sth, crochets)', a.every(n => n === 1), a);
+  const b = [T(D(['to corner'], ['corner'])).length, T(D(['hold on'], ['hold off'])).length, T(D(['hassle'], ['Hassle'])).length, T(D([], [], ['Kokòma', 'Kokóma'])).length];
+  t('paires autorisées, mots voisins, simple majuscule et tons du lingala ne sont pas des doublons', b.every(n => n === 0), b);
+  const r = cp.spawnSync(process.execPath, [G, 'jumelles'], { cwd: ROOT, encoding: 'utf8' });
+  t('aucun doublon dans l\'appli aujourd\'hui', r.status === 0 && /Aucun doublon/.test(r.stdout), r.stdout.slice(-600)); }
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log(`\n${pass} réussi(s), ${fail} échoué(s)`);
 process.exit(fail ? 1 : 0);

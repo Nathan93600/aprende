@@ -247,8 +247,7 @@ function otSpeed(btn) {
 const OR_LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 function orDaysSinceLast(lang) {
   const l = orLoad().filter(r => r.lang === (lang || 'en') && r.d).map(r => r.d).sort(); if(!l.length) return null;
-  const last = new Date(l[l.length - 1] + 'T00:00:00'), t = new Date(); t.setHours(0, 0, 0, 0);
-  return Math.round((t - last) / 864e5);
+  return Math.max(0, dayDiff(new Date(l[l.length - 1] + 'T12:00:00').getTime(), Date.now()));
 }
 function orLevelHTML(lang) {
   lang = lang || 'en';

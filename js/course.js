@@ -675,12 +675,12 @@ function crsResult(good, corr, extra, html) {
 // Une erreur en leçon rapproche la carte : elle revient demain dans Réviser (au lieu d'attendre son échéance).
 // On ne touche pas à la mémoire de la carte (stabilité, difficulté) : seule la date avance.
 function crsMissToSrs(lang, ex) {
-  if(ex.t === 'conj') { const s = CONJ_SENT[ex.c]; return conjBump(s[0], s[1]) ? 'Ce verbe reviendra dans Réviser.' : ''; }
+  if(ex.t === 'conj') { const s = CONJ_SENT[ex.c]; return conjBump(s[0], s[1]) ? (conjOpen(s[1]) ? 'Ce verbe reviendra dans Réviser.' : 'Ce verbe reviendra dans Réviser quand tu en seras à ce temps.') : ''; }
   if(!ex.w || !ex.w[0]) return '';
   const data = srsLoad(), cd = srsGetCardData(lang, ex.w[0]);
   const key = srsKey(lang, cd ? cd[lang] : ex.w[0]), card = data[key];
   if(!card || !card.reps || srsIsIntraday(card)) return '';
-  const tomorrow = srsStartOfToday() + 86400000;
+  const tomorrow = dayAdd(srsStartOfToday(), 1);
   if(card.due <= tomorrow) return '';
   card.due = tomorrow; card.lm = Date.now();
   srsSave(data);

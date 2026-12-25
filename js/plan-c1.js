@@ -2,12 +2,11 @@
 // ═══════════════════════════════════════════════
 // PROGRAMME C1 (courses/plan_c1.js) — rappels dans l'accueil
 // ═══════════════════════════════════════════════
-function c1Day(d) { d = d || new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function c1Day(d) { if(!d) return dayKeyOf(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 function c1Log() { return crsJ('c1_log', {}); }
 function c1Mark(field, val) { const L = c1Log(), k = c1Day(); L[k] = L[k] || {}; L[k][field] = val; crsSetJ('c1_log', L); }
 function c1WeekIndex() {
-  const s = new Date(C1_PLAN.start + 'T00:00:00'), n = new Date(); n.setHours(0, 0, 0, 0);
-  return Math.floor((n - s) / 864e5 / 7);          // 0 = semaine 1 ; < 0 = pas commencé
+  return Math.floor(dayDiff(new Date(C1_PLAN.start + 'T12:00:00').getTime(), Date.now()) / 7);          // 0 = semaine 1 ; < 0 = pas commencé
 }
 function c1Phase(w) { return C1_PLAN.phases.find(p => w + 1 >= p.from && w + 1 <= p.to) || C1_PLAN.phases[C1_PLAN.phases.length - 1]; }
 function c1EnStats() {
@@ -105,7 +104,7 @@ function c1OpenPlan() {
 function c1Progress(now) {
   if(typeof C1_PLAN === 'undefined') return null;
   now = now || Date.now();
-  const DAY = 864e5, weeks = C1_PLAN.weeks, total = weeks.length, start = new Date(C1_PLAN.start + 'T00:00:00').getTime();
+  const DAY = 864e5, weeks = C1_PLAN.weeks, total = weeks.length, start = new Date(C1_PLAN.start + 'T04:00:00').getTime();   // la semaine change aussi à 4 h
   const end = start + total * 7 * DAY, w = Math.floor((now - start) / DAY / 7), wi = Math.min(total - 1, Math.max(0, w));
   const target = weeks[total - 1].mature, weekTarget = w < 0 ? 0 : weeks[wi].mature;
   // cartes anglaises

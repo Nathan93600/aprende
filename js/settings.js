@@ -268,7 +268,7 @@ function checkReminderTime() {
       sendLocalNotification(
         '🔥 Streak en danger !',
         inactive.length === 3
-          ? `Tu n'as pas révisé du tout aujourd'hui ! Ta série de ${streak} jours va se briser à minuit !`
+          ? `Tu n'as pas révisé du tout aujourd'hui ! Ta série de ${streak} jours va se briser à 4 h du matin !`
           : `Il te manque : ${inactiveText}. Ta série de ${streak} jours t'attend !`,
         'streak-danger'
       );

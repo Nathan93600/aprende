@@ -27,7 +27,8 @@ const RPG_SHOP = [
 ];
 let rpg = null;
 function rpgToNext(l) { if(l < 5) return 25 * l; if(l === 5) return 150; return Math.round(((l * l) * 0.25 + 10 * l + 139.75) / 10) * 10; }
-function rpgDayKey(t) { const d = new Date(t || Date.now()); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function rpgDayKey(t) { return dayKeyOf(t || Date.now()); }
+function rpgYesterday() { return dayKeyOf(dayAdd(dayStart(), -1)); }
 function rpgLangXP() { const g = k => parseInt(localStorage.getItem(k) || '0') || 0; return { es: g('es_xp'), ln: g('ln_xp'), en: g('en_xp') }; }
 function rpgSave() { if(rpg && !rpg._noSave) crsSetJ('rpg', rpg); }
 function rpgLog(t) { if(!rpg) return; rpg.log.unshift(rpgDayKey() + ' · ' + t); rpg.log = rpg.log.slice(0, 40); }
@@ -63,7 +64,7 @@ function rpgInit() {
     // série de départ = jours consécutifs avec des révisions
     const days = new Set(revlog.map(r => rpgDayKey(r[1])));
     let streak = 0, last = null;
-    for(let i = 0; i < 400; i++) { const k = rpgDayKey(Date.now() - i * 86400000); if(days.has(k)) { streak++; if(!last) last = k; } else if(i > 0) break; }
+    for(let i = 0; i < 400; i++) { const k = dayKeyOf(dayAdd(dayStart(), -i)); if(days.has(k)) { streak++; if(!last) last = k; } else if(i > 0) break; }
     rpg = { lvl: 1, xp: 0, hp: RPG_MAXHP, gold: Math.floor(tot / 40), cls: null, streak, best: streak, streakDay: last, freezes: 1,
             day: rpgDayKey(), dayXP: 0, dayLessons: 0, dayLessonsLang: { es: 0, ln: 0, en: 0 }, claimed: [], seen: lx, revSeen: revlog.length, boss: null, bossN: 0,
             rewards: [{ e: '📺', n: 'Un épisode de série', c: 30 }, { e: '🍫', n: 'Une pause gourmande', c: 20 }, { e: '🎮', n: '30 min de jeu vidéo', c: 40 }],
@@ -140,6 +141,8 @@ function rpgDailyState() {
 function rpgCron() {
   const today = rpgDayKey();
   if(rpg.day === today) return;
+  // le nom du jour ne recule jamais (passage de minuit à 4 h, fuseau horaire) : on attend de le rattraper
+  if(rpg.day && rpg.day > today && rpg.day <= dayKeyOf(dayAdd(dayStart(), 1))) return;
   rpg.cronMsg = '';
   // Quotidiennes manquées : comptées une seule fois même après plusieurs jours (comme Habitica)
   const missed = RPG_DAILIES.filter(d => !rpg.claimed.includes(d.id));
@@ -150,8 +153,9 @@ function rpgCron() {
     rpgDamage(dmg, 'quotidiennes manquées');
   }
   // Série (avec gel)
-  const y = rpgDayKey(Date.now() - 86400000);
-  if(rpg.streakDay && rpg.streakDay !== y && rpg.streakDay !== today) {
+  const y = rpgYesterday();
+  if(rpg.streakDay && rpg.streakDay > dayKeyOf(dayAdd(dayStart(), 1))) rpg.streakDay = y;   // horloge du téléphone déréglée
+  if(rpg.streakDay && rpg.streakDay < y) {
     const gap = Math.max(1, Math.round((new Date(y) - new Date(rpg.streakDay)) / 86400000));
     if(rpg.rest) { rpg.streakDay = y; }
     else if(rpg.freezes >= gap && rpg.streak > 0) { rpg.freezes -= gap; rpg.streakDay = y; rpgLog(`🧊 Gel de série utilisé (${gap})`); rpg.cronMsg = (rpg.cronMsg ? rpg.cronMsg + ' · ' : '') + '🧊 Ton gel a protégé ta série'; }
@@ -197,7 +201,7 @@ function rpgSync(silent) {
       if(isTriBonus) {
         crsSetJ('tri_days_count', (crsJ('tri_days_count', 0)) + 1);
         const triLastDay = crsJ('tri_last_day', '');
-        const yesterday = rpgDayKey(Date.now() - 86400000);
+        const yesterday = rpgYesterday();
         const triStreak = triLastDay === yesterday ? (crsJ('tri_streak', 0)) + 1 : 1;
         crsSetJ('tri_streak', triStreak);
         crsSetJ('tri_last_day', rpgDayKey());
@@ -209,8 +213,8 @@ function rpgSync(silent) {
   });
   const today = rpgDayKey();
   const active = rpg.dayXP >= 10 || rpg.dayLessons > 0 || ds.rev > 0;
-  if(active && rpg.streakDay !== today) {
-    const y = rpgDayKey(Date.now() - 86400000);
+  if(active && (!rpg.streakDay || rpg.streakDay < today)) {
+    const y = rpgYesterday();
     const prevStreak = rpg.streak;
     rpg.streak = rpg.streakDay === y ? rpg.streak + 1 : 1;
     rpg.streakDay = today; rpg.best = Math.max(rpg.best || 0, rpg.streak);
@@ -276,12 +280,12 @@ function streakCelebrate(streak, milestone) {
 function streakDangerHTML() {
   if(!rpg || rpg.rest || rpg.streak < 1) return '';
   const today = rpgDayKey();
-  if(rpg.streakDay === today) return ''; // already active today
+  if(rpg.streakDay && rpg.streakDay >= today) return ''; // déjà active aujourd'hui
   const now = new Date();
-  const h = now.getHours();
+  const h = (now.getHours() + 24 - DAY_START_H) % 24 + DAY_START_H;   // 1 h du matin = 25 h : encore la même journée
   const urgency = h >= 20 ? 'critical' : h >= 17 ? 'warning' : 'info';
   const msgs = {
-    critical: `⚠️ Ta série de <b>${rpg.streak} j</b> se brise à minuit ! Révise vite !`,
+    critical: `⚠️ Ta série de <b>${rpg.streak} j</b> se brise à 4 h du matin ! Révise vite !`,
     warning:  `🔥 N'oublie pas de réviser — ta série de <b>${rpg.streak} j</b> t'attend !`,
     info:     `💡 Ta série de <b>${rpg.streak} j</b> n'est pas encore sécurisée aujourd'hui.`
   };
@@ -388,7 +392,7 @@ function renderHero() {
       ${rpgBars()}
       <div class="hub-chips" style="justify-content:flex-start;margin-top:.8rem"><span class="chip">🪙 ${Math.floor(rpg.gold)}</span><span class="chip">🔥 ${rpg.streak} j (record ${rpg.best || 0})</span><span class="chip">🧊 ${rpg.freezes}</span><span class="chip">💀 ${rpg.deaths || 0}</span></div></div>
     ${cls}
-    <div class="hero-card"><div class="hub-h"><span>📋 Quotidiennes</span><span style="font-size:.72rem;color:var(--muted)">remises à zéro à minuit</span></div>${rpgDailiesHTML()}</div>
+    <div class="hero-card"><div class="hub-h"><span>📋 Quotidiennes</span><span style="font-size:.72rem;color:var(--muted)">remises à zéro à 4 h du matin</span></div>${rpgDailiesHTML()}</div>
     <div class="hero-card"><div class="hub-h"><span>${b[0]} Quête : ${b[1]}</span><span style="font-size:.75rem;color:var(--muted)">${Math.ceil(rpg.boss.hp)} / ${rpg.boss.max}</span></div>
       <div class="rbar boss" style="height:14px"><i style="width:${100 * rpg.boss.hp / rpg.boss.max}%"></i></div>
       <div class="cm-s" style="margin:.6rem 0 0;font-size:.78rem">Chaque bonne réponse en leçon ou carte SRS réussie = 1 dégât${rpg.cls === 'warrior' ? ' (×1,5 Guerrier)' : ''} · chaque quotidienne = 5 dégâts. Récompense : ${60 + 20 * rpg.bossN} or + 100 XP.</div></div>

@@ -183,7 +183,7 @@ function pronSave(d) { localStorage.setItem('pron_srs', JSON.stringify(d)); }
 function pronIsDue(c) {
   if(!c) return false;
   if(srsState.simMode) return c.due <= Date.now();
-  const n = new Date(); return c.due <= new Date(n.getFullYear(), n.getMonth(), n.getDate(), 23, 59, 59, 999).getTime();
+  return c.due <= dayEnd();
 }
 function pronDueCount() {
   const d = pronLoad();

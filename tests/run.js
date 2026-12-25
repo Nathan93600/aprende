@@ -9,7 +9,7 @@
  *                                 vérifie en plus qu'une vraie sauvegarde se charge sans rien perdre
  *   node tests/run.js --globals   affiche la liste des fonctions et constantes globales (pour comparer deux versions)
  *
- * Groupes : boot, srs, donnees, fiches, audio, progression, ecrans, lecons, histoires, sauvegarde
+ * Groupes : boot, srs, jour, types, marathon, restaurer, jumelles, bloque, etapes, grammaire, niveau, donnees, fiches, audio, progression, ecrans, lecons, histoires, sauvegarde
  * À lancer avant chaque mise en ligne. Code de sortie 1 si un test échoue.
  */
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -317,7 +317,7 @@ const AUDIT = (min) => {
       console.log('\nProgramme C1 dans le tableau de bord');
       const p = await open(browser, base);
       const r = await p.evaluate(() => {
-        const DAY = 864e5, start = new Date(C1_PLAN.start + 'T00:00:00').getTime(), o = {};
+        const DAY = 864e5, start = new Date(C1_PLAN.start + 'T04:00:00').getTime(), o = {};
         const data = srsLoad(), keys = Object.keys(data).filter(k => k.startsWith('en:')).slice(0, 60), log = srsRevlogLoad();
         const t0 = start + 10 * DAY;                       // semaine 2 du programme
         keys.forEach((k, i) => { Object.assign(data[k], { reps: 3, st: 'review', interval: i < 20 ? 30 : 5, due: t0 + 5 * DAY }); if(i >= 20 && i < 48) log.push([k, t0 - (i % 14) * DAY, 2, 0]); });
@@ -484,6 +484,259 @@ const AUDIT = (min) => {
       ok('atelier conjugaison : une partie se joue jusqu\'au bout dans les 4 modes', Object.values(r.atelier).every(Boolean) && r.atelierStars && p.errs.length === 0, JSON.stringify(r.atelier) + ' ' + p.errs.join(' | '));
       await p.close();
     }
+    if(want('jour')) {
+      console.log('\nJournée qui commence à 4 h');
+      const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'Europe/Paris', serviceWorkers: 'block' });
+      const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
+      await p.route(/gstatic|googleapis|firebase/, r => r.abort());
+      await p.clock.install({ time: new Date('2026-12-26T01:30:00+01:00') });
+      await p.goto(base + '/index.html?local=1');
+      await p.waitForFunction(() => typeof srsState !== 'undefined' && document.querySelector('.screen.active')); await p.clock.runFor(1500);
+      const r = await p.evaluate(() => {
+        const T = s => new Date(s).getTime(), o = {};
+        o.keys = [dayKeyOf(T('2026-12-26T03:59:59')), dayKeyOf(T('2026-12-26T04:00:00')), dayKeyOf(T('2027-01-01T02:00:00')), dayKeyOf()];
+        // changements d'heure (29/03/2027 et 25/10/2026) : 23 h ou 25 h, mais toujours une journée par nom
+        o.dst = []; for(const [a, n] of [['2027-03-25T12:00:00', 8], ['2026-10-22T12:00:00', 8]]) { let s = dayStart(T(a)); for(let i = 0; i < n; i++) { const e = dayAdd(s, 1); o.dst.push(new Date(s).getHours() === 4 && dayDiff(s, e) === 1 && dayStart(e - 1) === s && dayStart(e) === e); s = e; } }
+        // carte due à 2 h ou à 23 h : faite pour la journée du 25 ; à 5 h : le 26
+        const due = s => srsIsDue({ due: T(s) }); o.due = [due('2026-12-25T23:00:00'), due('2026-12-26T02:00:00'), due('2026-12-26T05:00:00')];
+        o.cal = [srsCalendarDaysDiff(T('2026-12-26T02:00:00')), srsCalendarDaysDiff(T('2026-12-26T05:00:00'))];
+        // quota : les nouvelles vues à 22 h comptent encore à 1 h 30
+        localStorage.setItem('srs_revlog', JSON.stringify([['en:a', T('2026-12-25T03:00:00'), 2, 0, 0, 10], ['en:b', T('2026-12-25T22:00:00'), 2, 0, 0, 10], ['en:c', T('2026-12-26T01:00:00'), 2, 0, 0, 10]])); srsRevlogInvalidateCache();
+        o.intro = srsIntroducedToday('en');
+        // série : l'ancien nom du jour (minuit) ne casse rien, une vraie journée manquée oui
+        const st = (day, sd, n) => { rpg.day = day; rpg.streakDay = sd; rpg.streak = n; rpg.freezes = 0; rpg.rest = false; rpg.dayXP = 20; rpg.hp = 50; rpgSync(true); return [rpg.streak, rpg.streakDay]; };
+        o.s1 = st('2026-12-26', '2026-12-26', 43);           // jour enregistré avec l'ancienne règle, à 1 h 30
+        o.hp = rpg.hp >= 50;
+        o.s2 = st('2026-12-25', '2026-12-25', 43);           // déjà actif dans cette journée
+        o.s3 = st('2026-12-25', '2026-12-24', 43);           // séance de 1 h 30 : elle sauve la journée du 25
+        o.s4 = st('2026-12-23', '2026-12-22', 43);           // deux jours manqués
+        o.c1 = c1Day() === '2026-12-25' && rrToday() === '2026-12-25';
+        return o;
+      });
+      const J = JSON.stringify;
+      ok('à 3 h 59 on est encore la veille, à 4 h la journée change (heure d\'été comprise)', J(r.keys) === J(['2026-12-25', '2026-12-26', '2026-12-31', '2026-12-25']) && r.dst.every(Boolean), J(r));
+      ok('cartes du jour, planning et quotas suivent la journée de 4 h', J(r.due) === J([true, true, false]) && J(r.cal) === J([0, 1]) && r.intro === 2 && r.c1, J(r));
+      ok('série : le passage de minuit à 4 h ne la casse pas, une séance de nuit la sauve', J(r.s1) === J([43, '2026-12-26']) && r.hp && r.s2[0] === 43 && J(r.s3) === J([44, '2026-12-25']) && r.s4[0] === 1, J(r));
+      await p.clock.setSystemTime(new Date('2026-12-26T04:00:05+01:00'));
+      const r2 = await p.evaluate(() => { openStats('en'); return { key: dayKeyOf(), intro: srsIntroducedToday('en'), stats: document.getElementById('screen-stats').classList.contains('active') }; });
+      ok('à 4 h passées : nouvelle journée, quota remis à zéro', r2.key === '2026-12-26' && r2.intro === 0 && r2.stats && p.errs.length === 0, J(r2) + p.errs.join(' | '));
+      await ctx.close();
+    }
+    if(want('marathon')) {
+      // 900 gestes au hasard (toujours les mêmes) sur 10 jours : noter, annuler, changer de carte, filtrer, changer de langue
+      console.log('\nMarathon : 10 jours de révisions au hasard');
+      const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'Europe/Paris', serviceWorkers: 'block' });
+      const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); p.on('console', m => { if(m.type() === 'error' && /SRS|FATAL|Erreur/i.test(m.text())) p.errs.push(m.text()); });
+      await p.route(/gstatic|googleapis|firebase/, r => r.abort());
+      let t = new Date('2026-12-26T18:00:00+01:00').getTime(); await p.clock.install({ time: t });
+      await p.goto(base + '/index.html?local=1'); await p.waitForFunction(() => typeof srsState !== 'undefined' && document.querySelector('.screen.active'));
+      if(process.env.APRENDE_BACKUP) { const bk = JSON.parse(fs.readFileSync(process.env.APRENDE_BACKUP, 'utf8')); await p.evaluate(d => { for(const k in d) if(!['version', 'exported_at', 'app'].includes(k)) localStorage.setItem(k, typeof d[k] === 'string' ? d[k] : JSON.stringify(d[k])); }, bk.data || bk); await p.reload(); await p.waitForFunction(() => typeof srsState !== 'undefined' && document.querySelector('.screen.active')); }
+      await p.evaluate(() => { let s = 20261225; window._rnd = () => (s = (s * 1103515245 + 12345) % 2147483648) / 2147483648; window._st = { n: 0, grades: 0, undo: 0, pauses: 0, gram: 0, conj: 0, bad: [], days: new Set() }; ['es', 'en'].forEach(l => localStorage.setItem('srs_catchup_' + l, 'off')); openSRS('en'); });
+      for(let round = 0; round < 60; round++) {
+        await p.evaluate(() => {
+          const S = window._st, R = window._rnd, bad = m => { if(S.bad.length < 8) S.bad.push(`#${S.n} ${srsState.lang}/${srsState.typeFilter} ${m}`); };
+          try { crsCloseModal(); } catch(e) {}
+          if(document.getElementById('screen-srs').classList.contains('active') === false) openSRS('en');
+          for(let i = 0; i < 15; i++) {
+            S.n++; const x = R(), len = srsRevlogLoad().length, cur = srsState.currentCard && srsState.queue.length ? srsState.currentCard : null;
+            if(x < .72 && cur) {
+              const deck = srsDeckOf(cur.key);
+              if(deck) { const inp = document.getElementById('conj-inp'); if(!inp) { bad('carte sans champ ' + cur.key); srsRefresh(); continue; }
+                const good = R() < .6; inp.value = !good ? 'zzz' : cur.conj ? srsState.conjPrompt.answer : cur.gram ? srsState.gramPrompt.answers[0] : cur.word; deck.check(); if(cur.gram) S.gram++; if(cur.conj) S.conj++;
+                if((cur.conj || cur.gram) && srsState.conjGood !== good) bad('correction fausse ' + cur.key); }
+              else srsReveal();
+              if(!srsState.revealed) { bad('non révélée ' + cur.key); continue; }
+              const g = srsState.conjGood === false && deck ? Math.floor(R() * 2) : R() < (cur.key.length % 4 ? .15 : .85) ? 0 : 1 + Math.floor(R() * 3), before = !!(srsLoad()[cur.key] || {}).pzOn;
+              srsGrade(g); if(srsRevlogLoad().length !== len + 1) bad('note non enregistrée ' + cur.key + ' ' + g);
+              S.grades++; if(!deck && !before && srsLoad()[cur.key].pzOn) S.pauses++;
+              srsRefresh();
+            } else if(x < .78) { const u = srsState.undo.length; srsUndo(); if(u) { S.undo++; if(srsRevlogLoad().length !== len - 1) bad('annulation'); } }
+            else if(x < .88) { const n = srsState.queue.length, k = cur && cur.key; srsSkip(); if(n > 1 && srsState.currentCard && srsState.currentCard.key === k) bad('autre carte = la même'); if(srsRevlogLoad().length !== len) bad('autre carte notée'); }
+            else if(x < .96) { const T = ['', '', 'new', 'rev', 'mine', 'conj', 'gram', 'prod', 'ecoute']; srsSetType(T[Math.floor(R() * T.length)]); }
+            else openSRS(['en', 'en', 'es', 'es', 'ln'][Math.floor(R() * 5)]);
+            // toujours vrai
+            const c = srsState.counts, all = [...srsState.queue, ...srsState.learnLater], known = conjKnown();
+            if(new Set(srsState.queue.map(e => e.key)).size !== srsState.queue.length) bad('carte en double dans la file');
+            if(c.newC + c.dueC !== srsState.typeCount.all) bad(`compteurs ${c.newC}+${c.dueC}≠${srsState.typeCount.all}`);
+            if(srsState.typeFilter && srsState.undo.length < 1 && !all.every(srsTypeOk(srsState.typeFilter, srsState.lang))) bad('mauvais type');
+            all.forEach(e => { if(e.lang !== srsState.lang) bad('mauvaise langue ' + e.key); if(e.conj && !conjOpen(e.tense, known)) bad('temps fermé ' + e.key); if(lzPaused(srsLoad()[e.key]) && srsState.undo.length < 1) bad('en pause mais proposée ' + e.key); });
+            if((document.getElementById('srs-stack').textContent || '').includes('Erreur') && srsState.queue.length) bad('carte en erreur');
+          }
+          S.days.add(dayKeyOf());
+        });
+        t += [6, 25, 90, 60 * 14][round % 4] * 60000; await p.clock.setSystemTime(t); await p.clock.runFor(400);
+      }
+      const r = await p.evaluate(() => { const S = window._st, L = srsRevlogLoad(), d = srsLoad();
+        const broken = Object.keys(d).filter(k => { const c = d[k]; return !(c.due > 0) || (c.reps && !(c.s > 0 && c.d >= 1 && c.d <= 10)) || !['new', 'learning', 'review', 'relearning', undefined].includes(c.st); });
+        const mem = JSON.stringify(d) === localStorage.getItem('srs_data'); return { ...S, days: S.days.size, broken: broken.slice(0, 5), mem, sorted: L.slice(-200).every((r, i, a) => !i || r[1] >= a[i - 1][1]) }; });
+      const J = JSON.stringify(r);
+      ok(`${r.n} gestes, ${r.grades} cartes notées sur ${r.days} jours : rien d'incohérent`, r.bad.length === 0 && r.grades > 400 && r.days >= 8, J);
+      ok(`toutes les fonctions ont servi (${r.undo} annulations, ${r.pauses} pauses, ${r.gram} grammaire, ${r.conj} conjugaison), données saines`, r.undo > 10 && r.pauses > 0 && r.gram > 10 && r.conj > 10 && r.broken.length === 0 && r.mem && r.sorted && p.errs.length === 0, J + p.errs.slice(0, 3).join(' | '));
+      await ctx.close();
+    }
+    if(want('restaurer')) {
+      console.log('\nSauvegarde puis restauration');
+      const p = await open(browser, base); p.on('dialog', d => d.accept());
+      const r = await p.evaluate(async () => {
+        const now = Date.now(), wait = ms => new Promise(r => setTimeout(r, ms)), o = {};
+        const d = srsLoad(), K = 'en:pall'; Object.assign(d[K], { reps: 9, st: 'review', interval: 33, s: 33, d: 5, lr: now, due: now + 33 * 864e5, pz: now - 9e8, pzN: 2 }); srsSave(d);
+        srsRevlogSave([[K, now - 5, 2, 2, 33, 1000]]);
+        gramSave({ 'gram:past_ago|0': { ...gramNewRec(), reps: 3, st: 'review', interval: 4, s: 4, d: 5, p: 1, due: now + 1e8, lr: now } }); localStorage.setItem('gram_per_day', '6'); conjSetKnown('presente', true);
+        const file = new File([JSON.stringify(buildProgressExport())], 'aprende-progres.json');
+        // autre état sur l'appareil, déjà en mémoire, puis restauration
+        const e = srsLoad(); Object.assign(e[K], { reps: 1, interval: 1, pzN: 0 }); srsSave(e); srsRevlogSave([]); gramSave({}); localStorage.setItem('gram_per_day', '0'); localStorage.removeItem('conj_stage');
+        importProgress(file); await wait(900);
+        const look = () => ({ iv: srsLoad()[K].interval, pzN: srsLoad()[K].pzN, disk: JSON.parse(localStorage.getItem('srs_data'))[K].interval, log: srsRevlogLoad().length, gram: (gramLoad()['gram:past_ago|0'] || {}).p, pd: gramPerDay(), act: conjActive().join() });
+        o.a = look(); openSRS('en'); srsState.typeFilter = null; srsRefresh();
+        // noter une carte après la restauration ne ramène pas l'ancien état
+        const c = srsState.queue.find(x => !srsDeckOf(x.key)); srsState.forceKey = c.key; srsRefresh(); srsReveal(); srsGrade(2); await wait(400); o.b = look();
+        return o;
+      });
+      const want1 = { iv: 33, pzN: 2, disk: 33, log: 1, gram: 1, pd: 6, act: 'preterito,perfecto' };
+      ok('la restauration remet cartes, historique, grammaire et étapes', JSON.stringify(r.a) === JSON.stringify(want1), JSON.stringify(r));
+      ok('réviser après une restauration ne ramène pas l\'ancien état', JSON.stringify(r.b) === JSON.stringify({ ...want1, log: 2 }) && p.errs.length === 0, JSON.stringify(r) + p.errs.join(' | '));
+      await p.close();
+    }
+    if(want('jumelles')) {
+      console.log('\nCartes jumelles');
+      const list = Object.entries(JSON.parse(fs.readFileSync(path.join(ROOT, 'tools', 'jumelles_ok.json'), 'utf8'))).map(([k, why]) => ({ l: k.slice(0, 2), w: k.slice(3).split(' | '), why }));
+      const p = await open(browser, base);
+      const r = await p.evaluate(list => { const d = srsLoad(), low = {}; Object.keys(d).forEach(k => { low[k.toLowerCase()] = k; });
+        return list.map(x => { const ks = x.w.map(w => low[x.l + ':' + w]).filter(Boolean), hid = ks.filter(k => { const t = srsTwinOf(k, x.l, k.slice(3)); return t && d[t]; }); return { k: x.w.join('/'), n: ks.length, hid: hid.length, masked: /^masquée/.test(x.why) }; }); }, list);
+      const wrong = r.filter(x => x.masked ? x.n - x.hid > 1 : x.hid > 0);
+      ok('chaque doublon connu ne sort qu\'une fois, chaque vraie paire garde ses deux cartes', wrong.length === 0 && r.length > 5, JSON.stringify(wrong));
+      await p.close();
+    }
+    if(want('bloque')) {
+      console.log('\nCartes qui bloquent : pause et atelier');
+      const p = await open(browser, base);
+      const r = await p.evaluate(async () => {
+        const o = {}, day = 864e5, now = Date.now(), d = srsLoad(), K = 'en:pall';
+        localStorage.setItem('gram_per_day', '0'); localStorage.setItem('srs_revlog', '[]'); srsRevlogInvalidateCache();
+        const fresh = () => ({ lang: 'en', word: 'pall', fr: 'voile', reps: 4, st: 'review', interval: 5, s: 5, d: 7, lr: now - 5 * day, due: now - 1000, step: null, lapses: 1 });
+        const only = c => { for(const k in d) if(k.startsWith('en:') && k !== K) d[k].due = now + 50 * day; d[K] = c; srsSave(d); };
+        const card = () => srsLoad()[K], wait = () => new Promise(r => setTimeout(r, 380));
+        const grade = async g => { srsState.forceKey = K; srsRefresh(); srsReveal(); const lab = document.getElementById('srs-int-0').textContent; srsGrade(g); await wait(); return lab; };
+        only(fresh()); openSRS('en'); srsState.typeFilter = null;
+        o.labels = []; for(let i = 0; i < 3; i++) o.labels.push(await grade(0));
+        o.three = !card().pzOn && card().st === 'relearning';
+        o.labels.push(await grade(0));
+        const c = card(); o.paused = c.pzOn && c.pzN === 1 && c.st === 'review' && c.interval === 3 && Math.round((c.due - Date.now()) / day) === 3 && c.lapses === 2;
+        o.toast = (document.querySelector('.toast, #toast') || {}).textContent || '';
+        const q = srsBuildQueue('en').map(e => e.key); o.out = !q.includes(K) && !srsState.learnLater.some(e => e.key === K);
+        o.first = lzList('en')[0].word === 'pall' && lzList('en')[0].paused && lzList('en')[0].fails === 4; lzUpdateBtn(); o.btn = document.getElementById('srs-leech-btn').textContent;
+        // annuler : la carte revient exactement comme avant
+        srsUndo(); await wait(); o.undo = !card().pzOn && !card().pzN && card().st === 'relearning' && srsRevlogLoad().length === 3;
+        await grade(0); o.again = card().pzOn;
+        // atelier : pause annoncée, deuxième phrase, test à trou sur la forme conjuguée, calendrier intact
+        const due = card().due; lzOpen('en', ['pall']); const box = document.getElementById('crs-modal-box');
+        o.study = box.textContent.includes('En pause') && box.textContent.includes(PHRASES2.en.pall[0]) && box.textContent.includes('Pour retenir');
+        lzTest(); o.test = !!box.querySelector('.xc-gap') && !box.querySelector('.lz-cloze').textContent.includes('pall');
+        document.getElementById('lz-inp').value = 'pall'; lzCheck(); o.right = lz.verdict === 'ok' && card().due === due; crsCloseModal();
+        lzOpen('en', ['pall']); lz.items[0] = { ...lz.items[0], word: 'slither off', ph: lzPhrase('en', 'slither off') }; lzTest(); document.getElementById('lz-inp').value = 'slithered off'; lzCheck(); o.form = lz.verdict === 'ok'; crsCloseModal();
+        // retour après la pause : étiquette, autre phrase et astuce au verso ; réussie = débloquée
+        const b = card(); b.due = Date.now() - 1000; b.lr = Date.now() - 3 * day; srsSave(srsLoad()); srsState.currentCard = null; srsRefresh(); srsState.forceKey = K; srsRefresh();
+        const top = document.querySelector('.srs-card.top'); o.back = top.textContent.includes('De retour') && top.textContent.includes(PHRASES2.en.pall[0]) && !!top.querySelector('.lz-ph-tip');
+        srsReveal(); await wait(); { const b = top.getBoundingClientRect(), last = top.querySelector('.fx-fiche') || top.querySelector('.lz-ph-tip'), l = last.getBoundingClientRect(), g = document.getElementById('srs-grade-area').getBoundingClientRect(); o.fits = l.height > 0 && l.bottom <= b.bottom && g.top >= b.bottom - 2; }
+        o.lab = document.getElementById('srs-int-0').textContent; srsGrade(2); await wait(); o.after = [card().pzOn, card().pzN, card().interval, card().st]; o.free = !card().pzOn && card().pzN === 1 && card().st === 'review' && card().interval >= 1;
+        // deuxième blocage : 5 jours ; les échecs d'avant la première pause ne comptent plus
+        const e = card(); e.pz = Date.now() - 1; srsSave(srsLoad()); for(let i = 0; i < 4; i++) await grade(0); o.second = card().pzN === 2 && card().interval === 5;
+        // échecs vieux de plus de 14 jours : pas de pause
+        only(fresh()); localStorage.setItem('srs_revlog', JSON.stringify([20, 19, 18].map(x => [K, now - x * day, 0, 2, 0, 10]))); srsRevlogInvalidateCache(); await grade(0); o.old = !card().pzOn;
+        // phrase trouvée dans une histoire, et aucune pour un mot absent
+        o.story = !!lzPhrase('en', 'hotwire') && lzPhrase('en', 'zzzqqq') === null;
+        const s = buildProgressExport().srs_data[K]; o.saved = !!s;
+        // chaque deuxième phrase vise une vraie carte et contient la forme annoncée
+        o.bad = []; for(const l in PHRASES2) for(const w in PHRASES2[l]) { const x = PHRASES2[l][w]; if(!srsLoad()[l + ':' + w] || x[0].split(x[2]).length !== 2 || !x[1]) o.bad.push(l + ':' + w); }
+        return o;
+      });
+      const J = JSON.stringify(r);
+      ok('au 4e échec la carte sort de la pile pour 3 jours, le bouton l\'annonce', r.three && r.paused && r.out && r.labels[3] === 'pause 3 j' && !r.labels.slice(0, 3).some(x => /pause/.test(x)), J);
+      ok('elle passe en tête de l\'atelier ; annuler la remet comme avant', r.first && /en pause/.test(r.btn) && r.undo && r.again, J);
+      ok('atelier : autre phrase et test à trou, sans toucher au calendrier', r.study && r.test && r.right && r.form, J);
+      ok('retour avec astuce et autre phrase ; réussie, elle est débloquée ; 2e pause de 5 jours', r.back && r.fits && r.free && r.second && r.old && !/pause/.test(r.lab), J);
+      ok('deuxièmes phrases : toutes liées à une vraie carte', r.bad.length === 0 && r.story && r.saved && p.errs.length === 0, J + p.errs.join(' | '));
+      await p.close();
+    }
+    if(want('etapes')) {
+      console.log('\nConjugaison espagnole par étapes');
+      const p = await open(browser, base);
+      const r = await p.evaluate(async () => {
+        const o = {}, day = 864e5, now = Date.now(), wait = () => new Promise(r => setTimeout(r, 380));
+        const log = l => { localStorage.setItem('srs_revlog', JSON.stringify(l)); srsRevlogInvalidateCache(); };
+        const T = q => [...new Set([...q.news, ...q.reviews, ...q.learnNow, ...q.learnLater].map(e => e.tense))].sort().join();
+        localStorage.removeItem('conj_stage'); localStorage.setItem('conj_srs', '{}'); conjInvalidateCache(); localStorage.setItem('conj_per_day', '50'); log([]);
+        o.start = conjActive().join(); o.news = T(conjQueue(now));
+        // cartes déjà commencées à un temps fermé : gardées mais pas demandées
+        const rec = t => ({ ...conjNewRec(), reps: 3, st: 'review', interval: 2, s: 2, d: 5, lr: now - 3 * day, due: now - day });
+        conjSave({ [conjKey('ser', 'condicional')]: rec(), [conjKey('ser', 'preterito')]: rec() });
+        const q = conjQueue(now); o.locked = q.reviews.length === 1 && q.reviews[0].tense === 'preterito' && q.waiting === 0 && !!conjLoad()[conjKey('ser', 'condicional')];
+        // 11 justes sur 11 : pas assez ; 12 sur 15 : acquis ; 11 sur 15 : non ; les répétitions de la séance ne comptent pas
+        const mk = (t, oks, kos, type = 2) => [...Array(kos).fill(0), ...Array(oks).fill(2)].map((g, i) => [conjKey('ser', t), now - day + i, g, type, 1, 10]);
+        const chk = l => { localStorage.removeItem('conj_stage'); log(l); return conjStageCheck(); };
+        o.rule = [chk(mk('presente', 11, 0)), chk(mk('presente', 11, 4)), chk(mk('presente', 15, 0, 1)), chk(mk('presente', 12, 3))];
+        o.next = conjActive().join(); o.known = T(conjQueue(now)).includes('perfecto');
+        // une vraie réponse fait passer l'étape ; l'annuler la défait
+        localStorage.removeItem('conj_stage'); log(mk('presente', 11, 0)); conjSave({ [conjKey('ser', 'presente')]: rec() });
+        openSRS('es'); srsState.forceKey = conjKey('ser', 'presente'); srsRefresh(); document.getElementById('conj-inp').value = srsState.conjPrompt.answer; conjCheck(); srsGrade(2); await wait();
+        o.live = conjActive().join(); srsUndo(); await wait(); o.undone = conjActive().join();
+        // fenêtre des étapes : « je le connais » et « à retravailler » (compteur remis à zéro)
+        conjStageOpen(); const box = document.getElementById('crs-modal-box'); o.rows = box.querySelectorAll('.stg').length; box.querySelector('.stg.on button').click();
+        o.manual = conjActive().join(); [...document.querySelectorAll('#crs-modal-box .stg button')].find(b => b.textContent === 'À retravailler').click(); o.redo = conjActive().join() + '|' + conjTenseStats().presente.n; crsCloseModal();
+        o.label = document.getElementById('srs-conj-stage').textContent;
+        CONJ_SEQ.forEach(t => conjSetKnown(t, true)); o.all = conjActive().length === 0 && conjQueue(now).news.length === 0; srsRefresh(); o.allLabel = document.getElementById('srs-conj-stage').textContent;
+        o.saved = Object.keys(buildProgressExport().conj_stage.known).length === 9; o.seq = CONJ_SEQ.slice().sort().join() === CONJ_TENSES.slice().sort().join();
+        localStorage.setItem('conj_stage', 'abîmé'); o.broken = conjActive().join() === o.start;
+        return o;
+      });
+      const J = JSON.stringify(r);
+      ok('deux temps ouverts au départ ; les autres attendent sans rien perdre', r.start === 'presente,preterito' && r.news === 'presente,preterito' && r.locked && r.seq, J);
+      ok('temps acquis à 80 % sur 15 réponses du premier coup, puis le suivant s\'ouvre', JSON.stringify(r.rule) === JSON.stringify([null, null, null, 'presente']) && r.next === 'preterito,perfecto' && r.known, J);
+      ok('l\'étape passe en répondant, et l\'annulation la défait', r.live === 'preterito,perfecto' && r.undone === 'presente,preterito', J);
+      ok('réglage à la main, sauvegarde, tous les temps acquis', r.rows === 9 && r.manual === 'preterito,perfecto' && r.redo === 'presente,preterito|0' && /Présent 0\/0/.test(r.label) && r.all && /Tous/.test(r.allLabel) && r.saved && r.broken && p.errs.length === 0, J + p.errs.join(' | '));
+      await p.close();
+    }
+    if(want('grammaire')) {
+      console.log('\nGrammaire anglaise dans Réviser');
+      const p = await open(browser, base);
+      const r = await p.evaluate(async () => {
+        const o = {}, now = Date.now(), wait = () => new Promise(r => setTimeout(r, 380)); o.bad = [];
+        const ids = new Set(), texts = new Set();
+        GRAMMAR_EN.forEach(R => { if(ids.has(R.id) || R.s.length !== 6 || !/^(B1|B2|C1)$/.test(R.lv) || !R.why || R.trap.length !== 2) o.bad.push(R.id); ids.add(R.id);
+          R.s.forEach(s => { const P = { rule: R, text: s[0], answers: Array.isArray(s[1]) ? s[1] : [s[1]] };
+            if(s[0].split('___').length !== 2 || texts.has(s[0]) || !s[2] || !s[3]) o.bad.push(s[0]); texts.add(s[0]);
+            // chaque réponse prévue est juste, seule, avec le mot d'avant, en phrase entière, en majuscules, avec une apostrophe courbe ; l'indice brut ne l'est pas tout seul
+            P.answers.forEach(a => { [a, a.toUpperCase(), a.replace(/'/g, '’'), gramFill({ ...P, answers: [a] }), ' ' + a + '. '].forEach(t => { if(gramJudge(t, P) !== 'ok') o.bad.push('refusé : ' + t); }); });
+            ['', 'xyz', P.answers[0] + ' xyz'].forEach(t => { if(gramJudge(t, P) === 'ok') o.bad.push('accepté : ' + t + ' / ' + s[0]); }); }); });
+        o.n = texts.size;
+        const P = (t, a) => ({ text: t, answers: [].concat(a) });
+        o.forms = [gramJudge("'ll stay", P('we ___ home', 'will stay')), gramJudge('will not have', P('I ___ it', "won't have")), gramJudge('I’ve been', P('I ___ there', 'have been')), gramJudge('dads', P("my ___ side", "dad's")), gramJudge('would stay', P('we ___ home', 'will stay')), gramJudge("'d seen", P('she ___ it', ['had seen', "'d seen"]))].join();
+        // file : 4 nouvelles au plus, anglais seulement, urgentes d'abord, première carte dans les trois premières
+        localStorage.setItem('gram_srs', '{}'); gramInvalidateCache(); localStorage.removeItem('gram_per_day'); localStorage.setItem('srs_revlog', '[]'); srsRevlogInvalidateCache();
+        const q = gramQueue(now); o.first = q.news.map(e => e.key).join(); openSRS('en');
+        o.pos = srsState.queue.findIndex(e => e.gram); o.es = srsBuildQueue('es').some(e => e.gram); o.order = new Set(gramOrder()).size;
+        // fausse réponse : pas de « Bien », règle affichée ; bonne réponse : Bien possible, autre phrase la fois suivante
+        const K = 'gram:past_ago|0', show = () => { srsState.forceKey = K; srsRefresh(); };
+        srsRefresh(); show(); const t1 = srsState.gramPrompt.text; o.hides = !document.querySelector('.srs-card.top').textContent.includes('Prétérit');
+        document.getElementById('conj-inp').value = 'have discovered'; srsReveal(); o.ko = srsState.revealed && document.querySelector('.srs-grade-good').disabled && document.getElementById('conj-result').textContent.includes('Jamais have');
+        srsGrade(2); o.block = !gramLoad()[K]; srsGrade(0); await wait(); show(); o.same = srsState.gramPrompt.text === t1;
+        document.getElementById('conj-inp').value = 'Discovered'; gramCheck(); o.ok = !document.querySelector('.srs-grade-good').disabled; srsGrade(2); await wait(); show(); o.other = srsState.gramPrompt.text !== t1;
+        const n = srsRevlogLoad().filter(x => gramIsKey(x[0])).length; srsUndo(); await wait(); o.undo = n === 2 && srsRevlogLoad().filter(x => gramIsKey(x[0])).length === 1 && !gramLoad()[K].p;
+        // une carte ouverte aujourd'hui compte dans les 4 ; réglage à 0 : plus rien ; sauvegarde ; bilan lisible
+        o.quota = gramQueue(now).news.length; gramSetPerDay(-40); o.off = !srsState.queue.some(e => e.gram); gramSetPerDay(8);
+        const b = buildProgressExport(); o.saved = !!b.gram_srs[K] && b.gram_per_day === 8; o.bilan = bilanData().worst.some(w => w.word.startsWith('Prétérit'));
+        // règle retirée un jour : sa carte ne fait rien planter
+        const st = gramLoad(); st['gram:disparue|0'] = { ...gramNewRec(), reps: 2, st: 'review', due: now - 1 }; gramSave(st); srsRefresh(); o.gone = !srsState.queue.some(e => e.key.includes('disparue'));
+        return o;
+      });
+      const J = JSON.stringify(r);
+      ok(`contenu : ${r.n} phrases bien formées, chaque réponse prévue est acceptée`, r.bad.length === 0 && r.n === 168 && r.order === 84, J);
+      ok('correction : contractions et apostrophes acceptées, mauvais temps refusé', r.forms === 'ok,ok,ok,ko,ko,ok', J);
+      ok('4 nouvelles par jour, en anglais seulement, dès le début de la séance', r.first === 'gram:past_ago|0,gram:cond1|0,gram:past_ago|1,gram:used_to|0' && r.pos >= 0 && r.pos <= 2 && !r.es, J);
+      ok('faux : pas de « Bien », la règle s\'affiche ; juste : la phrase change ; annuler marche', r.hides && r.ko && r.block && r.same && r.ok && r.other && r.undo, J);
+      ok('quota, réglage à 0, sauvegarde, bilan', r.quota === 3 && r.off && r.saved && r.bilan && r.gone && p.errs.length === 0, J + p.errs.join(' | '));
+      await p.close();
+    }
     if(want('types')) {
       console.log('\nRéviser : filtre par type et autre carte');
       const p = await open(browser, base);
@@ -512,6 +765,7 @@ const AUDIT = (min) => {
         const same = () => { const opt = v => +document.querySelector(`#srs-type-sel option[value="${v}"]`).textContent.split('·').pop(), pill = id => +document.getElementById(id).textContent;
           return opt('new') === pill('srs-new-count') && opt('rev') === pill('srs-due-count') && opt('') === pill('srs-new-count') + pill('srs-due-count'); };
         o.same = [same()];
+        srsSetType('gram'); o.gram = srsState.queue.length === 4 && srsState.queue.every(e => e.gram); gramSetPerDay(-40); srsSetType('new');
         // une nouvelle carte notée « Bien » passe dans « À revoir »
         const g = srsState.currentCard.key; srsReveal(); srsGrade(2); srsRefresh();
         srsSetType('rev'); o.stay = srsState.learnLater.concat(srsState.queue).some(e => e.key === g); o.same.push(same());
@@ -530,7 +784,7 @@ const AUDIT = (min) => {
         return o;
       });
       ok('« Autre carte » change de carte sans rien noter', r.skip && r.last && r.reveal && r.noTrace, JSON.stringify(r));
-      ok('chaque filtre ne montre que son type, les compteurs ne bougent pas', Object.values(r.f).every(x => x[1] && x[2] === 1) && r.f.new[0] > 0 && r.f.rev[0] >= 10 && r.same.every(Boolean) && r.learnOnly && r.f.prod[0] > 0 && r.counts && r.stay && r.off && r.conj && r.esConj, JSON.stringify(r));
+      ok('chaque filtre ne montre que son type, les compteurs ne bougent pas', Object.values(r.f).every(x => x[1] && x[2] === 1) && r.f.new[0] > 0 && r.f.rev[0] >= 10 && r.same.every(Boolean) && r.learnOnly && r.f.prod[0] > 0 && r.counts && r.gram && r.stay && r.off && r.conj && r.esConj, JSON.stringify(r));
       ok('type épuisé : message puis retour à toutes les cartes', /Écoute/.test(r.empty) && r.back && r.reset && p.errs.length === 0, JSON.stringify(r) + p.errs.join(' | '));
       await p.close();
     }
@@ -639,6 +893,7 @@ const AUDIT = (min) => {
       console.log('\nProgression conservée');
       const p = await open(browser, base);
       const before = await p.evaluate(async () => {
+        localStorage.setItem('gram_per_day', '0');   // les cartes à taper ont leurs propres tests
         openSRS('en'); const done = [];
         for(let i = 0; i < 6 && srsState.currentCard; i++) { const c = srsState.currentCard; done.push(c.lang + ':' + c.word); srsReveal(); srsGrade(i === 0 ? 0 : 2); await new Promise(r => setTimeout(r, 450)); }
         const d = JSON.parse(localStorage.getItem('srs_data'));

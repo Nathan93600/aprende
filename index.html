@@ -582,6 +582,13 @@
         <strong id="srs-conj-value">10</strong>
         <button class="fx-step" onclick="conjSetPerDay(5)" aria-label="Plus de conjugaison">+</button>
       </div>
+      <button type="button" id="srs-conj-stage" class="fx-stage" style="display:none" onclick="conjStageOpen()"></button>
+      <div class="fx-row" id="srs-gram-row" style="display:none">
+        <span class="fx-npd" style="margin-left:0;flex:1" title="Phrases à compléter, choisies d'après tes erreurs. 0 = aucune.">🧩 Grammaire / jour</span>
+        <button class="fx-step" onclick="gramSetPerDay(-2)" aria-label="Moins de grammaire">−</button>
+        <strong id="srs-gram-value">8</strong>
+        <button class="fx-step" onclick="gramSetPerDay(2)" aria-label="Plus de grammaire">+</button>
+      </div>
       <div class="fx-row" id="srs-prod-row" style="display:none">
         <span class="fx-npd" style="margin-left:0;flex:1" title="Le français est affiché, tu retrouves le mot. Pour les mots déjà bien connus. 0 = aucune.">🗣️ Production / jour</span>
         <button class="fx-step" onclick="xcSetPerDay('prod',-2)" aria-label="Moins de cartes Production">−</button>
@@ -1624,10 +1631,13 @@
 <script src="courses/feedback_tips.js"></script>
 <script src="courses/genere_traites.js"></script>
 <script src="courses/oral_idiomatic.js"></script>
+<script src="courses/grammar_en.js"></script>
+<script src="courses/phrases2.js"></script>
 <script src="audio/manifest.js"></script>
 
 <!-- Main app (boots after auth) -->
 <script src="js/progress-embedded.js"></script>
+<script src="js/day.js"></script>
 <script src="js/lang.js"></script>
 <script src="js/data-ln.js"></script>
 <script src="js/data-en.js"></script>
@@ -1651,6 +1661,7 @@
 <script src="js/conj-trainer.js"></script>
 <script src="js/conj-cards.js"></script>
 <script src="js/conj-sentences.js"></script>
+<script src="js/gram-cards.js"></script>
 <script src="js/extra-cards.js"></script>
 <script src="js/srs-types.js"></script>
 <script src="js/leech.js"></script>

@@ -47,15 +47,11 @@ function renderStats() {
   // ── Chiffres clés
   const todayLog = log.filter(r => r[1] >= today);
   const todayMin = Math.round(todayLog.reduce((a, r) => a + (r[5] || 0), 0) / 60000);
-  const last30 = log.filter(r => r[1] >= today - 29 * day && r[3] === 2);
+  const last30 = log.filter(r => r[1] >= dayAdd(today, -29) && r[3] === 2);
   const retention = last30.length ? Math.round(100 * last30.filter(r => r[2] > 0).length / last30.length) : null;
-  const daysWith = new Set(log.map(r => Math.floor((r[1] - new Date(r[1]).getTimezoneOffset() * 60000) / day)));
+  const daysWith = new Set(log.map(r => dayStart(r[1])));
   let streak = 0;
-  for(let d = 0; ; d++) {
-    const t = today - d * day;
-    const k = Math.floor((t - new Date(t).getTimezoneOffset() * 60000) / day);
-    if(daysWith.has(k)) streak++; else if(d > 0) break; else continue;
-  }
+  for(let d = 0; ; d++) { if(daysWith.has(dayAdd(today, -d))) streak++; else if(d > 0) break; }
   const cnt = { new: 0, learn: 0, young: 0, mature: 0, leech: 0 };
   cards.forEach(c => {
     if(!c.reps) cnt.new++;
@@ -67,10 +63,10 @@ function renderStats() {
 
   // ── Tableau de bord ──
   const esc = s => String(s).replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
-  const dayKey = t => { const d = new Date(t); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); };
+  const dayKey = dayStart;
   const perDay = {};
   log.forEach(r => { const k = dayKey(r[1]); perDay[k] = (perDay[k] || 0) + 1; });
-  const dueNow = cards.filter(c => c.reps && c.due <= today + day - 1).length;
+  const dueNow = cards.filter(c => c.reps && c.due <= dayEnd()).length;
   const studied = cards.length - cnt.new;
 
   // Chiffres clés
@@ -98,7 +94,7 @@ function renderStats() {
 
   // 7 derniers jours
   const w7 = [], prev7 = [];
-  for(let i = 6; i >= 0; i--) { w7.push({ t: today - i * day, n: perDay[dayKey(today - i * day)] || 0 }); prev7.push(perDay[dayKey(today - (i + 7) * day)] || 0); }
+  for(let i = 6; i >= 0; i--) { const t = dayAdd(today, -i); w7.push({ t, n: perDay[t] || 0 }); prev7.push(perDay[dayAdd(today, -i - 7)] || 0); }
   const sum7 = w7.reduce((a, b) => a + b.n, 0), sumP = prev7.reduce((a, b) => a + b, 0), max7 = Math.max(1, ...w7.map(x => x.n));
   const trend = sumP ? Math.round(100 * (sum7 - sumP) / sumP) : null;
   html += `<div class="stx-card"><div class="stx-h">7 derniers jours <span class="stx-hsub">${sum7} révisions · ${Math.round(sum7 / 7)} par jour${trend === null ? '' : ` · <b class="${trend >= 0 ? 'up' : 'down'}">${trend >= 0 ? '▲ +' : '▼ '}${trend} %</b> par rapport à la semaine d'avant`}</span></div>
@@ -107,15 +103,15 @@ function renderStats() {
 
   // Activité (26 semaines)
   const weeks = 26, startDow = (new Date(today).getDay() + 6) % 7; // lundi = 0
-  const first = today - (weeks * 7 - 7 + startDow) * day;
+  const first = dayAdd(today, -(weeks * 7 - 7 + startDow));
   const maxDay = Math.max(1, ...Object.values(perDay));
   let cells = '', months = '', lastM = -1;
   for(let w = 0; w < weeks; w++) {
-    const m0 = new Date(first + w * 7 * day);
+    const m0 = new Date(dayAdd(first, w * 7));
     months += `<span>${m0.getMonth() !== lastM && w < weeks - 2 ? m0.toLocaleDateString('fr-FR', { month: 'short' }).replace('.', '') : ''}</span>`; lastM = m0.getMonth();
     cells += '<div class="stx-heat-col">';
     for(let d = 0; d < 7; d++) {
-      const k = dayKey(first + (w * 7 + d) * day), dt = new Date(k);
+      const k = dayAdd(first, w * 7 + d), dt = new Date(k);
       if(k > today) { cells += '<div class="stx-heat-cell" style="visibility:hidden"></div>'; continue; }
       const n = perDay[k] || 0, lvl = n === 0 ? 0 : Math.min(4, 1 + Math.floor(3 * n / maxDay));
       cells += `<div class="stx-heat-cell hl-${lvl}${k === today ? ' today' : ''}" data-v="${n} révision${n > 1 ? 's' : ''}" data-l="${dt.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })}"></div>`;
@@ -313,7 +309,7 @@ let _srsRevlogCache = null;
 function srsRevlogLoad() { try { if (_srsRevlogCache) return _srsRevlogCache; _srsRevlogCache = JSON.parse(localStorage.getItem('srs_revlog') || '[]'); return _srsRevlogCache; } catch(e) { return []; } }
 function srsRevlogSave(log) { try { _srsRevlogCache = log; localStorage.setItem('srs_revlog', JSON.stringify(log)); } catch(e) { console.warn('[Aprende] revlog non sauvegardé', e); } }
 function srsRevlogInvalidateCache() { _srsRevlogCache = null; }
-function srsStartOfToday() { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()).getTime(); }
+function srsStartOfToday() { return dayStart(); }   // 4 h du matin (js/day.js)
 
 // ── Limite de nouvelles cartes par jour (par langue) ──
 // Chaque langue a sa limite (« srs_new_per_day_en »…). Sans réglage propre, elle reprend l'ancienne limite commune.
@@ -361,6 +357,7 @@ function srsForecast(lang, days) {
   const data = srsLoad(); for(const k in data) { const c = data[k]; if(c && c.lang === lang && c.reps && c.due) put(c.due); }
   try { if(typeof xcLoad === 'function') { const x = xcLoad(); for(const k in x) if(k.split(':')[1] === lang && x[k].reps && x[k].due) put(x[k].due); } } catch(e) {}
   try { if(lang === 'es' && typeof conjLoad === 'function') { const c = conjLoad(); for(const k in c) if(c[k] && c[k].reps && c[k].due) put(c[k].due); } } catch(e) {}
+  try { if(lang === 'en' && typeof gramLoad === 'function' && gramPerDay()) { const g = gramLoad(); for(const k in g) if(g[k] && g[k].reps && g[k].due) put(g[k].due); } } catch(e) {}
   return out;
 }
 function srsSmooth(lang) {
@@ -454,6 +451,9 @@ function srsBuildQueue(lang, type) {
   // Conjugaison espagnole : ses cartes se mêlent aux mots (hors session filtrée)
   const cj = (lang === 'es' && !filter && typeof conjQueue === 'function') ? conjQueue(now) : null;
   if(cj) { learnNow.push(...cj.learnNow); learnLater.push(...cj.learnLater); }
+  // Grammaire anglaise : même principe
+  const gq = (lang === 'en' && !filter && typeof gramQueue === 'function') ? gramQueue(now) : null;
+  if(gq) { learnNow.push(...gq.learnNow); learnLater.push(...gq.learnLater); }
   // Cartes en plus (production, écoute) : paquet à part, mêlées aux révisions
   const xq = (!filter && typeof xcQueue === 'function') ? xcQueue(lang, now) : null;
   if(xq) { learnNow.push(...xq.learnNow); learnLater.push(...xq.learnLater); }
@@ -463,6 +463,7 @@ function srsBuildQueue(lang, type) {
   [...learnNow, ...learnLater, ...reviews].forEach(e => fams.add(srsFamilyKey(e.word)));
   const smooth = filter || catchup ? { factor: 1 } : srsSmooth(lang);
   const rawLimit = filter ? Infinity : catchup ? 0 : Math.max(0, srsNewPerDay(lang) - srsIntroducedToday(lang));
+  if(gq && smooth.factor === 0) gq.news = [];   // journée à venir trop chargée : pas de nouvelle grammaire non plus
   const baseLimit = smooth.factor === 1 || rawLimit === Infinity ? rawLimit : Math.ceil(rawLimit * smooth.factor);
   const limit = baseLimit + (srsState._extraNew || 0);
   const picked = []; let buried = 0, persoPicked = 0;
@@ -482,7 +483,7 @@ function srsBuildQueue(lang, type) {
   if(picked.length < limit) take(perso.filter(e => !picked.includes(e)), Infinity);   // paquet général épuisé : on complète avec tes mots
   for(let i = picked.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [picked[i], picked[j]] = [picked[j], picked[i]]; }
   // les nouvelles cartes de conjugaison passent en tête, pour arriver dès le début de la séance
-  if(cj) { reviews.push(...cj.reviews); if(!catchup) picked.unshift(...cj.news); }
+  for(const q of [cj, gq]) if(q) { reviews.push(...q.reviews); if(!catchup) picked.unshift(...q.news); }
   if(xq) reviews.push(...xq.reviews, ...(catchup ? [] : xq.news));
   // Nouvelles cartes réparties régulièrement entre les révisions
   const rev = catchup ? reviews : shuffle(reviews), mixed = [], total = rev.length + picked.length;
@@ -502,15 +503,15 @@ function srsBuildQueue(lang, type) {
   if(type) { const ok = srsTypeOk(type, lang); queue = queue.filter(ok); later = learnLater.filter(ok); }
   // Rien d'autre à faire : on peut avancer une carte en apprentissage (≤ 20 min, comme Anki)
   if(!queue.length && later.length && later[0].due <= now + srsMinMs(SRS_CFG.learnAheadMin)) queue = [later.shift()];
-  // Conjugaison : la prochaine carte arrive dans les trois premières, pas au bout de la séance
-  if(cj) { const sk = srsState.skipped || [], ci = queue.findIndex(e => e.conj && !sk.includes(e.key)); if(ci > 2) queue.splice(2, 0, queue.splice(ci, 1)[0]); }
+  // Conjugaison et grammaire : la prochaine carte arrive dans les trois premières, pas au bout de la séance
+  if(cj || gq) { const sk = srsState.skipped || [], ci = queue.findIndex(e => (e.conj || e.gram) && !sk.includes(e.key)); if(ci > 2) queue.splice(2, 0, queue.splice(ci, 1)[0]); }
   queue = srsSkipLast(queue);   // cartes repoussées avec « Autre carte »
   // Carte à garder en tête : après une annulation, ou carte affichée pendant un rafraîchissement
   const keep = srsState.forceKey || (!srsState.justGraded && srsState.currentCard && srsState.currentCard.key);
   if(keep) {
     const i = queue.findIndex(e => e.key === keep);
     if(i > 0) queue.unshift(queue.splice(i, 1)[0]);
-    else if(i < 0 && srsState.forceKey) { const e = entries.find(x => x.key === keep) || (typeof conjEntryByKey === 'function' && conjEntryByKey(keep)) || (typeof xcEntryByKey === 'function' && xcEntryByKey(keep)); if(e) queue.unshift(e); }
+    else if(i < 0 && srsState.forceKey) { const e = entries.find(x => x.key === keep) || (srsDeckOf(keep) && srsDeckOf(keep).entry(keep)); if(e) queue.unshift(e); }
   }
   srsState.forceKey = null; srsState.justGraded = false;
   srsState.learnLater = later;
@@ -549,7 +550,7 @@ function srsRefresh() {
   if(npdHint) {
     const bits = [];
     if(st.catchup) bits.push('nouvelles en pause pendant le rattrapage');
-    if(st.smooth) { const dn = new Date(srsStartOfToday() + (st.smooth.day + 1) * 864e5).toLocaleDateString('fr-FR', { weekday: 'long' }); bits.push(`📉 lissage : ${st.smooth.peak} cartes prévues ${dn} (max ${st.smooth.cap}), nouvelles ${st.smooth.from} → ${st.smooth.to}`); }
+    if(st.smooth) { const dn = new Date(dayAdd(srsStartOfToday(), st.smooth.day + 1)).toLocaleDateString('fr-FR', { weekday: 'long' }); bits.push(`📉 lissage : ${st.smooth.peak} cartes prévues ${dn} (max ${st.smooth.cap}), nouvelles ${st.smooth.from} → ${st.smooth.to}`); }
     if(st.persoPicked) bits.push(`dont ${st.persoPicked} de tes mots Perso`);
     if(st.buried) bits.push(`${st.buried} reportée${st.buried > 1 ? 's' : ''} à demain (même famille)`);
     if(st.newLeft && !srsState.sessionFilter) bits.push(`${st.newLeft} en attente`);
@@ -558,6 +559,7 @@ function srsRefresh() {
   srsCatchupBanner(st);
   srsUpdateUndoBtn();
   if(typeof conjUpdateRow === 'function') conjUpdateRow();
+  if(typeof gramUpdateRow === 'function') gramUpdateRow();
   if(typeof xcUpdateRows === 'function') xcUpdateRows();
   if(typeof lzUpdateBtn === 'function') lzUpdateBtn();
   if(typeof cfUpdateBtn === 'function') cfUpdateBtn();
@@ -666,30 +668,31 @@ function srsRefresh() {
 function srsGrade(grade) {
   if(!srsState.revealed || !srsState.currentCard) return;
   const key = srsState.currentCard.key;
-  const conj = typeof conjIsKey === 'function' && conjIsKey(key);
-  const xc = typeof xcIsKey === 'function' && xcIsKey(key);
-  if((conj || xc) && srsState.conjGood === false && grade >= 2) return;   // réponse fausse : ni « Bien » ni « Facile »
-  const data = conj ? conjLoad() : xc ? xcLoad() : srsLoad();
+  const deck = srsDeckOf(key);
+  if(deck && srsState.conjGood === false && grade >= 2) return;   // réponse fausse : ni « Bien » ni « Facile »
+  const data = deck ? deck.load() : srsLoad();
   const existed = !!data[key];
-  if(conj && !existed) data[key] = conjNewRec();
-  if(xc && !existed) data[key] = xcNewRec(key);
+  if(deck && !existed) data[key] = deck.rec(key);
   const card = data[key];
   if(!card) return;
   const prev = existed ? JSON.parse(JSON.stringify(card)) : null;
   srsEnsureFsrs(card);
   const type = !card.reps ? 0 : card.st === 'learning' ? 1 : card.st === 'relearning' ? 3 : 2;
-  const wasLeech = !!card.leech;
+  const wasLeech = !!card.leech, stage = deck && deck.flag === 'conj' ? conjStageRaw() : undefined;
+  let paused = 0;
   srsUpdate(card, grade, key);
   if(srsState.skipped) srsState.skipped = srsState.skipped.filter(k => k !== key);
-  if(conj) { if(grade > 0) card.p = (card.p || 0) + 1; delete card.pri; conjSave(data); }
-  else if(xc) xcSave(data);
-  else srsSave(data);
+  if(deck) { if(deck.turn) { if(grade > 0) card.p = (card.p || 0) + 1; delete card.pri; } }
+  else paused = lzPauseCheck(key, card, grade);   // 4 échecs en deux semaines : la carte fait une pause (js/leech.js)
+  if(deck) deck.save(data); else srsSave(data);
   const log = srsRevlogLoad();
   log.push([key, Date.now(), grade, type, card.interval || 0, srsState.shownAt ? Math.min(60000, Date.now() - srsState.shownAt) : 0]);
   srsRevlogSave(log);
-  srsState.undo.push({ key, prev, logLen: log.length - 1 });
+  srsState.undo.push({ key, prev, logLen: log.length - 1, stage });
+  if(deck && deck.flag === 'conj') conjStageCheck();
   if(srsState.undo.length > 30) srsState.undo.shift();
-  if(grade === 0 && card.leech && (!wasLeech || (card.lapses - SRS_CFG.leechThreshold) % 4 === 0)) {
+  if(paused) { showToast(`🧗 « ${srsState.currentCard.word} » bloque : pause de ${paused} jours. Elle t'attend dans l'atelier, avec une autre phrase.`, 'wrong-toast'); haptic('error'); }
+  else if(grade === 0 && card.leech && (!wasLeech || (card.lapses - SRS_CFG.leechThreshold) % 4 === 0)) {
     showToast(`🩸 « ${srsState.currentCard.word} » est une sangsue : invente-toi une image mentale`, 'wrong-toast');
     haptic('error');
   }
@@ -709,13 +712,14 @@ function srsGrade(grade) {
 function srsUndo() {
   const u = srsState.undo.pop();
   if(!u) return;
-  const conj = typeof conjIsKey === 'function' && conjIsKey(u.key), xc = typeof xcIsKey === 'function' && xcIsKey(u.key);
-  const data = conj ? conjLoad() : xc ? xcLoad() : srsLoad();
+  const deck = srsDeckOf(u.key), data = deck ? deck.load() : srsLoad();
   if(u.prev) data[u.key] = u.prev; else delete data[u.key];
-  if(conj) conjSave(data); else if(xc) xcSave(data); else srsSave(data);
+  if(deck) deck.save(data); else srsSave(data);
+  if(u.stage !== undefined) conjStageRestore(u.stage);
   const log = srsRevlogLoad();
   if(log.length > u.logLen) { log.length = u.logLen; srsRevlogSave(log); }
-  srsState.forceKey = u.key;
+  // la carte réapparaît, sauf si on a changé de langue entre-temps (elle attend alors dans sa langue)
+  const e = deck && deck.entry(u.key); srsState.forceKey = (deck ? e && e.lang : u.key.split(':')[0]) === srsState.lang ? u.key : null;
   srsState.sessionDone = Math.max(0, (srsState.sessionDone || 0) - 1);
   showToast('↶ Dernière réponse annulée', 'correct-toast');
   haptic('light');

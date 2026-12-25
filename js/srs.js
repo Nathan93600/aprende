@@ -210,10 +210,8 @@ function srsAddCard(lang, word) {
 // In simulation mode, fall back to strict timestamp comparison
 function srsIsDue(card) {
   if(srsState.simMode) return card.due <= Date.now();
-  // Standard SM-2 / Anki behavior: card is due all day on its due date
-  const now = new Date();
-  const endOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999).getTime();
-  return card.due <= endOfToday;
+  // Comme Anki : la carte est à faire toute la journée de son échéance (la journée finit à 4 h du matin)
+  return card.due <= dayEnd();
 }
 
 
@@ -298,11 +296,7 @@ function srsCalendarDaysDiff(due) {
     const dayMs = 3 * 1000;
     return Math.floor((due - Date.now()) / dayMs);
   }
-  const now = new Date();
-  const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-  const dueDate = new Date(due);
-  const dueDayStart = new Date(dueDate.getFullYear(), dueDate.getMonth(), dueDate.getDate()).getTime();
-  return Math.round((dueDayStart - todayStart) / (24 * 60 * 60 * 1000));
+  return dayDiff(Date.now(), due);
 }
 
 // Group all cards (not yet due) by time bucket, using calendar days
@@ -640,26 +634,28 @@ function srsRenderStack() {
   document.querySelectorAll('#srs-grade-area .srs-grade-btn').forEach(b => { b.disabled = false; });
 
   const visible = srsState.queue.slice(0, 3);
-  stack.classList.toggle('conj-mode', !!(visible[0] && (visible[0].conj || visible[0].xc)));
+  stack.classList.toggle('conj-mode', !!(visible[0] && srsDeckOf(visible[0].key)));
+  stack.classList.toggle('pz-mode', !!(visible[0] && visible[0].pzN && !srsDeckOf(visible[0].key)));   // verso plus long : la carte s'agrandit
   document.getElementById('srs-counter').textContent = `${srsState.queue.length + srsState.learnLater.length} à réviser`;
 
   visible.forEach((card, i) => {
     try {
-    if(card.conj || card.xc) {
+    const deck = srsDeckOf(card.key);
+    if(deck) {
       // Carte de conjugaison, de production ou d'écoute : on tape la réponse, pas de retournement
       const el = document.createElement('div');
-      el.className = 'srs-card conj-card ' + (card.xc ? 'xc-' + card.xc + ' ' : '') + (i === 0 ? 'top' : i === 1 ? 'below-1' : 'below-2');
+      el.className = 'srs-card conj-card ' + (card.xc ? 'xc-' + card.xc + ' ' : card.gram ? 'gram-card ' : '') + (i === 0 ? 'top' : i === 1 ? 'below-1' : 'below-2');
       if(i === 0) {
         el.classList.add(srsState.fxRise ? 'fx-rise' : 'fx-pop');
         const done = srsState.sessionDone || 0, total = done + srsState.queue.length + srsState.learnLater.length;
         const pct = total ? Math.round(100 * done / total) : 0;
         srsState.fxPrevPct = pct;
-        el.innerHTML = (card.xc ? xcCardHTML : conjCardHTML)(card, `<div class="fx-prog"><span class="fx-prog-bar"><i style="width:${pct}%"></i></span><b>${done}/${total}</b></div>`);
+        el.innerHTML = deck.html(card, `<div class="fx-prog"><span class="fx-prog-bar"><i style="width:${pct}%"></i></span><b>${done}/${total}</b></div>`);
       }
       stack.appendChild(el);
       if(i === 0) {
         const inp = el.querySelector('#conj-inp');
-        if(inp) inp.addEventListener('keydown', e => { if(e.key === 'Enter') { e.preventDefault(); card.xc ? xcCheck() : conjCheck(); } });
+        if(inp) inp.addEventListener('keydown', e => { if(e.key === 'Enter') { e.preventDefault(); deck.check(); } });
         if(card.xc === 'ecoute' && srsState.xcPlayed !== card.key) { srsState.xcPlayed = card.key; setTimeout(() => { try { xcPlay(); } catch(e) {} }, 400); }
       }
       return;
@@ -690,8 +686,10 @@ function srsRenderStack() {
       try { if(card.leech) extraBadges += '<span class="fx-tag" title="Sangsue : oubliée 8 fois ou plus">🩸 Sangsue</span>'; } catch(e) {}
       try { if(srsIsIntraday(card)) extraBadges += '<span class="fx-tag">⏳ Apprentissage</span>'; } catch(e) {}
       try { if(!card.reps && typeof srsIsPerso === 'function' && srsIsPerso(card.lang || srsState.lang, card.key)) extraBadges += '<span class="fx-tag" title="Un mot de tes listes de génère">✨ Ton mot</span>'; } catch(e) {}
+      try { if(card.pzOn) extraBadges += '<span class="fx-tag" title="Elle bloquait : la revoilà après une pause">🧗 De retour</span>'; } catch(e) {}
       let exampleHtml = '';
       try { exampleHtml = cardExampleHTML(card.lang, data); } catch(e) { console.warn('[SRS] cardExampleHTML error:', e); }
+      try { exampleHtml += lzBackHTML(card); } catch(e) { console.warn('[SRS] deuxième phrase :', e); }
       const done = srsState.sessionDone || 0, total = done + srsState.queue.length + srsState.learnLater.length;
       const pct = total ? Math.round(100 * done / total) : 0, prevPct = srsState.fxPrevPct == null ? pct : srsState.fxPrevPct;
       srsState.fxPrevPct = pct;
@@ -741,9 +739,9 @@ function srsRenderStack() {
   try {
   if(srsState.currentCard) {
     const ck = srsState.currentCard.key;
-    const data = srsState.currentCard.conj ? (conjLoad()[ck] || conjNewRec()) : srsState.currentCard.xc ? (xcLoad()[ck] || xcNewRec(ck)) : srsLoad()[ck];
+    const deck = srsDeckOf(ck), data = deck ? (deck.load()[ck] || deck.rec(ck)) : srsLoad()[ck];
     [0,1,2,3].forEach(g => {
-      document.getElementById(`srs-int-${g}`).textContent = srsFormatInterval(data, g, srsState.currentCard.key);
+      document.getElementById(`srs-int-${g}`).textContent = g === 0 && !deck && lzWouldPause(ck, data) ? `pause ${lzPauseDays(data)} j` : srsFormatInterval(data, g, ck);
     });
   }
   } catch(e) { console.error('[SRS] Interval preview error:', e); }
@@ -756,9 +754,10 @@ function srsRenderStack() {
 
 function srsReveal() {
   if(srsState.revealed) return;
-  if(srsState.currentCard && (srsState.currentCard.conj || srsState.currentCard.xc)) {   // carte à taper : on vérifie ce qui est écrit
+  const deck = srsState.currentCard && srsDeckOf(srsState.currentCard.key);
+  if(deck) {   // carte à taper : on vérifie ce qui est écrit
     const inp = document.getElementById('conj-inp');
-    if(inp && inp.value.trim()) (srsState.currentCard.xc ? xcCheck : conjCheck)(); else if(inp) inp.focus();
+    if(inp && inp.value.trim()) deck.check(); else if(inp) inp.focus();
     return;
   }
   srsState.revealed = true;

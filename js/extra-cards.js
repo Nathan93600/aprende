@@ -91,7 +91,7 @@ function xcEntryByKey(key) { if(!xcIsKey(key)) return null; const p = xcParse(ke
 function xcQueue(lang, now) {
   const out = { learnNow: [], learnLater: [], reviews: [], news: [], waiting: 0 };
   const kinds = Object.keys(XC).filter(k => XC[k].langs.includes(lang)); if(!kinds.length) return out;
-  const store = xcLoad(), data = srsLoad(), start = srsStartOfToday(), end = start + 864e5;
+  const store = xcLoad(), data = srsLoad(), start = srsStartOfToday(), end = dayAdd(start, 1);
   const seen = {}, intro = {}, used = new Set();
   srsRevlogLoad().forEach(r => {
     if(r[1] < start || !xcIsKey(r[0])) return;
@@ -268,6 +268,7 @@ function xcUpdateRows() {
   box.style.display = on ? '' : 'none'; if(!on) return;
   const sum = [];
   if(lang === 'es' && typeof conjPerDay === 'function') sum.push('conjugaison ' + conjPerDay());
+  if(lang === 'en' && typeof gramPerDay === 'function') sum.push('grammaire ' + gramPerDay());
   for(const kind of Object.keys(XC)) {
     const row = document.getElementById('srs-' + kind + '-row'), ok = XC[kind].langs.includes(lang);
     if(row) row.style.display = ok ? '' : 'none';

@@ -287,9 +287,7 @@ function grammarSrsIsDue(ruleId) {
   const data = grammarSrsLoad();
   const card = data[ruleId];
   if(!card) return true; // never reviewed = due
-  const now = new Date();
-  const endOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999).getTime();
-  return card.due <= endOfToday;
+  return card.due <= dayEnd();
 }
 function grammarSrsDueCount() {
   return GRAMMAR_RULES.filter(r => grammarSrsIsDue(r.id)).length;
