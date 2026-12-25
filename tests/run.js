@@ -508,13 +508,21 @@ const AUDIT = (min) => {
         o.f = {};
         for(const t of ['new', 'rev', 'mine', 'prod', 'ecoute']) { srsSetType(t); const ok = srsTypeOk(t, 'en'); o.f[t] = [srsState.queue.length, srsState.queue.every(ok), document.getElementById('srs-type-sel').value === t ? 1 : 0]; }
         srsSetType('new'); o.counts = JSON.stringify(srsState.counts) === before;
-        // une nouvelle carte notée « Bien » reste dans le filtre Nouvelles
+        // le menu, les compteurs du haut et le total disent la même chose
+        const same = () => { const opt = v => +document.querySelector(`#srs-type-sel option[value="${v}"]`).textContent.split('·').pop(), pill = id => +document.getElementById(id).textContent;
+          return opt('new') === pill('srs-new-count') && opt('rev') === pill('srs-due-count') && opt('') === pill('srs-new-count') + pill('srs-due-count'); };
+        o.same = [same()];
+        // une nouvelle carte notée « Bien » passe dans « À revoir »
         const g = srsState.currentCard.key; srsReveal(); srsGrade(2); srsRefresh();
-        o.stay = srsState.learnLater.concat(srsState.queue).some(e => e.key === g);
+        srsSetType('rev'); o.stay = srsState.learnLater.concat(srsState.queue).some(e => e.key === g); o.same.push(same());
+        srsSetType(''); o.same.push(same(), document.getElementById('srs-counter').textContent === `${srsState.typeCount.all} à réviser`);
+        // seules des cartes en apprentissage à revoir (cas du 25/12) : « À revoir » les montre
+        const sv = JSON.stringify(srsLoad()), d2 = srsLoad(); en.slice(0, 10).forEach(k => d2[k].due = now + 5 * day); srsSave(d2);
+        ['prod', 'ecoute'].forEach(k => xcSetPerDay(k, -50)); srsState.currentCard = null; srsSetType('rev');
+        o.learnOnly = srsState.queue.length === 1 && srsState.queue[0].key === g && same();
         srsSetType(''); o.off = srsState.typeFilter === null && srsState.queue.length > 5;
         // type épuisé : message et retour à tout
-        srsSetType('rev');
-        const dd = srsLoad(); en.slice(0, 10).forEach(k => dd[k].due = now + 5 * day); srsSave(dd); srsState.currentCard = null; srsRefresh();
+        srsSetType('ecoute');
         o.empty = document.getElementById('srs-empty').style.display === 'block' && document.getElementById('srs-empty-title').textContent;
         document.getElementById('srs-empty-add').click(); o.back = srsState.typeFilter === null && document.getElementById('srs-active').style.display === 'block';
         srsSetType('prod'); openSRS('es'); o.reset = srsState.typeFilter === null; o.esConj = [...document.querySelectorAll('#srs-type-sel option')].some(b => b.textContent.includes('Conjugaison'));
@@ -522,8 +530,8 @@ const AUDIT = (min) => {
         return o;
       });
       ok('« Autre carte » change de carte sans rien noter', r.skip && r.last && r.reveal && r.noTrace, JSON.stringify(r));
-      ok('chaque filtre ne montre que son type, les compteurs ne bougent pas', Object.values(r.f).every(x => x[1] && x[2] === 1) && r.f.new[0] > 0 && r.f.rev[0] === 10 && r.f.prod[0] > 0 && r.counts && r.stay && r.off && r.conj && r.esConj, JSON.stringify(r));
-      ok('type épuisé : message puis retour à toutes les cartes', /À revoir/.test(r.empty) && r.back && r.reset && p.errs.length === 0, JSON.stringify(r) + p.errs.join(' | '));
+      ok('chaque filtre ne montre que son type, les compteurs ne bougent pas', Object.values(r.f).every(x => x[1] && x[2] === 1) && r.f.new[0] > 0 && r.f.rev[0] >= 10 && r.same.every(Boolean) && r.learnOnly && r.f.prod[0] > 0 && r.counts && r.stay && r.off && r.conj && r.esConj, JSON.stringify(r));
+      ok('type épuisé : message puis retour à toutes les cartes', /Écoute/.test(r.empty) && r.back && r.reset && p.errs.length === 0, JSON.stringify(r) + p.errs.join(' | '));
       await p.close();
     }
     if(want('srs')) {

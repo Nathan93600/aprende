@@ -2,8 +2,8 @@
 // Le filtre ne change ni le calendrier ni les compteurs : il choisit seulement ce qui sort maintenant.
 // « Autre carte » repousse la carte affichée à la fin de la séance, sans la noter.
 const SRS_TYPES = {
-  new:    { icon: '🆕', name: 'Nouvelles',   ok: e => srsIsBase(e) && (!e.reps || e.st === 'learning') },   // y compris celles qu'on vient de commencer
-  rev:    { icon: '🔄', name: 'À revoir',    ok: e => srsIsBase(e) && e.reps > 0 && e.st !== 'learning' },
+  new:    { icon: '🆕', name: 'Nouvelles',   ok: e => !e.reps && !e.xc },   // mêmes cartes que le compteur 🆕
+  rev:    { icon: '🔄', name: 'À revoir',    ok: e => !!e.reps || !!e.xc },   // mêmes cartes que le compteur 🔄, y compris celles qu'on vient de commencer
   mine:   { icon: '✨', name: 'Mes mots',    ok: (e, lang) => srsIsBase(e) && srsIsPerso(lang, e.key) },
   conj:   { icon: '🔁', name: 'Conjugaison', ok: e => !!e.conj, langs: ['es'] },
   prod:   { icon: '🗣️', name: 'Production',  ok: e => e.xc === 'prod' },
@@ -21,9 +21,9 @@ function srsSetType(type) {
 function srsRenderTypes() {
   const box = document.getElementById('srs-types'), sel = document.getElementById('srs-type-sel'); if(!box || !sel) return;
   box.hidden = !!srsState.sessionFilter; if(box.hidden) return;
-  const cur = srsState.typeFilter || '', has = srsState.typeHas || {};
-  const html = '<option value="">🃏 Toutes les cartes</option>' + Object.entries(SRS_TYPES).filter(([, T]) => !T.langs || T.langs.includes(srsState.lang))
-    .map(([id, T]) => `<option value="${id}">${T.icon} ${T.name}${has[id] ? '' : ' · aucune'}</option>`).join('');
+  const cur = srsState.typeFilter || '', n = srsState.typeCount || {};
+  const html = `<option value="">🃏 Toutes · ${n.all || 0}</option>` + Object.entries(SRS_TYPES).filter(([, T]) => !T.langs || T.langs.includes(srsState.lang))
+    .map(([id, T]) => `<option value="${id}">${T.icon} ${T.name} · ${n[id] || 0}</option>`).join('');
   if(sel._html !== html) { sel.innerHTML = html; sel._html = html; }
   sel.value = cur; sel.classList.toggle('on', !!cur);
 }

@@ -496,8 +496,9 @@ function srsBuildQueue(lang, type) {
   learnLater.sort((a, b) => a.due - b.due);
   let queue = [...learnNow, ...mixed], later = learnLater;
   // Filtre par type (js/srs-types.js) : quels types ont encore des cartes, puis tri de la file
-  srsState.typeHas = {};
-  for(const t in SRS_TYPES) { const ok = srsTypeOk(t, lang); srsState.typeHas[t] = queue.some(ok) || learnLater.some(ok); }
+  const waiting = [...queue, ...learnLater], laterN = learnLater.length;
+  srsState.typeCount = { all: waiting.length };
+  for(const t in SRS_TYPES) srsState.typeCount[t] = waiting.filter(srsTypeOk(t, lang)).length;
   if(type) { const ok = srsTypeOk(type, lang); queue = queue.filter(ok); later = learnLater.filter(ok); }
   // Rien d'autre à faire : on peut avancer une carte en apprentissage (≤ 20 min, comme Anki)
   if(!queue.length && later.length && later[0].due <= now + srsMinMs(SRS_CFG.learnAheadMin)) queue = [later.shift()];
@@ -515,8 +516,8 @@ function srsBuildQueue(lang, type) {
   srsState.learnLater = later;
   srsState.counts = {
     newC: picked.length,
-    dueC: learnNow.length + reviews.length + learnLater.length,
-    learnC: learnNow.length + learnLater.length,
+    dueC: learnNow.length + reviews.length + laterN,
+    learnC: learnNow.length + laterN,
     buried, newLeft: Math.max(0, news.length - picked.length - buried),
     mastered: entries.filter(e => e.reps > 0 && e.interval >= 21).length,   // même règle que le plan C1
     leeches: entries.filter(e => e.leech).length,
@@ -535,7 +536,7 @@ function srsRefresh() {
   try {
   if(srsState.wakeTimer) { clearTimeout(srsState.wakeTimer); srsState.wakeTimer = null; }
   srsState.queue = srsBuildQueue(srsState.lang, srsState.typeFilter);
-  if(srsState.typeFilter && !Object.values(srsState.typeHas).some(Boolean)) srsState.typeFilter = null;   // toute la séance est finie
+  if(srsState.typeFilter && !srsState.typeCount.all) srsState.typeFilter = null;   // toute la séance est finie
   srsRenderTypes();
   const st = srsState.counts;
   document.getElementById('srs-new-count').textContent = st.newC;
@@ -590,6 +591,7 @@ function srsRefresh() {
       const more = srsState.typeFilter === 'new' && !st.catchup ? st.newLeft + st.buried : 0;
       emptyTitle.textContent = `${type.icon} Plus de cartes « ${type.name} »`;
       emptyDesc.innerHTML = more ? `Tu as vu les nouvelles cartes prévues aujourd'hui. <strong style="color:var(--accent2)">${more}</strong> autre${more > 1 ? 's' : ''} t'attend${more > 1 ? 'ent' : ''} les prochains jours.` : 'Il te reste d\'autres types de cartes à réviser.';
+      if(srsState.typeFilter === 'new' && st.learnC) emptyDesc.innerHTML += `<br><br>⏳ ${st.learnC} carte${st.learnC > 1 ? 's' : ''} que tu viens de commencer t'attend${st.learnC > 1 ? 'ent' : ''} dans « À revoir ».`;
       addBtn.textContent = more ? '🔓 Réviser +10 nouvelles' : '🃏 Voir toutes les cartes';
       addBtn.onclick = more ? () => srsUnlockMore(10) : () => srsSetType('');
       if(!more) srsEmptySecond(null);

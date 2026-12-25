@@ -223,7 +223,7 @@ function srsIsDue(card) {
 // Format interval for display
 
 let srsState = { lang: 'es', queue: [], currentCard: null, revealed: false, simMode: false, simTimer: null, sessionFilter: null, sessionFilterLabel: null,
-  learnLater: [], counts: {}, undo: [], forceKey: null, justGraded: false, shownAt: 0, wakeTimer: null, typeFilter: null, typeHas: {}, skipped: [] };
+  learnLater: [], counts: {}, undo: [], forceKey: null, justGraded: false, shownAt: 0, wakeTimer: null, typeFilter: null, typeCount: {}, skipped: [] };
 
 function toggleSRSSim() {
   const on = document.getElementById('srs-sim-toggle').checked;
@@ -641,7 +641,7 @@ function srsRenderStack() {
 
   const visible = srsState.queue.slice(0, 3);
   stack.classList.toggle('conj-mode', !!(visible[0] && (visible[0].conj || visible[0].xc)));
-  document.getElementById('srs-counter').textContent = `${srsState.queue.length} à réviser`;
+  document.getElementById('srs-counter').textContent = `${srsState.queue.length + srsState.learnLater.length} à réviser`;
 
   visible.forEach((card, i) => {
     try {
