@@ -19,6 +19,14 @@ function enExtrasHTML(card) {
 /* Voix pré-enregistrées (audio/<lang>/<id>.mp3, index dans audio/manifest.js).
    Si le texte n'a pas d'enregistrement ou si la lecture échoue (hors ligne), on retombe sur la voix du téléphone. */
 let _recAudio = null;
+/* Voix par-dessus la musique. Sur iPhone, Safari met en pause les autres applis dès qu'une page lit un fichier audio,
+   sauf si la page se déclare « ambient » : le son se mélange alors, mais se tait en mode silencieux (règle d'iOS).
+   Le micro a besoin de « auto » : on y repasse le temps de l'enregistrement. Ailleurs (Android, PC), sans effet. */
+function voixMixPref() { try { return localStorage.getItem('voix_mix') !== '0'; } catch(e) { return true; } }
+function voixSession(type) { try { if(navigator.audioSession && navigator.audioSession.type !== type) navigator.audioSession.type = type; } catch(e) {} }
+function voixMixApply() { voixSession(voixMixPref() ? 'ambient' : 'auto'); }
+function voixSetMix(on) { try { localStorage.setItem('voix_mix', on ? '1' : '0'); } catch(e) {} voixMixApply(); }
+voixMixApply();
 function playRecorded(lang, text, rate, fallback) {
   try {
     const m = (typeof AUDIO_MAP !== 'undefined' && AUDIO_MAP[lang]) || null; if(!m || !text) return false;
@@ -271,9 +279,10 @@ function pronRecord() {
       out.innerHTML = `${html}<div style="margin-top:.4rem;color:var(--muted);font-size:.75rem">Compris à ${pct} % · « ${heard} »</div>`;
     };
     rec.onerror = ev => { out.innerHTML = `<span style="color:var(--muted)">Micro indisponible ici (${ev.error}). Écoute, répète et note-toi toi-même.</span>`; };
-    rec.onend = () => { if(btn) btn.textContent = '🎤 M\'enregistrer'; };
+    rec.onend = () => { voixMixApply(); if(btn) btn.textContent = '🎤 M\'enregistrer'; };
+    voixSession('auto');
     rec.start();
-  } catch(e) { out.innerHTML = '<span style="color:var(--muted)">Reconnaissance vocale non disponible dans ce navigateur.</span>'; }
+  } catch(e) { voixMixApply(); out.innerHTML = '<span style="color:var(--muted)">Reconnaissance vocale non disponible dans ce navigateur.</span>'; }
 }
 // ── Accent lessons ──
 function openAccentLessons() { showScreen('screen-accent'); accentRenderList(); }

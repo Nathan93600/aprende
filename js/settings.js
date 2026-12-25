@@ -29,6 +29,13 @@ function openSettingsModal() {
             <span class="notif-slider"></span>
           </label>
         </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:.8rem;padding:.8rem;background:rgba(255,255,255,.05);border-radius:12px;margin-bottom:.6rem">
+          <div><div style="font-weight:600">🎧 Voix par-dessus ma musique</div><div style="font-size:.73rem;color:var(--muted)">Ta musique ou ta vidéo continue pendant les voix. Sur iPhone, les voix se taisent en mode silencieux.</div></div>
+          <label class="notif-toggle" style="flex-shrink:0">
+            <input type="checkbox" id="settings-voix-mix" ${voixMixPref() ? 'checked' : ''} onchange="voixSetMix(this.checked)">
+            <span class="notif-slider"></span>
+          </label>
+        </div>
         <div style="display:flex;align-items:center;justify-content:space-between;padding:.8rem;background:rgba(255,255,255,.05);border-radius:12px">
           <div><div style="font-weight:600">📳 Vibrations</div><div style="font-size:.73rem;color:var(--muted)">Retour haptique correct / faux</div></div>
           <label class="notif-toggle">

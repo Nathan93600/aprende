@@ -298,6 +298,10 @@ partent dans `pending_words`, le rapport dans `oral_reports`, et la conversation
 - Voix 0 = homme, 1 = femme : imposée par le personnage dans les histoires, sinon `int(id, 16) % 2`.
 - `playRecorded()` joue l'enregistrement ; s'il manque, `speakEN()` / `crsSpeak()` utilisent la voix du
   téléphone (`speechSynthesis`). Le lingala n'a pas de voix (`CRS_META.ln.tts = null`).
+- Voix par-dessus la musique : `voixMixApply()` déclare la page « ambient » (`navigator.audioSession`, iPhone et iOS 16.4
+  ou plus) au chargement, pour ne pas mettre en pause les autres applis. Effet d'iOS : ces sons se taisent en mode
+  silencieux. Réglage `voix_mix` (« 0 » = ancien comportement), propre à chaque appareil. `pronRecord()` repasse en
+  « auto » le temps du micro.
 - Les MP3 ne passent pas par le cache du service worker (Safari les demande par morceaux).
 
 ### Outils (`tools/`)

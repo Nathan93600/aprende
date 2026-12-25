@@ -228,6 +228,8 @@ avec une voix d'homme ou de femme selon le personnage.
 ## 9. Réglages, sauvegarde, synchronisation
 
 - **Sons** et **vibrations**, **notifications** de rappel (heure réglable, alerte de série).
+- **Voix par-dessus ma musique** (activé par défaut) : les voix ne coupent pas la musique ou la vidéo en cours.
+  Sur iPhone, elles se taisent alors en mode silencieux.
 - **Sauvegarde** : exporte toute la progression dans un fichier `aprende-progres-AAAA-MM-JJ.json`
   (partage natif sur téléphone) ; **restauration** depuis ce fichier.
 - **Deux modes de stockage** :

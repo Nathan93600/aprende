@@ -484,6 +484,38 @@ const AUDIT = (min) => {
       ok('atelier conjugaison : une partie se joue jusqu\'au bout dans les 4 modes', Object.values(r.atelier).every(Boolean) && r.atelierStars && p.errs.length === 0, JSON.stringify(r.atelier) + ' ' + p.errs.join(' | '));
       await p.close();
     }
+    if(want('voix')) {
+      console.log('\nVoix par-dessus la musique');
+      const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+      // iPhone simulé : réglage audio de la page, lecteur et micro qui notent l'état au moment où ils démarrent
+      await ctx.addInitScript(() => {
+        const L = window.__log = []; let t = 'auto';
+        Object.defineProperty(navigator, 'audioSession', { configurable: true, value: { get type() { return t; }, set type(v) { t = v; } } });
+        HTMLMediaElement.prototype.play = function() { L.push('voix:' + t); return Promise.resolve(); };
+        window.SpeechRecognition = window.webkitSpeechRecognition = class { start() { L.push('micro:' + t); if(window.__micKo) throw new Error('refusé'); setTimeout(() => this.onend(), 50); } };
+      });
+      const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
+      await p.route(/gstatic|googleapis|firebase/, r => r.abort());
+      const go = async () => { await p.waitForFunction(() => typeof srsState !== 'undefined' && document.querySelector('.screen.active')); await p.waitForTimeout(400); };
+      await p.goto(base + '/index.html?local=1'); await go();
+      const r = await p.evaluate(async () => {
+        const wait = ms => new Promise(r => setTimeout(r, ms)), o = {}, L = window.__log, type = () => navigator.audioSession.type;
+        o.start = type();
+        L.length = 0; speakEN(Object.keys(AUDIO_MAP.en)[0]); crsSpeak('es', Object.keys(AUDIO_MAP.es)[0]); o.play = L.join();
+        openPronSRS(); await wait(400); L.length = 0; pronRecord(); o.mic = L.join(); await wait(120); o.afterMic = type();
+        window.__micKo = true; pronRecord(); o.micKo = type(); window.__micKo = false;
+        openSettingsModal(); const c = document.getElementById('settings-voix-mix'); o.box = c.checked; c.click(); o.off = type();
+        const b = c.closest('.notif-toggle').getBoundingClientRect(); o.fits = b.width >= 46 && b.right <= innerWidth;
+        return o;
+      });
+      if(process.env.APRENDE_SHOT) { await p.evaluate(() => document.getElementById('settings-voix-mix').closest('.notif-toggle').scrollIntoView({ block: 'center' })); await p.screenshot({ path: process.env.APRENDE_SHOT }); }
+      await p.reload(); await go();
+      const s = await p.evaluate(() => { const o = [navigator.audioSession.type]; voixSetMix(true); o.push(navigator.audioSession.type); return o.join(); });
+      ok('les voix se mélangent à la musique (anglais et espagnol)', r.start === 'ambient' && r.play === 'voix:ambient,voix:ambient', JSON.stringify(r));
+      ok('le micro garde son mode, puis les voix se mélangent à nouveau (même si le micro est refusé)', r.mic === 'micro:auto' && r.afterMic === 'ambient' && r.micKo === 'ambient', JSON.stringify(r));
+      ok('réglage « Voix par-dessus ma musique » : visible, coupé, puis retenu', r.box && r.fits && r.off === 'auto' && s === 'auto,ambient' && p.errs.length === 0, JSON.stringify(r) + s + p.errs.join(' | '));
+      await ctx.close();
+    }
     if(want('jour')) {
       console.log('\nJournée qui commence à 4 h');
       const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'Europe/Paris', serviceWorkers: 'block' });
