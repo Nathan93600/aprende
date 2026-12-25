@@ -627,6 +627,18 @@ const AUDIT = (min) => {
         return o;
       });
       ok('écoute et production : une expression en deux écritures n\'est demandée qu\'une fois', !r.twin && r.wait === 0 && r.kept && r.alone && !r.dbl && r.news === 0, JSON.stringify(r));
+      const r2 = await p.evaluate(() => {
+        const d = srsLoad(), o = {}, hid = k => d[k] ? srsHidden(k, d[k], d) : 'absente';
+        o.slash = [hid('es:despertar / despertarse'), hid('es:despertar'), hid('es:despertarse'), hid('es:hoy / hoy en día'), hid('es:hoy'), hid('en:stomach / belly'), hid('en:hold on / up / back / out')];
+        // toute carte double masquée laisse au moins une carte visible pour le même mot
+        o.lost = Object.keys(d).filter(k => srsHidden(k, d[k], d)).filter(k => { const t = srsTwinOf(k, d[k].lang, k.slice(3)); return srsHidden(t, d[t], d); });
+        // écoute : jamais la même phrase pour deux cartes, et la phrase contient le mot quand une telle phrase existe
+        const by = {}; Object.keys(d).filter(k => k.startsWith('en:') && !srsHidden(k, d[k], d)).forEach(k => { const x = xcListen('en', srsGetCardData('en', k.slice(3))); if(x) (by[x.text] = by[x.text] || []).push(k.slice(3)); });
+        o.same = Object.entries(by).filter(e => e[1].length > 1); o.squat = xcListen('en', srsGetCardData('en', 'to squat')).text;
+        return o;
+      });
+      ok('cartes doubles « a / b » : masquées si chaque mot a sa carte, aucun mot perdu', JSON.stringify(r2.slash) === JSON.stringify([true, false, false, false, true, false, false]) && r2.lost.length === 0, JSON.stringify(r2));
+      ok('écoute : une phrase différente par carte, avec le mot dedans', r2.same.length === 0 && /squat/.test(r2.squat), JSON.stringify(r2));
       ok('une carte masquée n\'est comptée « à faire » nulle part', r.count && r.main && p.errs.length === 0, JSON.stringify(r) + p.errs.join(' | '));
       await p.close();
     }
@@ -1180,7 +1192,7 @@ const AUDIT = (min) => {
         const q = srsBuildQueue('en').map(e => e.key), hid = Object.keys(d).filter(k => { const t = srsTwinOf(k, d[k].lang, k.split(':').slice(1).join(':')); return t && d[t]; });
         return { main: q.includes(M), twin: q.includes(T), kept: !!d[T], hid };
       });
-      ok('carte jumelle : seule la carte principale est proposée, rien n\'est supprimé', tw.main && !tw.twin && tw.kept && tw.hid.length < 15, JSON.stringify(tw));
+      ok('carte jumelle : seule la carte principale est proposée, rien n\'est supprimé', tw.main && !tw.twin && tw.kept && tw.hid.filter(k => !k.includes(' / ')).length < 15 && tw.hid.length < 60, JSON.stringify(tw));
       ok('les expressions ne bloquent plus les nouvelles cartes (familles = mots seuls)', q.newC >= 15 && q.fams[0] !== q.fams[1] && q.fams[2] === q.fams[3], JSON.stringify(q));
       ok('aucune erreur JavaScript', p.errs.length === 0, p.errs.join(' | '));
       await p.close();

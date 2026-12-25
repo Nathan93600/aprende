@@ -262,7 +262,7 @@ Bouton « 📝 Test de niveau » dans le widget C1 (tant qu'aucun test n'a été
 
 ## Cartes jumelles
 
-Quand une expression existe sous deux écritures (« get hold of sb » / « to get hold of sb »), seule la carte principale sort en révision (`srsTwinOf` dans js/stats.js). La jumelle garde ses données. Les paires trop différentes pour être repérées seules sont dans `SRS_TWINS`.
+Quand une expression existe sous deux écritures (« get hold of sb » / « to get hold of sb »), seule la carte principale sort en révision (`srsTwinOf` dans js/stats.js). La jumelle garde ses données. Les paires trop différentes pour être repérées seules sont dans `SRS_TWINS`. Même règle pour les cartes d'écoute et de production (`xcHidden`), et pour les cartes doubles « a / b » (*despertar / despertarse*) quand chaque mot a déjà sa carte (`srsSlashMain`). Une carte masquée n'est comptée « à faire » nulle part (`srsDueCount`).
 
 ## Filtre par type et « Autre carte » (Réviser)
 

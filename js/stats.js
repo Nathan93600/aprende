@@ -415,10 +415,23 @@ function srsRecallNow(e, now) {
 // ── Cartes jumelles ──
 // Une même expression peut exister sous deux écritures (« get hold of sb » dans le journal, « to get hold of sb »
 // dans le paquet). Seule la carte principale est proposée ; la jumelle garde ses données mais ne sort plus.
-const SRS_TWINS = { 'es:barriga': 'es:la barriga', 'en:bestow': 'en:to bestow' };   // jumelles d'écriture trop différente pour être repérées seules
-let _srsTwinCache = {};
+const SRS_TWINS = {   // jumelles d'écriture trop différente pour être repérées seules
+  'es:barriga': 'es:la barriga', 'en:bestow': 'en:to bestow',
+  'es:hoy': 'es:hoy / hoy en día', 'es:hoy en día': 'es:hoy / hoy en día',   // ici c'est la carte double qui est déjà apprise
+};
+let _srsTwinCache = {}, _srsLow = null;
+// Carte double « a / b » (despertar / despertarse) : masquée si chaque mot a déjà sa carte.
+// En lingala « kotanga / tangi » (infinitif / radical) : masquée si l'infinitif a la sienne.
+function srsSlashMain(lang, word) {
+  const parts = word.split(' / ').map(s => s.trim().toLowerCase()); if(parts.length < 2) return null;
+  const data = srsLoad(), keys = Object.keys(data);
+  if(!_srsLow || _srsLow.n !== keys.length) { _srsLow = { n: keys.length, m: new Map() }; keys.forEach(k => { const l = k.toLowerCase(); if(!_srsLow.m.has(l)) _srsLow.m.set(l, k); }); }
+  const own = parts.map(p => _srsLow.m.get(lang + ':' + p)), ok = lang === 'ln' && /^ko/.test(parts[0]) ? own[0] : own.every(Boolean) && own[0];
+  return ok && !own.some(k => k && SRS_TWINS[k]) ? ok : null;
+}
 function srsTwinOf(key, lang, word) {
   if(!(key in _srsTwinCache)) {
+    if(word.includes(' / ') && !SRS_TWINS[key]) { const m = srsSlashMain(lang, word); if(m) _srsTwinCache[key] = m; return m; }   // dépend des cartes présentes : seul un « oui » est gardé
     let main = SRS_TWINS[key] || null;
     if(!main) { const g = srsGetCardData(lang, word); if(g && g[lang] && g[lang] !== word) main = srsKey(lang, g[lang]); }
     _srsTwinCache[key] = main;

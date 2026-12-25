@@ -34,8 +34,13 @@ function xcListen(lang, data) {
   const m = (typeof AUDIO_MAP !== 'undefined' && AUDIO_MAP[lang]) || null; if(!m) return null;
   const has = t => typeof t === 'string' && t && !!m[t.replace(/\(.*?\)/g, '').trim()];
   let ex = '', fr = '';
+  if(lang === 'en') {
+    // « say » illustre souvent l'équivalent C1, pas le mot : on préfère la phrase qui contient le mot lui-même
+    const list = [data.say, typeof PRON_DATA !== 'undefined' && PRON_DATA[data.en] ? PRON_DATA[data.en][0] : '', (xcSentence('en', data.en, data) || {}).text].filter(has);
+    const t = list.find(x => xcFindInSentence(data.en, x)) || list[0];
+    if(t) return { text: t, fr: '' };
+  }
   if(lang === 'es') { const e = (typeof ES_EXAMPLES !== 'undefined' && ES_EXAMPLES[data.es]) || null; if(e) { ex = e[0]; fr = e[1] || ''; } }
-  else if(lang === 'en') ex = data.say || (typeof PRON_DATA !== 'undefined' && PRON_DATA[data.en] ? PRON_DATA[data.en][0] : '');
   if(has(ex)) return { text: ex, fr };
   if(has(data[lang])) return { text: data[lang], fr: data.fr || '' };
   return null;
@@ -57,7 +62,7 @@ function xcSentence(lang, word, data) {
 function xcFindInSentence(word, text) {
   const base = String(word).replace(/\(.*?\)/g, '').split(/\s+\/\s+/)[0].replace(/^(to|the|a|an|el|la|los|las|un|una)\s+/i, '').trim();
   if(!base || !text) return null;
-  const esc = base.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
+  const esc = base.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/i[sz](e|ed|ing)\b/gi, 'i[sz]$1').replace(/\s+/g, '\\s+');   // cauterise = cauterize
   const m = new RegExp('(^|[^\\p{L}])(' + esc + '(?:s|es|ed|d|ing|ly)?)(?=$|[^\\p{L}])', 'iu').exec(text);
   return m ? { found: m[2], at: m.index + m[1].length } : null;
 }
