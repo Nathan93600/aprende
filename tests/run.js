@@ -607,6 +607,29 @@ const AUDIT = (min) => {
       ok('chaque doublon connu ne sort qu\'une fois, chaque vraie paire garde ses deux cartes', wrong.length === 0 && r.length > 5, JSON.stringify(wrong));
       await p.close();
     }
+    if(want('jumelles')) {
+      const p = await open(browser, base);
+      const r = await p.evaluate(() => {
+        const o = {}, day = 864e5, now = Date.now(), d = srsLoad(), M = 'en:to ship [sb]', T = 'en:to ship sb', F = 'en:fathom', FM = 'en:fathom [sth]';
+        const known = due => ({ lang: 'en', reps: 5, st: 'review', interval: 40, s: 40, d: 5, lr: now - 20 * day, due, step: null });
+        for(const k in d) if(d[k].reps) d[k].due = now + 90 * day; for(const k of [M, T, F, FM]) Object.assign(d[k] = d[k] || {}, known(now + 20 * day), { word: k.slice(3) }); srsSave(d);
+        localStorage.setItem('srs_revlog', '[]'); srsRevlogInvalidateCache(); ['prod', 'ecoute'].forEach(k => { localStorage.removeItem('xc_' + k + '_per_day_en'); localStorage.setItem('xc_' + k + '_per_day_en', '4'); });
+        const x = due => ({ ...xcNewRec('ecoute:en:a'), reps: 3, st: 'review', interval: 9, s: 9, d: 5, lr: now - 10 * day, due });
+        const ks = q => [...q.reviews, ...q.learnNow, ...q.learnLater, ...q.news].map(e => e.key);
+        // cas du 25/12 : l'écoute de la jumelle est due, celle de la principale a été vue il y a 3 jours
+        xcSave({ ['ecoute:' + T]: x(now - day), ['ecoute:' + M]: x(now + 30 * day), ['ecoute:' + F]: x(now - day) });
+        const q = xcQueue('en', now); o.twin = ks(q).includes('ecoute:' + T); o.wait = q.waiting; o.kept = !!xcLoad()['ecoute:' + T];
+        // jumelle seule (fathom) : elle continue, et la principale n'est pas ajoutée en double
+        o.alone = q.reviews.some(e => e.key === 'ecoute:' + F); o.dbl = ks(q).includes('ecoute:' + FM); o.news = q.news.filter(e => xcBase('en', e.word) !== e.word).length;
+        // une jumelle dont la date est passée n'est comptée nulle part
+        const n0 = [srsDueCount('en'), rrTodo('en').due, c1EnStats().due]; d[T].due = now - 5 * day; srsSave(d); o.count = JSON.stringify([srsDueCount('en'), rrTodo('en').due, c1EnStats().due]) === JSON.stringify(n0);
+        d[M].due = now - 5 * day; srsSave(d); o.main = srsDueCount('en') === n0[0] + 1; updateSRSDueBadges(); updateSidebarBadges();
+        return o;
+      });
+      ok('écoute et production : une expression en deux écritures n\'est demandée qu\'une fois', !r.twin && r.wait === 0 && r.kept && r.alone && !r.dbl && r.news === 0, JSON.stringify(r));
+      ok('une carte masquée n\'est comptée « à faire » nulle part', r.count && r.main && p.errs.length === 0, JSON.stringify(r) + p.errs.join(' | '));
+      await p.close();
+    }
     if(want('bloque')) {
       console.log('\nCartes qui bloquent : pause et atelier');
       const p = await open(browser, base);

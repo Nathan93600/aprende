@@ -14,7 +14,7 @@ function rrTodo(lang) {
   const pref = lang + ':', isLang = k => k.startsWith(pref) || (lang === 'es' && k.startsWith('conj:')) || (lang === 'en' && k.startsWith('gram:'));
   let due = 0, news = 0, overdue = 0;
   for(const k in data) {
-    const c = data[k]; if(!c || c.lang !== lang) continue;
+    const c = data[k]; if(!c || c.lang !== lang || srsHidden(k, c, data)) continue;
     if(!c.reps) news++;
     else if(srsIsIntraday(c) ? c.due <= Date.now() : srsIsDue(c)) { due++; if(!srsIsIntraday(c) && c.due < start) overdue++; }
   }

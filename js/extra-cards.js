@@ -87,33 +87,39 @@ function xcEntry(key, rec, now) {
 }
 function xcEntryByKey(key) { if(!xcIsKey(key)) return null; const p = xcParse(key); if(!XC[p.kind]) return null; return xcEntry(key, xcLoad()[key], Date.now()); }
 
+// Écriture principale d'un mot (« to ship sb » → « to ship [sb] ») : les cartes en plus suivent la même règle que les cartes de base
+function xcBase(lang, word) { const k = srsKey(lang, word), t = srsTwinOf(k, lang, word); return t && srsLoad()[t] ? t.slice(lang.length + 1) : word; }
+// Carte en plus masquée : l'écriture principale a déjà la même carte. Si elle ne l'a pas, celle-ci continue seule.
+function xcHidden(key) { const p = xcParse(key), b = xcBase(p.lang, p.word); if(b === p.word) return false; const m = xcLoad()[xcKey(p.kind, p.lang, b)]; return !!(m && m.reps); }
+
 // Cartes en plus à mêler à la file de Réviser
 function xcQueue(lang, now) {
   const out = { learnNow: [], learnLater: [], reviews: [], news: [], waiting: 0 };
   const kinds = Object.keys(XC).filter(k => XC[k].langs.includes(lang)); if(!kinds.length) return out;
   const store = xcLoad(), data = srsLoad(), start = srsStartOfToday(), end = dayAdd(start, 1);
-  const seen = {}, intro = {}, used = new Set();
+  const seen = {}, intro = {}, used = new Set(), base = w => xcBase(lang, w);
   srsRevlogLoad().forEach(r => {
     if(r[1] < start || !xcIsKey(r[0])) return;
     const p = xcParse(r[0]); if(p.lang !== lang) return;
     if(r[3] === 0) { (intro[p.kind] = intro[p.kind] || new Set()).add(r[0]); (seen[p.kind] = seen[p.kind] || new Set()).add(r[0]); }
     else if(r[3] === 2) (seen[p.kind] = seen[p.kind] || new Set()).add(r[0]);
-    used.add(p.word);
+    used.add(base(p.word));
   });
   // la carte de base est-elle « occupée » aujourd'hui (pas encore sue, à revoir ou déjà revue) ?
   const busy = word => { const c = data[srsKey(lang, word)]; return !c || !c.reps || srsIsIntraday(c) || c.due < end || (c.lr || 0) >= start; };
   for(const kind of kinds) {
-    const cap = xcPerDay(kind, lang), due = [];
+    const cap = xcPerDay(kind, lang), due = [], have = new Set();
     for(const k in store) {
       const p = xcParse(k); if(p.kind !== kind || p.lang !== lang) continue;
-      const e = xcEntry(k, store[k], now); if(!e.reps) continue;
-      if(srsIsIntraday(e)) { (e.due <= now ? out.learnNow : out.learnLater).push(e); used.add(p.word); }
+      const e = xcEntry(k, store[k], now); if(!e.reps || xcHidden(k)) continue;
+      have.add(base(p.word));
+      if(srsIsIntraday(e)) { (e.due <= now ? out.learnNow : out.learnLater).push(e); used.add(base(p.word)); }
       else if(srsIsDue(e)) due.push(e);
     }
     if(cap <= 0) continue;
     let room = Math.max(0, cap - (seen[kind] ? seen[kind].size : 0));
     due.sort((a, b) => a.due - b.due);
-    for(const e of due) { if(room <= 0 || used.has(e.word) || busy(e.word)) { out.waiting++; continue; } out.reviews.push(e); used.add(e.word); room--; }
+    for(const e of due) { const w = base(e.word); if(room <= 0 || used.has(w) || busy(w)) { out.waiting++; continue; } out.reviews.push(e); used.add(w); room--; }
     let nNew = Math.min(room, Math.max(0, XC_NEW_MAX - (intro[kind] ? intro[kind].size : 0)));
     if(nNew <= 0) continue;
     // nouveaux : les mots les mieux connus d'abord
@@ -121,7 +127,7 @@ function xcQueue(lang, now) {
     for(const k in data) {
       if(!k.startsWith(lang + ':')) continue;
       const c = data[k]; if(!c.reps || (c.interval || 0) < XC[kind].minIv) continue;
-      const word = k.slice(lang.length + 1); if(store[xcKey(kind, lang, word)] || used.has(word) || busy(word)) continue;
+      const word = k.slice(lang.length + 1); if(have.has(word) || base(word) !== word || used.has(word) || busy(word)) continue;
       cands.push([c.interval || 0, word]);
     }
     cands.sort((a, b) => b[0] - a[0] || (a[1] < b[1] ? -1 : 1));

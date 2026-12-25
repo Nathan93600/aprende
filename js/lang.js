@@ -31,15 +31,7 @@ function updateSidebarLang(lang) {
 
 // Update SRS due badges in the sidebar (called by updateSRSDueBadges)
 function updateSidebarBadges() {
-  const data = JSON.parse(localStorage.getItem('srs_data') || '{}');
-  const now = Date.now();
-  const todayEnd = new Date(); todayEnd.setHours(23,59,59,999);
-  const endMs = todayEnd.getTime();
-  const counts = { es: 0, ln: 0, en: 0 };
-  Object.values(data).forEach(c => {
-    if(counts[c.lang] === undefined || c.reps === 0) return;
-    if(c.due <= endMs) counts[c.lang]++;
-  });
+  const counts = { es: srsDueCount('es'), ln: srsDueCount('ln'), en: srsDueCount('en') };
   ['es','ln','en'].forEach(l => {
     const badge = document.getElementById('ds-badge-' + l);
     if(!badge) return;

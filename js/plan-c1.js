@@ -14,8 +14,8 @@ function c1EnStats() {
   try {
     const d = JSON.parse(localStorage.getItem('srs_data') || '{}');
     for(const k in d) { if(!k.startsWith('en:')) continue; const c = d[k];
-      if(c.reps > 0 && srsIsDue(c)) due++;
       if((c.interval || 0) >= 21) mature++; }
+    due = srsDueCount('en');
   } catch(e) {}
   return { due, mature, intro: (() => { try { return srsIntroducedToday('en'); } catch(e) { return 0; } })() };
 }

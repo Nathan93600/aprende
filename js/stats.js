@@ -66,7 +66,7 @@ function renderStats() {
   const dayKey = dayStart;
   const perDay = {};
   log.forEach(r => { const k = dayKey(r[1]); perDay[k] = (perDay[k] || 0) + 1; });
-  const dueNow = cards.filter(c => c.reps && c.due <= dayEnd()).length;
+  const dueNow = srsDueCount(lang);
   const studied = cards.length - cnt.new;
 
   // Chiffres clés
@@ -354,9 +354,9 @@ function srsSetSmoothCap(delta) { const v = Math.min(400, Math.max(0, srsSmoothC
 function srsForecast(lang, days) {
   days = days || 7; const sod = srsStartOfToday(), D = 864e5, out = new Array(days).fill(0);
   const put = due => { const i = Math.floor((due - sod) / D) - 1; if(i >= 0 && i < days) out[i]++; };
-  const data = srsLoad(); for(const k in data) { const c = data[k]; if(c && c.lang === lang && c.reps && c.due) put(c.due); }
-  try { if(typeof xcLoad === 'function') { const x = xcLoad(); for(const k in x) if(k.split(':')[1] === lang && x[k].reps && x[k].due) put(x[k].due); } } catch(e) {}
-  try { if(lang === 'es' && typeof conjLoad === 'function') { const c = conjLoad(); for(const k in c) if(c[k] && c[k].reps && c[k].due) put(c[k].due); } } catch(e) {}
+  const data = srsLoad(); for(const k in data) { const c = data[k]; if(c && c.lang === lang && c.reps && c.due && !srsHidden(k, c, data)) put(c.due); }
+  try { if(typeof xcLoad === 'function') { const x = xcLoad(); for(const k in x) if(k.split(':')[1] === lang && x[k].reps && x[k].due && !xcHidden(k)) put(x[k].due); } } catch(e) {}
+  try { if(lang === 'es' && typeof conjLoad === 'function') { const c = conjLoad(); for(const k in c) if(c[k] && c[k].reps && c[k].due && conjOpen(conjParse(k).tense)) put(c[k].due); } } catch(e) {}
   try { if(lang === 'en' && typeof gramLoad === 'function' && gramPerDay()) { const g = gramLoad(); for(const k in g) if(g[k] && g[k].reps && g[k].due) put(g[k].due); } } catch(e) {}
   return out;
 }
@@ -426,6 +426,15 @@ function srsTwinOf(key, lang, word) {
   return _srsTwinCache[key];
 }
 
+// Carte masquée : sa principale existe et sort à sa place. Ni proposée, ni comptée comme « à faire ».
+function srsHidden(key, c, data) { const t = srsTwinOf(key, c.lang, key.slice(key.indexOf(':') + 1)); return !!(t && (data || srsLoad())[t]); }
+// Nombre de cartes de mots à faire aujourd'hui : le même calcul pour tous les compteurs de l'appli
+function srsDueCount(lang) {
+  const data = srsLoad(), now = Date.now(); let n = 0;
+  for(const k in data) { const c = data[k]; if(c && c.lang === lang && c.reps && (srsIsIntraday(c) ? c.due <= now : srsIsDue(c)) && !srsHidden(k, c, data)) n++; }
+  return n;
+}
+
 // ── Construction de la file de la session ──
 function srsBuildQueue(lang, type) {
   const data = srsLoad(), now = Date.now(), filter = srsState.sessionFilter;
@@ -434,7 +443,7 @@ function srsBuildQueue(lang, type) {
     .map(([k, c]) => ({ ...srsEnsureFsrs({ ...c }, now), key: k, word: k.split(':').slice(1).join(':') }));
   const learnNow = [], learnLater = [], reviews = [], news = [];
   entries.forEach(e => {
-    if(!filter) { const tw = srsTwinOf(e.key, lang, e.word); if(tw && data[tw]) return; }   // la carte principale s'en charge
+    if(!filter && srsHidden(e.key, e, data)) return;   // la carte principale s'en charge
     if(!e.reps) news.push(e);
     else if(srsIsIntraday(e)) (e.due <= now ? learnNow : learnLater).push(e);
     else if(srsIsDue(e)) reviews.push(e);
@@ -606,7 +615,7 @@ function srsRefresh() {
     } else {
       const data = srsLoad(), now = Date.now(), filter = srsState.sessionFilter;
       const upcoming = Object.entries(data)
-        .filter(([k, c]) => c.lang === srsState.lang && c.due > now && c.reps > 0 && (!filter || filter.has(k)))
+        .filter(([k, c]) => c.lang === srsState.lang && c.due > now && c.reps > 0 && (filter ? filter.has(k) : !srsHidden(k, c, data)))
         .map(([k, c]) => c.due).sort((a, b) => a - b);
       const nextHint = upcoming.length > 0
         ? `⏰ Prochaine révision ${srsFormatDueDate(upcoming[0])} · <strong style="color:var(--accent2)">${upcoming.length}</strong> carte${upcoming.length > 1 ? 's' : ''} planifiée${upcoming.length > 1 ? 's' : ''}`

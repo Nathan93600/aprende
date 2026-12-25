@@ -446,13 +446,7 @@ function closeSRSCalendar() {
 
 // Update the SRS due badges shown on the language selector cards
 function updateSRSDueBadges() {
-  const data = srsLoad();
-  const now = Date.now();
-  const counts = { es: 0, ln: 0, en: 0 };
-  Object.values(data).forEach(c => {
-    if(!counts.hasOwnProperty(c.lang)) return;
-    if(c.due <= now && c.reps > 0) counts[c.lang]++;
-  });
+  const counts = { es: srsDueCount('es'), ln: srsDueCount('ln'), en: srsDueCount('en') };
   ['es','ln','en'].forEach(lang => {
     const badge = document.getElementById('srs-due-' + lang);
     if(!badge) return;
