@@ -411,8 +411,12 @@ function cmdComplet(args) {
   if(backup) {
     const j = JSON.parse(fs.readFileSync(backup, 'utf8')), pend = (j.data || j).pending_words || [];
     const listed = new Set(items.map(x => (x.srcLang || x.l) + ':' + norm(x.src)));
-    const missing = pend.filter(x => !listed.has(x.l + ':' + norm(x.w)));
-    missing.length ? missing.forEach(x => ko(`noté dans l'appli mais absent de la liste : ${x.l}: ${x.w}`)) : ok(`les ${pend.length} mots notés dans l'appli sont tous dans la liste`);
+    // mots d'un génère précédent, que l'appareil n'avait pas encore retirés de sa liste
+    const past = new Set(); fs.readdirSync(dir).filter(f => /^\d{4}-\d{2}-\d{2}\.txt$/.test(f) && f < path.basename(file)).forEach(f => parseListe(path.join(dir, f)).items.forEach(x => past.add((x.srcLang || x.l) + ':' + norm(x.src))));
+    const done = pend.filter(x => !listed.has(x.l + ':' + norm(x.w)) && past.has(x.l + ':' + norm(x.w)));
+    if(done.length) ok(`${done.length} mot(s) noté(s) dans l'appli déjà traité(s) à un génère précédent`);
+    const missing = pend.filter(x => !listed.has(x.l + ':' + norm(x.w)) && !past.has(x.l + ':' + norm(x.w)));
+    missing.length ? missing.forEach(x => ko(`noté dans l'appli mais absent de la liste : ${x.l}: ${x.w}`)) : ok(`les ${pend.length - done.length} nouveaux mots notés dans l'appli sont tous dans la liste`);
   } else wn('pas de sauvegarde donnée : impossible de vérifier que les mots notés dans l\'appli (« + mot ») sont tous dans la liste');
   // Rapports d'oral anglais : chacun a sa version idiomatique retravaillée avec les mots de l'appli
   if(backup) {

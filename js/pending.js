@@ -113,4 +113,8 @@ showScreen = function(id) {
   const fab = document.getElementById('pw-fab');
   if(fab) fab.classList.toggle('show', ['screen-path', 'home', 'home-en', 'home-ln'].includes(id));
 };
-document.addEventListener('DOMContentLoaded', () => { try { pwBadge(); } catch(e) {} });
+document.addEventListener('DOMContentLoaded', () => {
+  try { pwBadge(); } catch(e) {}
+  // les mots intégrés par le dernier génère quittent la liste (et son compteur) sans attendre qu'on l'ouvre
+  setTimeout(() => { try { pwClean(); } catch(e) {} }, 2500);
+});

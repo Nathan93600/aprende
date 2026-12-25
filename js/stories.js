@@ -189,6 +189,37 @@ const STORIES = {
     },
   ],
   en: [
+    { id: 'python-backyard', title: '🐍 Python in the Backyard', desc: 'Un python dans le jardin, une voisine qui n\'a peur de rien et une nuit sur les docks. Tes mots de la semaine.', level: 'C1',
+      chars: { Y: ['🧑', 'You'], Z: ['👩', 'Zoe'], R: ['🧔', 'Rico'] },
+      steps: [
+        { type: 'line', who: 'Z', text: 'Hey, what are you up to? I was winding down with a podcast and I heard you scream.', tr: 'Hé, tu fais quoi ? Je décompressais avec un podcast et je t\'ai entendu crier.' },
+        { type: 'choice', who: 'Y', prompt: 'Tu expliques ce qui se passe :', opts: [
+          { text: 'There\'s a python in the backyard. It\'s coiled around the barbecue.', tr: 'Il y a un python dans le jardin. Il est enroulé autour du barbecue.', best: true, note: 'In the backyard = dans le jardin de derrière. Coil around = s\'enrouler autour de.',
+            then: [{ type: 'line', who: 'Z', text: 'A python? Those things squeeze their prey to death. Where\'s your cat?', tr: 'Un python ? Ces bêtes étouffent leur proie. Il est où, ton chat ?' }] },
+          { text: 'There\'s a python on the backyard. It rolls around the barbecue.', tr: '(erreur) Il y a un python sur le jardin. Il se roule autour du barbecue.', ok: false, note: 'In the backyard. Et s\'enrouler autour = coil around.',
+            then: [{ type: 'line', who: 'Z', text: 'You mean it\'s coiled around the barbecue, in the backyard? Where\'s your cat?', tr: 'Tu veux dire qu\'il est enroulé autour du barbecue, dans le jardin ? Il est où, ton chat ?' }] },
+        ] },
+        { type: 'q', prompt: '« Coil around » veut dire…', opts: ['S\'enrouler autour de', 'Se cacher derrière', 'Ramper sous'], ans: 0 },
+        { type: 'line', who: 'R', text: 'Your cat\'s in the front yard, and he\'s gone feral. He clawed my arm!', tr: 'Ton chat est dans le jardin de devant, et il est devenu sauvage. Il m\'a griffé le bras !' },
+        { type: 'q', prompt: '« Feral » veut dire…', opts: ['Redevenu sauvage', 'Blessé', 'Affamé'], ans: 0 },
+        { type: 'line', who: 'R', text: 'Let\'s call animal control. It\'s a hassle, but nobody can catch a snake that big.', tr: 'Appelons la fourrière. C\'est la galère, mais personne ne peut attraper un serpent aussi gros.' },
+        { type: 'choice', who: 'Y', prompt: 'Tu relèves le défi :', opts: [
+          { text: 'You think I can\'t? Watch me.', tr: 'Tu crois que je ne peux pas ? Tu vas voir.', best: true, note: 'Watch me! = le défi. Look me n\'existe pas.',
+            then: [{ type: 'line', who: 'Z', text: 'You\'re shaking. Move over, I grew up in Florida.', tr: 'Tu trembles. Pousse-toi, j\'ai grandi en Floride.' }] },
+          { text: 'You think I can\'t? Look me.', tr: '(erreur) Tu crois que je ne peux pas ? Regarde-moi.', ok: false, note: 'Look prend at (look at me). Pour défier : watch me.',
+            then: [{ type: 'line', who: 'Z', text: 'You mean "watch me"? Move over, I grew up in Florida.', tr: 'Tu veux dire « watch me » ? Pousse-toi, j\'ai grandi en Floride.' }] },
+        ] },
+        { type: 'line', who: 'R', text: 'She just sashayed past the snake like it was nothing. She sort of danced with it.', tr: 'Elle est passée devant le serpent en se déhanchant, comme si de rien n\'était. Elle a comme dansé avec lui.' },
+        { type: 'q', prompt: '« Sashay » veut dire…', opts: ['Marcher en se déhanchant', 'Courir sans regarder', 'Marcher sur la pointe des pieds'], ans: 0 },
+        { type: 'line', who: 'Z', text: 'You guys were screaming, but I shut it out. Now, where do we put him? Not in the dumpster.', tr: 'Vous criiez, mais j\'en ai fait abstraction. Bon, on le met où ? Pas dans la benne.' },
+        { type: 'choice', who: 'Y', prompt: 'Tu proposes un endroit :', opts: [
+          { text: 'My cousin works at the dockyard. They have a cage for animals off the boats.', tr: 'Mon cousin travaille au chantier naval. Ils ont une cage pour les animaux qui arrivent par bateau.', best: true, note: 'At the dockyard = au chantier naval, sur les docks.',
+            then: [{ type: 'line', who: 'R', text: 'Deal. And after that, I\'ll make you a delectable dinner. No snake, I promise.', tr: 'Ça marche. Et après, je vous fais un dîner exquis. Sans serpent, promis.' }] },
+          { text: 'It depends of you.', tr: '(erreur) Ça dépend de toi.', ok: false, note: 'C\'est toi qui vois = it\'s up to you. Et depend prend on.',
+            then: [{ type: 'line', who: 'Z', text: 'It\'s up to me? Fine, the dockyard. And Rico cooks us a delectable dinner.', tr: 'C\'est moi qui décide ? OK, le chantier naval. Et Rico nous fait un dîner exquis.' }] },
+        ] },
+        { type: 'q', prompt: '« Shut it out » veut dire…', opts: ['En faire abstraction', 'Le mettre dehors', 'L\'éteindre'], ans: 0 },
+      ] },
     { id: 'heatwave-getaway', title: '🛻 The Heatwave Getaway', desc: 'Une voiture à voler sans clé, un butin à planquer et une canicule. Le vocabulaire de GTA VI.', level: 'C1',
       chars: { Y: ['🧑', 'You'], N: ['👩', 'Nina'], M: ['🧔', 'Marco'] },
       steps: [

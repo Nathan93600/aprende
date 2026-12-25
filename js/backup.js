@@ -47,7 +47,7 @@ function buildProgressExport() {
     badges_earned: crsJ('badges_earned', []),
     stories_done: crsJ('stories_done', []),
     ct_stars: crsJ('ct_stars', {}),
-    pending_words: pwLoad(),
+    pending_words: (pwClean(), pwLoad()),   // sans les mots déjà intégrés
     srs_algo: 'fsrs6',
     crs_prog: JSON.parse(localStorage.getItem('crs_prog') || '{}'),
     crs_added: JSON.parse(localStorage.getItem('crs_added') || '{}'),

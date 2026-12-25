@@ -72,7 +72,8 @@ const GENERE_TRAITES = {
   "when Rockstar Games ports the game to PC": "! même carte que « to port a game (to PC) »",
   "the game has been out for a month": "! même règle que « has been out for more than two weeks », déjà dans l'appli",
   "playing right now on an unofficial port": "on an unofficial port",
-  "hand over the rent": "! déjà dans l'appli (hand over, unité « Phrasal verbs of the week »)"
+  "hand over the rent": "! déjà dans l'appli (hand over, unité « Phrasal verbs of the week »)",
+  "winding down": "wind down"
  },
  "ln": {
   "landa": "! déjà dans le deck (impératif : landa)"

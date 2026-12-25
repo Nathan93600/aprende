@@ -585,6 +585,7 @@ const AUDIT = (min) => {
         const file = new File([JSON.stringify(buildProgressExport())], 'aprende-progres.json');
         // autre état sur l'appareil, déjà en mémoire, puis restauration
         const e = srsLoad(); Object.assign(e[K], { reps: 1, interval: 1, pzN: 0 }); srsSave(e); srsRevlogSave([]); gramSave({}); localStorage.setItem('gram_per_day', '0'); localStorage.removeItem('conj_stage');
+        localStorage.setItem('pending_words', JSON.stringify([{ w: 'dumpster', l: 'en', t: 1 }, { w: 'zzz inconnu', l: 'en', t: 2 }])); o.pend = buildProgressExport().pending_words.map(x => x.w).join();
         importProgress(file); await wait(900);
         const look = () => ({ iv: srsLoad()[K].interval, pzN: srsLoad()[K].pzN, disk: JSON.parse(localStorage.getItem('srs_data'))[K].interval, log: srsRevlogLoad().length, gram: (gramLoad()['gram:past_ago|0'] || {}).p, pd: gramPerDay(), act: conjActive().join() });
         o.a = look(); openSRS('en'); srsState.typeFilter = null; srsRefresh();
@@ -594,6 +595,7 @@ const AUDIT = (min) => {
       });
       const want1 = { iv: 33, pzN: 2, disk: 33, log: 1, gram: 1, pd: 6, act: 'preterito,perfecto' };
       ok('la restauration remet cartes, historique, grammaire et étapes', JSON.stringify(r.a) === JSON.stringify(want1), JSON.stringify(r));
+      ok('mots en attente : ceux déjà intégrés quittent la liste à la sauvegarde', r.pend === 'zzz inconnu', JSON.stringify(r));
       ok('réviser après une restauration ne ramène pas l\'ancien état', JSON.stringify(r.b) === JSON.stringify({ ...want1, log: 2 }) && p.errs.length === 0, JSON.stringify(r) + p.errs.join(' | '));
       await p.close();
     }

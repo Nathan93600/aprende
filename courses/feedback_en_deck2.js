@@ -9786,3 +9786,398 @@ Object.assign(CRS_FB.en, {
   "tip": "🇬🇧 The box = la télé. 🇺🇸 on TV. Box set = coffret de série."
  }
 });
+
+// ── Génère du 25/12/2026 ──
+Object.assign(CRS_FB.en, {
+ "front yard": {
+  "alt": [
+   [
+    "lawn",
+    "la pelouse"
+   ],
+   [
+    "front garden",
+    "🇬🇧"
+   ],
+   [
+    "driveway",
+    "l'allée du garage"
+   ]
+  ],
+  "err": [
+   [
+    "*front garden (aux US)",
+    "En 🇺🇸, le jardin d'une maison = yard. Garden = là où on fait pousser des plantes."
+   ]
+  ],
+  "tip": "🇺🇸 front yard, 🇬🇧 front garden. Yard = aussi une unité : 91 cm."
+ },
+ "backyard": {
+  "alt": [
+   [
+    "yard",
+    "le jardin en général"
+   ],
+   [
+    "patio",
+    "terrasse"
+   ],
+   [
+    "back garden",
+    "🇬🇧"
+   ]
+  ],
+  "err": [
+   [
+    "*back garden (aux US)",
+    "🇺🇸 backyard, en un seul mot."
+   ]
+  ],
+  "tip": "🇺🇸 In your own backyard = tout près de chez toi. NIMBY = not in my backyard."
+ },
+ "dumpster": {
+  "alt": [
+   [
+    "trash can",
+    "poubelle"
+   ],
+   [
+    "skip",
+    "🇬🇧 benne"
+   ],
+   [
+    "dumpster fire",
+    "un fiasco total"
+   ]
+  ],
+  "err": [
+   [
+    "*a big trash",
+    "Trash = les ordures (indénombrable). Le conteneur = a dumpster."
+   ]
+  ],
+  "tip": "🇺🇸 Vient de dump = jeter, décharger. That project was a dumpster fire = un désastre."
+ },
+ "dockyard": {
+  "alt": [
+   [
+    "shipyard",
+    "chantier naval, plus courant 🇺🇸"
+   ],
+   [
+    "docks",
+    "les quais, le port"
+   ],
+   [
+    "warehouse",
+    "entrepôt"
+   ]
+  ],
+  "err": [
+   [
+    "*the port (le quai)",
+    "Port = le port, la ville portuaire. Le quai où on décharge = the dock."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Dock = quai ; to dock = accoster. Dockworker = docker."
+ },
+ "hassle": {
+  "alt": [
+   [
+    "pain",
+    "a pain in the neck = une plaie"
+   ],
+   [
+    "hassle-free",
+    "sans prise de tête"
+   ],
+   [
+    "bother sb",
+    "embêter qqn"
+   ]
+  ],
+  "err": [
+   [
+    "*it's a galley",
+    "Galère (ennui) = a hassle. Galley = la cuisine d'un bateau."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Nom : it's a hassle. Verbe : stop hassling me = lâche-moi."
+ },
+ "sashay": {
+  "alt": [
+   [
+    "strut",
+    "se pavaner"
+   ],
+   [
+    "swagger",
+    "rouler des mécaniques"
+   ],
+   [
+    "saunter",
+    "marcher nonchalamment"
+   ]
+  ],
+  "err": [
+   [
+    "*sachet (à l'oral)",
+    "Même son en 🇺🇸 ! Sachet = petit sac parfumé, sashay = se déhancher."
+   ]
+  ],
+  "tip": "🇺🇸 Vient du français « chassé », le pas de danse. Sashay in / out / past."
+ },
+ "delectable": {
+  "alt": [
+   [
+    "delicious",
+    "courant"
+   ],
+   [
+    "mouthwatering",
+    "appétissant"
+   ],
+   [
+    "tasty",
+    "bon, savoureux"
+   ]
+  ],
+  "err": [
+   [
+    "*delightable",
+    "Delightful = charmant. Pour le goût : delectable."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Plus soutenu que delicious, souvent un peu ironique."
+ },
+ "watch me": {
+  "alt": [
+   [
+    "just you wait",
+    "attends un peu"
+   ],
+   [
+    "try me",
+    "vas-y, teste-moi"
+   ],
+   [
+    "I'll show you",
+    "je vais te montrer"
+   ]
+  ],
+  "err": [
+   [
+    "*look me",
+    "Look prend at : look at me. Le défi se dit watch me."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 You can't leave! – Watch me. Attention, prononcé calmement, c'est une provocation."
+ },
+ "coochie": {
+  "alt": [
+   [
+    "private parts",
+    "parties intimes, neutre"
+   ],
+   [
+    "vagina",
+    "terme médical"
+   ],
+   [
+    "hoochie",
+    "≠ femme jugée vulgaire, péjoratif"
+   ]
+  ],
+  "err": [
+   [
+    "*coochie (au travail)",
+    "Vulgaire : à comprendre dans les chansons et les jeux, à ne pas utiliser en contexte pro."
+   ]
+  ],
+  "tip": "🇺🇸 Argot du rap et du Sud. À reconnaître plus qu'à employer."
+ },
+ "claw": {
+  "alt": [
+   [
+    "scratch",
+    "gratter, égratigner"
+   ],
+   [
+    "paw",
+    "la patte"
+   ],
+   [
+    "claw machine",
+    "machine à pince"
+   ]
+  ],
+  "err": [
+   [
+    "*the nails of the cat",
+    "Nails = ongles (humains). Un chat a des claws."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Claw your way back = remonter la pente à la force des griffes."
+ },
+ "feral": {
+  "alt": [
+   [
+    "wild",
+    "sauvage de naissance"
+   ],
+   [
+    "stray",
+    "errant, mais habitué aux humains"
+   ],
+   [
+    "go feral",
+    "devenir fou d'excitation, argot"
+   ]
+  ],
+  "err": [
+   [
+    "*a ferocious cat",
+    "Ferocious = féroce. Un chat domestique redevenu sauvage = a feral cat."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Wild = né sauvage, stray = perdu, feral = redevenu sauvage."
+ },
+ "coil around": {
+  "alt": [
+   [
+    "wrap around",
+    "entourer"
+   ],
+   [
+    "wind around",
+    "s'enrouler (WYND)"
+   ],
+   [
+    "coiled up",
+    "enroulé sur soi-même"
+   ]
+  ],
+  "err": [
+   [
+    "*roll around",
+    "Roll around = se rouler par terre. S'enrouler autour = coil / wrap around."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 A coil = une spirale, un rouleau. Coiled up = tendu, prêt à bondir ; curled up = pelotonné."
+ },
+ "squeeze sth to death": {
+  "alt": [
+   [
+    "choke",
+    "étrangler, s'étouffer"
+   ],
+   [
+    "squeeze through",
+    "se faufiler"
+   ],
+   [
+    "bored to death",
+    "mort d'ennui, même modèle"
+   ]
+  ],
+  "err": [
+   [
+    "*squeeze until the death",
+    "Le modèle est fixe : verbe + to death, sans the."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 … to death sert aussi à exagérer : scared to death, bored to death, love you to death."
+ },
+ "shut sth out": {
+  "alt": [
+   [
+    "block it out",
+    "le plus courant"
+   ],
+   [
+    "tune out",
+    "ne plus écouter"
+   ],
+   [
+    "shut me out",
+    "me tenir à l'écart (personne)"
+   ]
+  ],
+  "err": [
+   [
+    "*shut out it",
+    "Pronom au milieu : shut it out."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Shut → shut → shut. A shutout (sport 🇺🇸) = l'adversaire n'a marqué aucun point."
+ },
+ "be up to": {
+  "alt": [
+   [
+    "What are you up to?",
+    "Tu fais quoi ?"
+   ],
+   [
+    "it's up to you",
+    "c'est toi qui décides"
+   ],
+   [
+    "up to 20 people",
+    "jusqu'à 20 personnes"
+   ]
+  ],
+  "err": [
+   [
+    "*it depends of you",
+    "C'est toi qui vois = it's up to you. Et depend prend ON."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Quatre sens : faire (what are you up to?), mijoter, être à la hauteur (up to the job), dépendre de (up to you)."
+ },
+ "wind down": {
+  "alt": [
+   [
+    "unwind",
+    "se détendre"
+   ],
+   [
+    "wrap up",
+    "conclure"
+   ],
+   [
+    "the party's winding down",
+    "la fête touche à sa fin"
+   ]
+  ],
+  "err": [
+   [
+    "*wind (comme le vent)",
+    "Ici wind = WYND (remonter une montre), pas WIND (le vent)."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Wind → wound → wound (WOWND). Work is winding down = le travail ralentit."
+ },
+ "sort of": {
+  "alt": [
+   [
+    "kind of",
+    "pareil, plus courant 🇺🇸"
+   ],
+   [
+    "sorta",
+    "graphie orale"
+   ],
+   [
+    "more or less",
+    "plus ou moins"
+   ]
+  ],
+  "err": [
+   [
+    "*it flew sort of",
+    "Sort of se met avant le verbe ou l'adjectif : it sort of flew."
+   ]
+  ],
+  "tip": "🇬🇧 sort of, 🇺🇸 surtout kind of. Se dit SOR-duh. Sort of. (seul) = Un peu."
+ }
+});

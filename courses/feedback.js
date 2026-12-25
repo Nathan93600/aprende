@@ -7,13 +7,13 @@
 // Rempli à chaque « génère » du vendredi pour les mots de la semaine.
 // Le mot de la semaine, affiché dans le bilan. Réécrit à chaque « génère ».
 const CRS_WEEK = {
-  date: "18/12/2026",
+  date: "25/12/2026",
   notes: [
-    "Anglais : 1 007 révisions et 121 nouvelles cartes, en 2 h. Tu retiens 87 % des cartes révisées (85 % la semaine d'avant) : la pente remonte, garde ce rythme. 341 mots acquis (21 jours et plus) ; il en faut environ 690 fin janvier, donc ne baisse pas les nouvelles cartes.",
-    "Espagnol stable à 79 % (78 % avant), 5 nouvelles cartes et seulement 9 en retard. La conjugaison chute à 43 % (63 % avant) : ser au conditionnel et au subjonctif imparfait (seria, fuera) reviennent le plus. 10 minutes de conjugaison par jour suffiraient.",
-    "Les plus ratés (Encore) : etched (11 fois), wrench et laid out (7), battered, cramped et nurtured (6). Etched = gravé (etched in my memory) ; laid out = disposé, étalé (lay → laid).",
-    "Test de niveau : vocabulaire B1 validé, mais 5 sur 8 aux niveaux B2, C1 et C2 : tu reconnais des mots C2, il manque surtout des B2 courants (thorough, scarce, outcome). Grammaire : 2 sur 6 au B1 (have been vs went, will stay vs would stay, where I lived, used to + -ing). Ce sont les bases à verrouiller avant les inversions C1. Passe la partie orale quand tu peux.",
-    "Oral : 3 rapports, tous B2. À l'oral, les S finaux (sessionZ, kilogramZ), le TH de three (pas free), won't au lieu de will don't, et for + durée (for a month, pas since). Nouveau : 61 mots anglais en 6 unités (tes 3 rapports, GTA VI, loyer et ménage, chaleur et chaos), une unité d'espagnol, l'histoire « The Heatwave Getaway » et les versions idiomatiques de tes 3 rapports."
+    "Anglais : 906 révisions en 83 minutes, et tu retiens 91 % des cartes révisées (87 % la semaine d'avant) : ta meilleure semaine récente. 447 mots acquis, soit 106 de plus en une semaine ; il en faut environ 690 fin janvier, tu es dans les temps. 50 jours de série, bravo.",
+    "Nouvelles cartes : 69 seulement (121 la semaine d'avant), à cause d'un bug qui en bloquait beaucoup, corrigé cette nuit. Tu peux reprendre 20 par jour.",
+    "Espagnol et conjugaison : aucune révision cette semaine, et 149 cartes sont en retard (36 en lingala). Reprends avec 10 minutes par jour ; la conjugaison ne te demande plus que deux temps à la fois, présent et prétérit.",
+    "Les plus ratés (Encore) : dial (14 fois), slim jim (10), come apart (8), rampant (7), turmoil (6). Dial = la molette ou composer un numéro ; rampant = qui sévit partout, rien à voir avec ramper. S'ils rebloquent, ils font une pause et reviennent avec une autre phrase.",
+    "Oral : aucun rapport cette semaine, alors que ton plan en prévoit trois. C'est ce qui te rapproche le plus du C1 : la partie orale du test de niveau compte pour un. Nouveau : 17 mots en 2 unités (jardins et docks de GTA VI, griffes et serpents), l'histoire « Python in the Backyard », et les cartes de grammaire dans Réviser (4 nouvelles par jour)."
   ]
 };
 
