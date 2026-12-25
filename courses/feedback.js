@@ -9,11 +9,11 @@
 const CRS_WEEK = {
   date: "25/12/2026",
   notes: [
-    "Anglais : 906 révisions en 83 minutes, et tu retiens 91 % des cartes révisées (87 % la semaine d'avant) : ta meilleure semaine récente. 447 mots acquis, soit 106 de plus en une semaine ; il en faut environ 690 fin janvier, tu es dans les temps. 50 jours de série, bravo.",
+    "Anglais : 906 révisions en 83 minutes, et tu retiens 91 % des cartes révisées (87 % la semaine d'avant) : ta meilleure semaine récente. 447 mots acquis, soit 106 de plus en une semaine : ton programme C1 en demande 165 à cette date, tu as beaucoup d'avance. (Correction : les 690 mots sont l'objectif de fin avril, pas de fin janvier comme je l'avais écrit la semaine dernière.) 50 jours de série, bravo.",
     "Nouvelles cartes : 69 seulement (121 la semaine d'avant), à cause d'un bug qui en bloquait beaucoup, corrigé cette nuit. Tu peux reprendre 20 par jour.",
     "Espagnol et conjugaison : aucune révision cette semaine, et 149 cartes sont en retard (36 en lingala). Reprends avec 10 minutes par jour ; la conjugaison ne te demande plus que deux temps à la fois, présent et prétérit.",
     "Les plus ratés (Encore) : dial (14 fois), slim jim (10), come apart (8), rampant (7), turmoil (6). Dial = la molette ou composer un numéro ; rampant = qui sévit partout, rien à voir avec ramper. S'ils rebloquent, ils font une pause et reviennent avec une autre phrase.",
-    "Oral : aucun rapport cette semaine, alors que ton plan en prévoit trois. C'est ce qui te rapproche le plus du C1 : la partie orale du test de niveau compte pour un. Nouveau : 17 mots en 2 unités (jardins et docks de GTA VI, griffes et serpents), l'histoire « Python in the Backyard », et les cartes de grammaire dans Réviser (4 nouvelles par jour)."
+    "Oral : aucun rapport cette semaine, alors que ton programme prévoit 10 minutes de conversation par jour pendant les fêtes. Côté mots tu es en avance, c'est donc l'oral qui te fera le plus progresser : commence par la partie orale du test de niveau. Nouveau : 17 mots en 2 unités (jardins et docks de GTA VI, griffes et serpents), l'histoire « Python in the Backyard », et les cartes de grammaire dans Réviser (4 nouvelles par jour)."
   ]
 };
 
