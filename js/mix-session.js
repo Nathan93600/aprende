@@ -33,7 +33,7 @@ function mixCheck() {
   const m = srsState.mix; if(!m) return;
   const now = Date.now();
   if(now - m.start > m.total + 10 * 60000) { srsState.mix = null; mixBanner(); return; }   // séance abandonnée
-  const cur = m.plan[m.idx], empty = !srsState.queue || !srsState.queue.length;
+  const cur = m.plan[m.idx], empty = !srsState.typeFilter && (!srsState.queue || !srsState.queue.length);   // un type épuisé n'est pas une langue finie
   const timeUp = now - m.start >= m.total, langUp = now - m.langStart >= cur.ms;
   if(srsState.lang !== cur.lang) { mixBanner(); return; }
   if(timeUp || (empty && m.idx >= m.plan.length - 1)) return mixEnd(timeUp ? 'time' : 'done');

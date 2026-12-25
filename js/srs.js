@@ -223,7 +223,7 @@ function srsIsDue(card) {
 // Format interval for display
 
 let srsState = { lang: 'es', queue: [], currentCard: null, revealed: false, simMode: false, simTimer: null, sessionFilter: null, sessionFilterLabel: null,
-  learnLater: [], counts: {}, undo: [], forceKey: null, justGraded: false, shownAt: 0, wakeTimer: null };
+  learnLater: [], counts: {}, undo: [], forceKey: null, justGraded: false, shownAt: 0, wakeTimer: null, typeFilter: null, typeHas: {}, skipped: [] };
 
 function toggleSRSSim() {
   const on = document.getElementById('srs-sim-toggle').checked;
@@ -268,6 +268,7 @@ function openSRS(lang) {
   srsState.lang = lang;
   currentLang = lang;
   srsState.sessionDone = 0; srsState.fxPrevPct = null; srsState.fxRise = false;
+  srsState.typeFilter = null; srsState.skipped = [];
   srsState.sessionFilter = null; // reset — global SRS mode
   srsState.sessionFilterLabel = null;
   const titles = { es: 'Révision 🇪🇸', ln: 'Révision 🇨🇩', en: 'Révision 🇬🇧' };

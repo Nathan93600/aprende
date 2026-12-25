@@ -484,6 +484,48 @@ const AUDIT = (min) => {
       ok('atelier conjugaison : une partie se joue jusqu\'au bout dans les 4 modes', Object.values(r.atelier).every(Boolean) && r.atelierStars && p.errs.length === 0, JSON.stringify(r.atelier) + ' ' + p.errs.join(' | '));
       await p.close();
     }
+    if(want('types')) {
+      console.log('\nRéviser : filtre par type et autre carte');
+      const p = await open(browser, base);
+      const r = await p.evaluate(() => {
+        const o = {}, day = 864e5, now = Date.now(), d = srsLoad();
+        const en = Object.keys(d).filter(k => k.startsWith('en:') && !srsTwinOf(k, 'en', k.slice(3))).slice(0, 60);
+        en.forEach((k, i) => { if(i < 10) Object.assign(d[k], { reps: 5, st: 'review', interval: 10, s: 10, d: 5, lr: now - 10 * day, due: now - 1000, step: null });
+          else if(i < 50) Object.assign(d[k], { reps: 6, st: 'review', interval: 30, s: 30, d: 5, lr: now - 5 * day, due: now + 25 * day, step: null }); });
+        srsSave(d); localStorage.setItem('srs_new_per_day_en', '10'); localStorage.setItem('srs_smooth_cap', '0');
+        openSRS('en');
+        const before = JSON.stringify(srsState.counts), log0 = srsRevlogLoad().length, data0 = JSON.stringify(srsLoad());
+        o.types = [...document.querySelectorAll('#srs-type-sel option')].map(b => b.textContent.trim());
+        const all = srsState.queue.length;
+        // autre carte : change de carte, ne note rien, garde le même nombre, revient en dernier
+        const k1 = srsState.currentCard.key; srsSkip(); const k2 = srsState.currentCard.key; srsSkip();
+        o.skip = k1 !== k2 && srsState.currentCard.key !== k1 && srsState.currentCard.key !== k2 && srsState.queue.length === all;
+        o.last = srsState.queue.slice(-2).map(e => e.key).join() === [k1, k2].join() || !srsState.queue.some(e => e.key === k1);
+        // après avoir vu la réponse aussi
+        srsReveal(); srsSkip(); o.reveal = !srsState.revealed && document.getElementById('srs-grade-area').style.display === 'none';
+        o.noTrace = srsRevlogLoad().length === log0 && JSON.stringify(srsLoad()) === data0;
+        // filtres
+        o.f = {};
+        for(const t of ['new', 'rev', 'mine', 'prod', 'ecoute']) { srsSetType(t); const ok = srsTypeOk(t, 'en'); o.f[t] = [srsState.queue.length, srsState.queue.every(ok), document.getElementById('srs-type-sel').value === t ? 1 : 0]; }
+        srsSetType('new'); o.counts = JSON.stringify(srsState.counts) === before;
+        // une nouvelle carte notée « Bien » reste dans le filtre Nouvelles
+        const g = srsState.currentCard.key; srsReveal(); srsGrade(2); srsRefresh();
+        o.stay = srsState.learnLater.concat(srsState.queue).some(e => e.key === g);
+        srsSetType(''); o.off = srsState.typeFilter === null && srsState.queue.length > 5;
+        // type épuisé : message et retour à tout
+        srsSetType('rev');
+        const dd = srsLoad(); en.slice(0, 10).forEach(k => dd[k].due = now + 5 * day); srsSave(dd); srsState.currentCard = null; srsRefresh();
+        o.empty = document.getElementById('srs-empty').style.display === 'block' && document.getElementById('srs-empty-title').textContent;
+        document.getElementById('srs-empty-add').click(); o.back = srsState.typeFilter === null && document.getElementById('srs-active').style.display === 'block';
+        srsSetType('prod'); openSRS('es'); o.reset = srsState.typeFilter === null; o.esConj = [...document.querySelectorAll('#srs-type-sel option')].some(b => b.textContent.includes('Conjugaison'));
+        srsSetType('conj'); o.conj = srsState.queue.length > 0 && srsState.queue.every(e => e.conj);
+        return o;
+      });
+      ok('« Autre carte » change de carte sans rien noter', r.skip && r.last && r.reveal && r.noTrace, JSON.stringify(r));
+      ok('chaque filtre ne montre que son type, les compteurs ne bougent pas', Object.values(r.f).every(x => x[1] && x[2] === 1) && r.f.new[0] > 0 && r.f.rev[0] === 10 && r.f.prod[0] > 0 && r.counts && r.stay && r.off && r.conj && r.esConj, JSON.stringify(r));
+      ok('type épuisé : message puis retour à toutes les cartes', /À revoir/.test(r.empty) && r.back && r.reset && p.errs.length === 0, JSON.stringify(r) + p.errs.join(' | '));
+      await p.close();
+    }
     if(want('srs')) {
       console.log('\nRévision espacée (FSRS)');
       const p = await open(browser, base);

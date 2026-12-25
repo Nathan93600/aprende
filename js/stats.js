@@ -430,7 +430,7 @@ function srsTwinOf(key, lang, word) {
 }
 
 // ── Construction de la file de la session ──
-function srsBuildQueue(lang) {
+function srsBuildQueue(lang, type) {
   const data = srsLoad(), now = Date.now(), filter = srsState.sessionFilter;
   const entries = Object.entries(data)
     .filter(([k, c]) => c.lang === lang && (!filter || filter.has(k)))
@@ -494,11 +494,16 @@ function srsBuildQueue(lang) {
   }
   learnNow.sort((a, b) => a.due - b.due);
   learnLater.sort((a, b) => a.due - b.due);
-  let queue = [...learnNow, ...mixed];
+  let queue = [...learnNow, ...mixed], later = learnLater;
+  // Filtre par type (js/srs-types.js) : quels types ont encore des cartes, puis tri de la file
+  srsState.typeHas = {};
+  for(const t in SRS_TYPES) { const ok = srsTypeOk(t, lang); srsState.typeHas[t] = queue.some(ok) || learnLater.some(ok); }
+  if(type) { const ok = srsTypeOk(type, lang); queue = queue.filter(ok); later = learnLater.filter(ok); }
   // Rien d'autre à faire : on peut avancer une carte en apprentissage (≤ 20 min, comme Anki)
-  if(!queue.length && learnLater.length && learnLater[0].due <= now + srsMinMs(SRS_CFG.learnAheadMin)) queue = [learnLater.shift()];
+  if(!queue.length && later.length && later[0].due <= now + srsMinMs(SRS_CFG.learnAheadMin)) queue = [later.shift()];
   // Conjugaison : la prochaine carte arrive dans les trois premières, pas au bout de la séance
-  if(cj) { const ci = queue.findIndex(e => e.conj); if(ci > 2) queue.splice(2, 0, queue.splice(ci, 1)[0]); }
+  if(cj) { const sk = srsState.skipped || [], ci = queue.findIndex(e => e.conj && !sk.includes(e.key)); if(ci > 2) queue.splice(2, 0, queue.splice(ci, 1)[0]); }
+  queue = srsSkipLast(queue);   // cartes repoussées avec « Autre carte »
   // Carte à garder en tête : après une annulation, ou carte affichée pendant un rafraîchissement
   const keep = srsState.forceKey || (!srsState.justGraded && srsState.currentCard && srsState.currentCard.key);
   if(keep) {
@@ -507,7 +512,7 @@ function srsBuildQueue(lang) {
     else if(i < 0 && srsState.forceKey) { const e = entries.find(x => x.key === keep) || (typeof conjEntryByKey === 'function' && conjEntryByKey(keep)) || (typeof xcEntryByKey === 'function' && xcEntryByKey(keep)); if(e) queue.unshift(e); }
   }
   srsState.forceKey = null; srsState.justGraded = false;
-  srsState.learnLater = learnLater;
+  srsState.learnLater = later;
   srsState.counts = {
     newC: picked.length,
     dueC: learnNow.length + reviews.length + learnLater.length,
@@ -529,7 +534,9 @@ function srsStats(lang) { srsBuildQueue(lang); return srsState.counts; }
 function srsRefresh() {
   try {
   if(srsState.wakeTimer) { clearTimeout(srsState.wakeTimer); srsState.wakeTimer = null; }
-  srsState.queue = srsBuildQueue(srsState.lang);
+  srsState.queue = srsBuildQueue(srsState.lang, srsState.typeFilter);
+  if(srsState.typeFilter && !Object.values(srsState.typeHas).some(Boolean)) srsState.typeFilter = null;   // toute la séance est finie
+  srsRenderTypes();
   const st = srsState.counts;
   document.getElementById('srs-new-count').textContent = st.newC;
   document.getElementById('srs-due-count').textContent = st.dueC;
@@ -568,7 +575,8 @@ function srsRefresh() {
 
   if(srsState.queue.length === 0) {
     const emptyTitle = document.getElementById('srs-empty-title'), emptyDesc = document.getElementById('srs-empty-desc');
-    const addBtn = document.getElementById('srs-empty-add');
+    const addBtn = document.getElementById('srs-empty-add'), type = SRS_TYPES[srsState.typeFilter];
+    srsEmptySecond(type ? '🃏 Voir toutes les cartes' : null, () => srsSetType(''));
     if(learnLeft) {
       // Des cartes en apprentissage reviennent dans quelques minutes : on attend puis on relance tout seul
       const next = srsState.learnLater[0].due;
@@ -578,6 +586,13 @@ function srsRefresh() {
       addBtn.onclick = () => { srsState.forceKey = srsState.learnLater[0].key; srsRefresh(); };
       const wait = Math.max(500, next - srsMinMs(SRS_CFG.learnAheadMin) - Date.now());
       srsState.wakeTimer = setTimeout(() => { if(document.getElementById('screen-srs').classList.contains('active')) srsRefresh(); }, Math.min(wait, 2147483000));
+    } else if(type) {
+      const more = srsState.typeFilter === 'new' && !st.catchup ? st.newLeft + st.buried : 0;
+      emptyTitle.textContent = `${type.icon} Plus de cartes « ${type.name} »`;
+      emptyDesc.innerHTML = more ? `Tu as vu les nouvelles cartes prévues aujourd'hui. <strong style="color:var(--accent2)">${more}</strong> autre${more > 1 ? 's' : ''} t'attend${more > 1 ? 'ent' : ''} les prochains jours.` : 'Il te reste d\'autres types de cartes à réviser.';
+      addBtn.textContent = more ? '🔓 Réviser +10 nouvelles' : '🃏 Voir toutes les cartes';
+      addBtn.onclick = more ? () => srsUnlockMore(10) : () => srsSetType('');
+      if(!more) srsEmptySecond(null);
     } else if(st.catchup && st.deferred > 0) {
       emptyTitle.textContent = '🛟 Rattrapage du jour terminé';
       emptyDesc.innerHTML = `Bravo : les cartes les plus oubliées sont revues.<br>Il reste <strong style="color:var(--accent2)">${st.deferred}</strong> carte${st.deferred > 1 ? 's' : ''} en retard : elles reviennent demain, les plus oubliées d'abord.<br><br><span style="font-size:.8rem;opacity:.85">Tu as encore du temps ? Continue par petits paquets.</span>`;
@@ -663,6 +678,7 @@ function srsGrade(grade) {
   const type = !card.reps ? 0 : card.st === 'learning' ? 1 : card.st === 'relearning' ? 3 : 2;
   const wasLeech = !!card.leech;
   srsUpdate(card, grade, key);
+  if(srsState.skipped) srsState.skipped = srsState.skipped.filter(k => k !== key);
   if(conj) { if(grade > 0) card.p = (card.p || 0) + 1; delete card.pri; conjSave(data); }
   else if(xc) xcSave(data);
   else srsSave(data);
@@ -708,13 +724,14 @@ function srsUpdateUndoBtn() {
   if(b) b.style.display = srsState.undo.length ? 'inline-flex' : 'none';
 }
 
-// ── Raccourcis clavier (ordinateur) : Espace = révéler · 1-4 = noter · Z = annuler ──
+// ── Raccourcis clavier (ordinateur) : Espace = révéler · 1-4 = noter · A = autre carte · Z = annuler ──
 document.addEventListener('keydown', e => {
   const scr = document.getElementById('screen-srs');
   if(!scr || !scr.classList.contains('active')) return;
   if(e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
   if((e.key === 'z' || e.key === 'Z') && !e.altKey) { e.preventDefault(); srsUndo(); return; }
   if(e.ctrlKey || e.metaKey || e.altKey) return;
+  if(e.key === 'a' || e.key === 'A') { e.preventDefault(); srsSkip(); return; }
   if((e.key === ' ' || e.key === 'Enter') && !srsState.revealed) { e.preventDefault(); srsReveal(); return; }
   if(srsState.revealed && ['1', '2', '3', '4'].includes(e.key)) { e.preventDefault(); srsGrade(parseInt(e.key, 10) - 1); }
 });

@@ -263,3 +263,9 @@ Bouton « 📝 Test de niveau » dans le widget C1 (tant qu'aucun test n'a été
 ## Cartes jumelles
 
 Quand une expression existe sous deux écritures (« get hold of sb » / « to get hold of sb »), seule la carte principale sort en révision (`srsTwinOf` dans js/stats.js). La jumelle garde ses données. Les paires trop différentes pour être repérées seules sont dans `SRS_TWINS`.
+
+## Filtre par type et « Autre carte » (Réviser)
+
+Au-dessus de la carte (js/srs-types.js) :
+- **menu des types** : toutes, Nouvelles (y compris celles commencées et encore en apprentissage), À revoir, Mes mots (unités Perso), Conjugaison (espagnol), Production, Écoute. Il choisit seulement ce qui sort maintenant : ni le calendrier ni les compteurs ne changent. Il revient à « toutes » à chaque ouverture de Réviser.
+- **🎲 Autre carte** (touche A) : repousse la carte à la fin de la séance, sans la noter ni toucher à son calendrier.

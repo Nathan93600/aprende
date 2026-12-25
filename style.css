@@ -2789,3 +2789,19 @@ body.pop .ot-text.idio.stress b { background: none; padding: 0; font-weight: 800
 .lt-sc.ok { border-color: #34c759; color: #34c759; font-weight: 700; }
 .lt-wrong summary { cursor: pointer; font-weight: 700; }
 .lt-wrong > div { font-size: .82rem; padding: .45rem 0; border-bottom: 1px solid var(--fx-field); line-height: 1.4; }
+
+/* Réviser : filtre par type et « Autre carte » */
+#screen-srs .fx-cardbar { display: flex; gap: .5rem; margin-bottom: .8rem; }
+#screen-srs .fx-types { flex: 1 1 0; min-width: 0; position: relative; display: block; }
+#screen-srs .fx-types[hidden] { display: none; }
+#screen-srs .fx-types::after { content: '▾'; position: absolute; right: .85rem; top: 50%; transform: translateY(-54%); pointer-events: none; font-size: .9rem; color: var(--tx); }
+#screen-srs .fx-types:has(.on)::after { color: #14110a; }
+#screen-srs .fx-types select, #screen-srs .fx-skip {
+  height: 42px; border-radius: 999px; border: 2px solid var(--ink); background: var(--white); color: var(--tx); box-shadow: 0 3px 0 var(--ink); cursor: pointer;
+}
+#screen-srs .fx-types select { appearance: none; -webkit-appearance: none; width: 100%; padding: 0 1.8rem 0 .9rem; font: 600 16px 'Poppins',sans-serif; text-overflow: ellipsis; }
+#screen-srs .fx-types select { background: var(--white) !important; color: var(--tx) !important; }
+#screen-srs .fx-types select.on { background: var(--sun) !important; color: #14110a !important; font-weight: 700; }
+#screen-srs .fx-skip { flex: none; padding: 0 1rem; font: 700 .84rem 'Poppins',sans-serif; white-space: nowrap; margin-left: auto; }
+#screen-srs .fx-skip:active { transform: translateY(3px); box-shadow: 0 0 0 var(--ink); }
+#screen-srs .fx-btn-yellow { color: #14110a !important; }

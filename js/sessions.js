@@ -512,6 +512,7 @@ function startByday() {
     // Launch SRS in session-filter mode
     srsState.lang = lang;
     currentLang = lang;
+    srsState.typeFilter = null; srsState.skipped = [];
     srsState.sessionFilter = sessionKeys; // Set of allowed keys
     srsState.sessionFilterLabel = session.date;
     const titles = { es: `🧠 SRS 📆 ${session.date} — 🇪🇸`, ln: `🧠 SRS 📆 ${session.date} — 🇨🇩`, en: `🧠 SRS 📆 ${session.date} — 🇬🇧` };

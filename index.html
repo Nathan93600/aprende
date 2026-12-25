@@ -600,10 +600,14 @@
       <div id="srs-mix" class="mix-bar" hidden></div>
       <div id="srs-catchup" class="fx-catchup" hidden></div>
       <div id="srs-npd-hint" class="fx-hint"></div>
-      <div class="fx-hint srs-kbd-hint">⌨️ Espace = révéler · 1-4 = noter · Z = annuler</div>
+      <div class="fx-hint srs-kbd-hint">⌨️ Espace = révéler · 1-4 = noter · A = autre carte · Z = annuler</div>
     </div>
 
     <div class="fx-play">
+      <div class="fx-cardbar">
+        <label id="srs-types" class="fx-types"><select id="srs-type-sel" onchange="srsSetType(this.value)" aria-label="Filtrer par type de carte"></select></label>
+        <button type="button" id="srs-skip" class="fx-skip" onclick="srsSkip()" title="Repousse cette carte à la fin de la séance, sans la noter (A)">🎲 Autre carte</button>
+      </div>
       <div class="srs-stack" id="srs-stack"></div>
 
       <div id="srs-grade-area" style="display:none">
@@ -1648,6 +1652,7 @@
 <script src="js/conj-cards.js"></script>
 <script src="js/conj-sentences.js"></script>
 <script src="js/extra-cards.js"></script>
+<script src="js/srs-types.js"></script>
 <script src="js/leech.js"></script>
 <script src="js/confus.js"></script>
 <script src="js/oral-reports.js"></script>

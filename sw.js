@@ -1,5 +1,5 @@
 // ¡Aprende! Service Worker v15 — stale-while-revalidate for instant updates
-const CACHE_NAME = 'aprende-v104';
+const CACHE_NAME = 'aprende-v105';
 const ASSETS = [
   './',
   'index.html',
@@ -31,6 +31,7 @@ const ASSETS = [
   'js/conj-cards.js',
   'js/conj-sentences.js',
   'js/extra-cards.js',
+  'js/srs-types.js',
   'js/leech.js',
   'js/confus.js',
   'js/oral-reports.js',
