@@ -843,6 +843,8 @@ const AUDIT = (min) => {
       await p.reload(); await p.waitForFunction(() => typeof srsState !== 'undefined' && document.querySelector('.screen.active')); await p.waitForTimeout(500);
       const got = await p.evaluate(() => ({ studied: Object.values(JSON.parse(localStorage.getItem('srs_data'))).filter(c => c.reps > 0).length, revlog: JSON.parse(localStorage.getItem('srs_revlog')).length }));
       ok(`les ${exp.studied} cartes étudiées et les ${exp.revlog} révisions sont conservées`, got.studied >= exp.studied && got.revlog === exp.revlog, JSON.stringify({ exp, got }));
+      const q = await p.evaluate(() => { localStorage.setItem('srs_catchup_en', 'off'); localStorage.setItem('srs_new_per_day_en', '20'); localStorage.setItem('srs_smooth_cap', '0'); srsState.lang = 'en'; srsBuildQueue('en'); const c = srsState.counts; return { newC: c.newC, buried: c.buried, catchup: c.catchup, smooth: c.smooth, left: c.newLeft, npd: srsNewPerDay('en'), intro: srsIntroducedToday('en'), unseen: Object.values(JSON.parse(localStorage.getItem('srs_data'))).filter(x => x.lang === 'en' && !x.reps).length, fams: [srsFamilyKey('my results'), srsFamilyKey('my time off'), srsFamilyKey('maleta'), srsFamilyKey('maletero')] }; });
+      ok('les expressions ne bloquent plus les nouvelles cartes (familles = mots seuls)', q.newC >= 15 && q.fams[0] !== q.fams[1] && q.fams[2] === q.fams[3], JSON.stringify(q));
       ok('aucune erreur JavaScript', p.errs.length === 0, p.errs.join(' | '));
       await p.close();
     }

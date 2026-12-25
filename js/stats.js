@@ -336,10 +336,13 @@ function srsIntroducedToday(lang) {
 
 // ── Familles de mots (équivalent des « siblings » d'Anki) ──
 // Deux nouvelles cartes d'une même famille (maleta / maletero / maletín) ne sont pas montrées le même jour.
+// Seuls les mots seuls ont une famille (4 premières lettres) : une expression n'est jamais reportée à cause de son premier mot.
 function srsFamilyKey(word) {
   let w = String(word).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[¡!¿?.,()\[\]\/'’-]/g, ' ').trim();
   w = w.replace(/^(el|la|los|las|un|una|to|a|an|the)\s+/, '');
-  let first = (w.split(/\s+/)[0] || w);
+  const parts = w.split(/\s+/).filter(Boolean);
+  if(parts.length > 1) return 'phrase:' + parts.join(' ');   // expressions (I have…, my…, get over, hold off) : chacune sa famille
+  let first = (parts[0] || w);
   if(/^ko[a-z]{3,}/.test(first)) first = first.slice(2);   // verbes lingala : ko-bosana → bosana
   return first.length < 4 ? first : first.slice(0, 4);
 }
