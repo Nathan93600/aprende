@@ -844,6 +844,15 @@ const AUDIT = (min) => {
       const got = await p.evaluate(() => ({ studied: Object.values(JSON.parse(localStorage.getItem('srs_data'))).filter(c => c.reps > 0).length, revlog: JSON.parse(localStorage.getItem('srs_revlog')).length }));
       ok(`les ${exp.studied} cartes étudiées et les ${exp.revlog} révisions sont conservées`, got.studied >= exp.studied && got.revlog === exp.revlog, JSON.stringify({ exp, got }));
       const q = await p.evaluate(() => { localStorage.setItem('srs_catchup_en', 'off'); localStorage.setItem('srs_new_per_day_en', '20'); localStorage.setItem('srs_smooth_cap', '0'); srsState.lang = 'en'; srsBuildQueue('en'); const c = srsState.counts; return { newC: c.newC, buried: c.buried, catchup: c.catchup, smooth: c.smooth, left: c.newLeft, npd: srsNewPerDay('en'), intro: srsIntroducedToday('en'), unseen: Object.values(JSON.parse(localStorage.getItem('srs_data'))).filter(x => x.lang === 'en' && !x.reps).length, fams: [srsFamilyKey('my results'), srsFamilyKey('my time off'), srsFamilyKey('maleta'), srsFamilyKey('maletero')] }; });
+      const tw = await p.evaluate(() => {
+        const d = srsLoad(), M = 'en:to get hold of sb', T = 'en:get hold of sb', past = Date.now() - 864e5;
+        d[M] = { ...(d[M] || {}), lang: 'en', word: 'to get hold of sb', reps: 12, interval: 17, st: 'review', s: 15, d: 6, lr: past - 17 * 864e5, due: past, step: null };
+        d[T] = { lang: 'en', word: 'get hold of sb', reps: 0, interval: 0, st: 'new', due: past };
+        srsState.lang = 'en'; srsState.currentCard = null; localStorage.setItem('srs_new_per_day_en', '400');
+        const q = srsBuildQueue('en').map(e => e.key), hid = Object.keys(d).filter(k => { const t = srsTwinOf(k, d[k].lang, k.split(':').slice(1).join(':')); return t && d[t]; });
+        return { main: q.includes(M), twin: q.includes(T), kept: !!d[T], hid };
+      });
+      ok('carte jumelle : seule la carte principale est proposée, rien n\'est supprimé', tw.main && !tw.twin && tw.kept && tw.hid.length < 15, JSON.stringify(tw));
       ok('les expressions ne bloquent plus les nouvelles cartes (familles = mots seuls)', q.newC >= 15 && q.fams[0] !== q.fams[1] && q.fams[2] === q.fams[3], JSON.stringify(q));
       ok('aucune erreur JavaScript', p.errs.length === 0, p.errs.join(' | '));
       await p.close();

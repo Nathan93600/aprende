@@ -259,3 +259,7 @@ Bouton « 📝 Test de niveau » dans le widget C1 (tant qu'aucun test n'a été
 - Niveau d'une partie : le plus haut niveau réussi à 75 % ou plus, en montant depuis le B1 sans trou.
 - Oral : trois sujets, une consigne Gemini au format du rapport habituel (THEME « Test de niveau oral »), importée avec « 📥 Importer le rapport ».
 - Résultats dans `level_tests` (sauvegardés avec la progression), avec les erreurs.
+
+## Cartes jumelles
+
+Quand une expression existe sous deux écritures (« get hold of sb » / « to get hold of sb »), seule la carte principale sort en révision (`srsTwinOf` dans js/stats.js). La jumelle garde ses données. Les paires trop différentes pour être repérées seules sont dans `SRS_TWINS`.

@@ -415,6 +415,20 @@ function srsRecallNow(e, now) {
   const ivl = Math.max(1, e.interval || 1); return 1 / (1 + Math.max(0, now - e.due) / 864e5 / ivl);
 }
 
+// ── Cartes jumelles ──
+// Une même expression peut exister sous deux écritures (« get hold of sb » dans le journal, « to get hold of sb »
+// dans le paquet). Seule la carte principale est proposée ; la jumelle garde ses données mais ne sort plus.
+const SRS_TWINS = { 'es:barriga': 'es:la barriga', 'en:bestow': 'en:to bestow' };   // jumelles d'écriture trop différente pour être repérées seules
+let _srsTwinCache = {};
+function srsTwinOf(key, lang, word) {
+  if(!(key in _srsTwinCache)) {
+    let main = SRS_TWINS[key] || null;
+    if(!main) { const g = srsGetCardData(lang, word); if(g && g[lang] && g[lang] !== word) main = srsKey(lang, g[lang]); }
+    _srsTwinCache[key] = main;
+  }
+  return _srsTwinCache[key];
+}
+
 // ── Construction de la file de la session ──
 function srsBuildQueue(lang) {
   const data = srsLoad(), now = Date.now(), filter = srsState.sessionFilter;
@@ -423,6 +437,7 @@ function srsBuildQueue(lang) {
     .map(([k, c]) => ({ ...srsEnsureFsrs({ ...c }, now), key: k, word: k.split(':').slice(1).join(':') }));
   const learnNow = [], learnLater = [], reviews = [], news = [];
   entries.forEach(e => {
+    if(!filter) { const tw = srsTwinOf(e.key, lang, e.word); if(tw && data[tw]) return; }   // la carte principale s'en charge
     if(!e.reps) news.push(e);
     else if(srsIsIntraday(e)) (e.due <= now ? learnNow : learnLater).push(e);
     else if(srsIsDue(e)) reviews.push(e);
