@@ -2563,10 +2563,10 @@ body.desktop-mode #pw-fab { bottom: 20px; }
 .pw-langs { display: flex; flex-wrap: wrap; gap: .4rem; }
 .pw-langs button { border: 2.5px solid var(--ink); border-radius: 999px; background: var(--fx-field); color: var(--tx); padding: .38rem .7rem; font: 700 .78rem 'Poppins', sans-serif; cursor: pointer; box-shadow: 0 2px 0 var(--ink); }
 .pw-langs button.on { background: var(--sun); color: #2b1408; }
-#crs-modal .pw-inp { width: 100%; font: 700 1.02rem 'Poppins', sans-serif; padding: .7rem .9rem; border: 2.5px solid var(--ink); border-radius: 16px; background: #fffdf6; color: #2b1408; box-shadow: 0 3px 0 var(--ink); outline: none; }
-#crs-modal .pw-inp.small { font-weight: 500; font-size: .88rem; padding: .55rem .9rem; }
-#crs-modal .pw-inp::placeholder { color: #8a7466; font-weight: 500; }
-#crs-modal .pw-inp:focus { box-shadow: 0 3px 0 var(--ink), 0 0 0 4px color-mix(in srgb, var(--sun) 60%, transparent); }
+#crs-modal .pw-inp, .gh .pw-inp { width: 100%; font: 700 1.02rem 'Poppins', sans-serif; padding: .7rem .9rem; border: 2.5px solid var(--ink); border-radius: 16px; background: #fffdf6; color: #2b1408; box-shadow: 0 3px 0 var(--ink); outline: none; }
+#crs-modal .pw-inp.small, .gh .pw-inp.small { font-weight: 500; font-size: .88rem; padding: .55rem .9rem; }
+#crs-modal .pw-inp::placeholder, .gh .pw-inp::placeholder { color: #8a7466; font-weight: 500; }
+#crs-modal .pw-inp:focus, .gh .pw-inp:focus { box-shadow: 0 3px 0 var(--ink), 0 0 0 4px color-mix(in srgb, var(--sun) 60%, transparent); }
 .pw-add { border: 2.5px solid var(--ink); border-radius: 16px; background: var(--sun); color: #2b1408; padding: .7rem; font: 800 .98rem 'Poppins', sans-serif; box-shadow: 0 4px 0 var(--ink); cursor: pointer; }
 .pw-add:active { transform: translateY(4px); box-shadow: none; }
 .pw-msg { border: 2px dashed var(--ink); border-radius: 12px; padding: .5rem .7rem; font: 600 .82rem/1.4 'Poppins', sans-serif; color: #2b1408; }
@@ -2827,3 +2827,20 @@ body.pop .ot-text.idio.stress b { background: none; padding: 0; font-weight: 800
 #screen-srs .srs-stack.pz-mode { height: auto; min-height: clamp(270px, 41vh, 420px); }
 #screen-srs .srs-stack.pz-mode .srs-card.top { position: relative; inset: auto; height: auto; min-height: clamp(270px, 41vh, 420px); }
 #screen-srs .srs-stack.pz-mode .srs-card.top .fx-body { overflow: visible; }
+
+/* ── Sauvegarde automatique GitHub (js/gh-backup.js) ── */
+.gh-card { padding: .8rem; background: rgba(255,255,255,.05); border-radius: 12px; margin-bottom: .6rem; }
+.gh-t { font-weight: 600; } .gh-s { font-size: .76rem; line-height: 1.45; color: var(--muted); margin-top: .2rem; } .gh-u { margin-top: .6rem; }
+.gh-b { display: flex; gap: .5rem; margin-top: .7rem; }
+.gh-b .gbtn { width: auto; flex: 1 1 auto; margin: 0; padding: .6rem .8rem; font-size: .82rem; } .gh-b .gbtn:nth-child(3) { flex: 0 0 auto; }
+.gh .gbtn { font-size: .88rem; padding: .75rem .9rem; text-align: center; text-decoration: none; box-sizing: border-box; margin-top: .7rem; }
+.gh-steps { list-style: none; margin: .8rem 0 0; padding: 0; counter-reset: gh; }
+.gh-steps li { counter-increment: gh; position: relative; padding: 0 0 1.1rem 2.2rem; font-size: .86rem; line-height: 1.45; }
+.gh-steps li::before { content: counter(gh); position: absolute; left: 0; top: 0; width: 1.5rem; height: 1.5rem; border: 2px solid currentColor; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: .8rem; box-sizing: border-box; }
+.gh-steps li > b { display: block; } .gh-steps li > span { display: block; color: var(--muted); font-size: .8rem; margin-top: .15rem; }
+.gh .pw-inp { width: 100%; box-sizing: border-box; margin-top: .6rem; } .gh-l { display: block; font-size: .78rem; margin-top: .7rem; } .gh-l .pw-inp { margin-top: .25rem; }
+.gh .lz-top .pw-x { margin-left: auto; } .gh .pw-inp, .gh .pw-inp.small { font-size: 16px; }   /* 16 px : l'iPhone ne zoome pas */
+.gh-msg { font-size: .84rem; line-height: 1.45; min-height: 1.2em; margin: .2rem 0; } .gh-p { font-size: .88rem; line-height: 1.5; margin: .8rem 0 0; }
+.gh-row { display: block; width: 100%; text-align: left; font: inherit; color: inherit; background: none; border: 0; border-bottom: 1px solid var(--border); padding: .7rem .1rem; cursor: pointer; }
+.gh-row b { display: block; } .gh-row span { font-size: .76rem; color: var(--muted); }
+body.pop .gh-card { background: var(--fx-field); border: 2px solid var(--ink); }

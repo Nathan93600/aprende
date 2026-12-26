@@ -184,7 +184,8 @@ function rpgSync(silent) {
     const g = Math.floor(rpg.goldFrac); if(g) { rpg.goldFrac -= g; rpgAddGold(g); }
   }
   const log = srsRevlogLoad();
-  if(log.length > rpg.revSeen) { const hits = log.slice(rpg.revSeen).filter(r => r[2] > 0).length; if(hits) rpgBossHit(hits, true); }
+  // seulement les révisions des 2 derniers jours : un historique restauré ne doit pas frapper le boss
+  if(log.length > rpg.revSeen) { const hits = log.slice(rpg.revSeen).filter(r => r[2] > 0 && r[1] > Date.now() - 2 * 864e5).length; if(hits) rpgBossHit(hits, true); }
   rpg.revSeen = log.length;
   const ds = rpgDailyState();
   RPG_DAILIES.forEach(d => {

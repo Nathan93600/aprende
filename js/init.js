@@ -8,12 +8,16 @@ function initApp() {
   // Hydrate from embedded backup ONLY if Firestore has no SRS data
   const existingSrs = localStorage.getItem('srs_data');
   const embeddedOk = typeof APRENDE_CONFIG === 'undefined' || APRENDE_CONFIG.embeddedProgress !== false;
-  if (embeddedOk && (!existingSrs || existingSrs === '{}' || existingSrs === 'undefined')) {
+  // … et seulement sur un appareil vierge : un héros ou un historique prouve qu'une vraie progression existe
+  const used = !!localStorage.getItem('rpg') && (srsRevlogLoad().length > 0 || !!_zLost);
+  if (embeddedOk && !used && (!existingSrs || existingSrs === '{}' || existingSrs === 'undefined')) {
     console.log('[Aprende] No SRS data in Firestore — hydrating from embedded backup');
     hydrateFromBackup();
   } else {
     console.log('[Aprende] SRS data found in Firestore, skipping embedded backup');
   }
+
+  try { storeBoot(); } catch(e) { console.error('[Aprende] storeBoot error:', e); }
 
   // Re-read state from cache (populated by sync.js)
   state.xp = parseInt(localStorage.getItem('xp')||'0');
@@ -59,6 +63,8 @@ function initApp() {
 
   // Rappel des révisions du jour (espagnol puis anglais) — pas pendant les tests automatiques
   if(typeof rrShow === 'function' && !navigator.webdriver) setTimeout(() => rrShow(), 1500);
+
+  try { ghBoot(); } catch(e) { console.error('[Aprende] ghBoot error:', e); }
 
   console.log('[Aprende] App ready ✓');
 }

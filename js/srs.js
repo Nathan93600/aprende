@@ -184,7 +184,7 @@ function srsLoad() {
 }
 function srsSave(data) {
   _srsDataCache = data;
-  localStorage.setItem('srs_data', JSON.stringify(data));
+  try { localStorage.setItem('srs_data', JSON.stringify(data)); } catch(e) { storeFail(e); }
 }
 function srsInvalidateCache() { _srsDataCache = null; }
 

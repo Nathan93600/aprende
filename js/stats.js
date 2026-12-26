@@ -302,13 +302,7 @@ function closeDirectory() {
   _dirData = null;
 }
 
-// ── Historique des révisions (comme le « revlog » d'Anki) ──
-// entrée : [clé, horodatage ms, note 0-3, type (0 nouvelle · 1 apprentissage · 2 révision · 3 réapprentissage), intervalle j, durée ms]
-// ── In-memory cache for revlog (11+ call sites)
-let _srsRevlogCache = null;
-function srsRevlogLoad() { try { if (_srsRevlogCache) return _srsRevlogCache; _srsRevlogCache = JSON.parse(localStorage.getItem('srs_revlog') || '[]'); return _srsRevlogCache; } catch(e) { return []; } }
-function srsRevlogSave(log) { try { _srsRevlogCache = log; localStorage.setItem('srs_revlog', JSON.stringify(log)); } catch(e) { console.warn('[Aprende] revlog non sauvegardé', e); } }
-function srsRevlogInvalidateCache() { _srsRevlogCache = null; }
+// ── Historique des révisions (comme le « revlog » d'Anki) : js/revlog.js ──
 function srsStartOfToday() { return dayStart(); }   // 4 h du matin (js/day.js)
 
 // ── Limite de nouvelles cartes par jour (par langue) ──

@@ -43,7 +43,7 @@ async function open(browser, base, setup) {
   page.on('pageerror', e => page.errs.push(e.message));
   await page.route(/gstatic|googleapis|firebase/, r => r.abort());      // pas de réseau externe pendant les tests
   await page.goto(base + '/index.html?local=1');
-  if(setup) { await page.evaluate(setup.fn, setup.arg); await page.reload(); }
+  if(setup) { await page.evaluate(() => localStorage.removeItem('srs_revlog_z')); await page.evaluate(setup.fn, setup.arg); await page.reload(); }
   await page.waitForFunction(() => typeof srsState !== 'undefined' && document.querySelector('.screen.active'), null, { timeout: 15000 });
   await page.waitForTimeout(600);
   return page;
@@ -155,7 +155,7 @@ const AUDIT = (min) => {
         const wait = ms => new Promise(r => setTimeout(r, ms)), o = {}, DAY = 864e5, now = Date.now();
         o.judge = [xcJudgeWord('meddle', 'to meddle', 'en'), xcJudgeWord('At one point', 'back then / at one point', 'en'), xcJudgeWord('lujo', 'el lujo', 'es'), xcJudgeWord('cancion', 'canción', 'es'),
           xcJudgeWord('burgoning', 'burgeoning', 'en'), xcJudgeWord('cat', 'dog', 'en'), xcJudgeText('stop meddling in my life', 'Stop meddling in my life.'), xcJudgeText('esta manana', '¿Está mañana?'), xcJudgeText('nothing', 'Stop meddling in my life.')];
-        localStorage.removeItem('extra_srs'); xcInvalidateCache(); localStorage.setItem('srs_revlog', '[]'); try { srsRevlogInvalidateCache(); } catch(e) {}
+        localStorage.removeItem('extra_srs'); xcInvalidateCache(); srsRevlogSave([]);
         const data = srsLoad(), en = Object.keys(data).filter(k => k.startsWith('en:'));
         const withAudio = en.filter(k => xcListen('en', srsGetCardData('en', k.slice(3)))).slice(0, 12), plain = en.filter(k => !withAudio.includes(k)).slice(0, 6);
         [...withAudio, ...plain].forEach((k, i) => Object.assign(data[k], { reps: 4, st: 'review', interval: 30 + i, due: now + 10 * DAY, lr: now - 5 * DAY }));
@@ -245,7 +245,7 @@ const AUDIT = (min) => {
         o.none = lzList('es').length;
         es.forEach((k, i) => Object.assign(data[k], { reps: 5, st: 'review', interval: 3, due: Date.now() + 864e5, lapses: i === 4 ? 1 : 2 + i, leech: i === 0 }));
         srsSave(data);
-        const before = localStorage.getItem('srs_data') + localStorage.getItem('srs_revlog');
+        const before = localStorage.getItem('srs_data') + localStorage.getItem('srs_revlog_z');
         const L = lzList('es'); o.list = [L.length, L[0].word === es[0].slice(3), L[1].lapses];
         openSRS('es'); o.btn = document.getElementById('srs-leech-btn').style.display !== 'none' && document.getElementById('srs-leech-btn').textContent.includes('4');
         lzOpen('es');
@@ -257,7 +257,7 @@ const AUDIT = (min) => {
         lzTest(); lzCheck(true); lzMark(false);
         o.done = lz.phase === 'done' && lz.ok.length === 2 && lz.ko.length === 2 && !!document.querySelector('.lz-score');
         lzOpen('es', lz.redo); o.redo = lz.items.length === 2;
-        o.untouched = before === localStorage.getItem('srs_data') + localStorage.getItem('srs_revlog');
+        o.untouched = before === localStorage.getItem('srs_data') + localStorage.getItem('srs_revlog_z');
         return o;
       });
       ok('les cartes les plus ratées sont listées, sangsues d\'abord', r.none === 0 && JSON.stringify(r.list) === JSON.stringify([4, true, 5]) && r.btn, JSON.stringify(r));
@@ -280,7 +280,7 @@ const AUDIT = (min) => {
         for(let i = 0; i < 160; i++) log.push([en[i % 25], now - 3600e3, 2, 2]);
         ['presente', 'preterito', 'perfecto', 'imperfecto', 'futuro', 'subjuntivo', 'imperativo', 'condicional', 'subj_imperfecto'].forEach(t => log.push(['conj:hablar|' + t, now, 2, 0]));
         log.push(['prod:en:x', now, 0, 0]);
-        localStorage.setItem('srs_revlog', JSON.stringify(log)); try { srsRevlogInvalidateCache(); } catch(e) {}
+        srsRevlogSave(log);
         const got = badgeCheck().map(b => b.id);
         o.got = ['en_mature25', 'en_day150', 'es_tenses'].every(x => got.includes(x)) && !got.includes('en_mature100') && !got.includes('en_prod50') && !got.includes('es_conj50');
         o.prog = BADGES_DEF.find(b => b.id === 'en_mature100').p();
@@ -323,7 +323,7 @@ const AUDIT = (min) => {
         keys.forEach((k, i) => { Object.assign(data[k], { reps: 3, st: 'review', interval: i < 20 ? 30 : 5, due: t0 + 5 * DAY }); if(i >= 20 && i < 48) log.push([k, t0 - (i % 14) * DAY, 2, 0]); });
         srsSave(data); srsRevlogSave ? srsRevlogSave(log) : localStorage.setItem('srs_revlog', JSON.stringify(log));
         try { srsRevlogInvalidateCache(); } catch(e) {}
-        localStorage.setItem('srs_revlog', JSON.stringify(log)); try { srsRevlogInvalidateCache(); } catch(e) {}
+        srsRevlogSave(log);
         const L = {}; L[c1Day(new Date(start + 7 * DAY))] = { done: true, talk: true, listen: true }; L[c1Day(new Date(start + 8 * DAY))] = { talk: true }; L[c1Day(new Date(start + 1 * DAY))] = { done: true };
         localStorage.setItem('c1_log', JSON.stringify(L));
         const a = c1Progress(t0);
@@ -332,7 +332,7 @@ const AUDIT = (min) => {
         const before = c1Progress(start - 3 * DAY); o.before = [before.started, before.weekTarget, before.elapsed];
         const after = c1Progress(start + 200 * DAY); o.after = after.finished;
         // aucun rythme : pas d'estimation inventée
-        localStorage.setItem('srs_revlog', '[]'); try { srsRevlogInvalidateCache(); } catch(e) {}
+        srsRevlogSave([]);
         const none = c1Progress(t0); o.none = [none.pace, none.eta];
         openStats('en'); o.shown = !!document.querySelector('#stats-content .c1d');
         openStats('es'); o.hidden = !document.querySelector('#stats-content .c1d');
@@ -484,6 +484,136 @@ const AUDIT = (min) => {
       ok('atelier conjugaison : une partie se joue jusqu\'au bout dans les 4 modes', Object.values(r.atelier).every(Boolean) && r.atelierStars && p.errs.length === 0, JSON.stringify(r.atelier) + ' ' + p.errs.join(' | '));
       await p.close();
     }
+    if(want('stockage')) {
+      console.log('\nStockage de la progression');
+      const p = await open(browser, base);
+      const r = await p.evaluate(() => {
+        const o = {}, KEYS = ['en:dial', 'es:hace nada', 'prod:en:lisière « é »', 'conj:tener|preterito', 'en:a / b'], R = n => Math.floor(Math.random() * n), raw = () => localStorage.getItem(RV_KEY_Z), J = JSON.stringify;
+        const mk = (n, t = 1.79e12) => Array.from({ length: n }, () => [KEYS[R(5)] + (R(3) ? '' : R(4000)), (t += R(4) ? R(9e4) : R(4e8)), R(4), R(4), R(5) ? R(200) : R(36500), R(60001)]);
+        // aller-retour sur 60 historiques au hasard, puis ajout une par une = encodage complet
+        o.round = Array.from({ length: 60 }, (_, i) => mk(i * 7)).every(l => J(rvDecode(rvText(rvEncode(l)))) === J(l));
+        const L = mk(500); srsRevlogSave([]); const live = srsRevlogLoad(); L.forEach(x => { live.push(x); srsRevlogSave(live); });
+        o.append = raw() === rvText(rvEncode(L)) && localStorage.getItem('srs_revlog') === null;
+        live.length = 480; srsRevlogSave(live); live.push(L[499]); srsRevlogSave(live); srsRevlogInvalidateCache(); o.undo = J(srsRevlogLoad()) === J(L.slice(0, 480).concat([L[499]]));
+        o.per = Math.round((raw().length) / 481);
+        // ancien format : lu, puis réuni sans doublon avec le nouveau
+        srsRevlogSave(L.slice(0, 300)); localStorage.setItem('srs_revlog', J(L.slice(250))); srsRevlogInvalidateCache(); o.merge = J(srsRevlogLoad()) === J(L);
+        storeBoot(); srsRevlogInvalidateCache(); o.migrated = localStorage.getItem('srs_revlog') === null && J(srsRevlogLoad()) === J(L);
+        // entrée inattendue, horloge reculée : rien n'est perdu
+        const odd = L.slice(0, 5).concat([['en:x', 1.8e12, 2, 2, 3.5, 10]]); srsRevlogSave(odd); srsRevlogInvalidateCache(); o.odd = J(srsRevlogLoad()) === J(odd);
+        const back = L.slice(0, 5).concat([['en:x', L[0][1] - 5000, 2, 2, 3, 10]]); srsRevlogSave(back); srsRevlogInvalidateCache(); o.clock = srsRevlogLoad().length === 6 && srsRevlogLoad()[0][0] === 'en:x';
+        // texte abîmé : mis de côté, jamais écrasé
+        srsRevlogSave(L); const good = raw(), bads = [good.slice(0, -1), good.slice(0, -40), good.replace('"n":500', '"n":499'), good.slice(0, 200), 'zzz']; o.bad = bads.every(b => { localStorage.removeItem(RV_BAD); localStorage.setItem(RV_KEY_Z, b); srsRevlogInvalidateCache(); const l = srsRevlogLoad(); l.push(L[0]); srsRevlogSave(l); return l.length === 1 && localStorage.getItem(RV_BAD) === b; });
+        localStorage.removeItem(RV_BAD);
+        // stockage plein : prévenu, l'appli continue
+        srsRevlogSave(L); const set = Storage.prototype.setItem; let msg = ''; const keep = showToast; showToast = m => { msg = m; };
+        Storage.prototype.setItem = function() { throw new DOMException('plein', 'QuotaExceededError'); };
+        try { srsSave(srsLoad()); srsRevlogSave(srsRevlogLoad().concat([L[0]])); o.full = /stockage est plein/.test(msg); } catch(e) { o.full = String(e); }
+        Storage.prototype.setItem = set; showToast = keep; srsRevlogInvalidateCache(); o.kept = srsRevlogLoad().length === 500;
+        // un historique restauré ne frappe pas le boss
+        rpg.revSeen = 0; const hp = J(rpg.boss), old = [['en:dial', Date.now() - 9 * 864e5, 2, 2, 4, 10]]; srsRevlogSave(old); rpgSync(true); o.boss = J(rpg.boss) === hp && rpg.revSeen === 1;
+        srsRevlogSave([]);
+        // compression transparente (js/store-z.js)
+        const D = localStorage, rnd = n => Array.from({ length: n }, () => 'abcé ñ😀{}"\\\n0123€'.charAt(R(20)) + (R(6) ? '' : 'répétition ')).join('');
+        o.zip = [2000, 2001, 5000, 70000, 200000].every(n => { const t = rnd(n); D.setItem('oral_reports', t); return D.getItem('oral_reports') === t; }) && ['', 'a', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'.repeat(900), 'é'.repeat(70000)].every(t => zUnpack(zPack(t)) === t);
+        srsInvalidateCache(); const cards = srsLoad(); srsSave(cards); const txt = J(cards), st = zStore.raw('srs_data~z');
+        o.small = zStore.raw('srs_data') === null && D.getItem('srs_data') === txt && st.length * 3.5 < txt.length; o.ratio = +(txt.length / st.length).toFixed(1);
+        D.setItem('srs_data', '{}'); o.short = zStore.raw('srs_data') === '{}' && zStore.raw('srs_data~z') === null; D.removeItem('srs_data'); o.gone = D.getItem('srs_data') === null;
+        // l'ancienne version a réécrit par-dessus : la progression la plus complète gagne, l'autre est gardée
+        const rich = JSON.parse(txt); Object.values(rich).slice(0, 50).forEach(c => { c.reps = 9; }); srsSave(rich); const RT = J(rich);
+        Object.getOwnPropertyDescriptor(Storage.prototype, 'setItem'); D['srs_data'] = J({ 'en:dial': { reps: 1 } }); o.both = D.getItem('srs_data') === RT && zStore.raw('srs_data') === null && zUnpack(zStore.raw('srs_data~autre')).includes('en:dial'); D.removeItem('srs_data~autre');
+        // texte compressé abîmé : mis de côté et signalé
+        const zz = zStore.raw('srs_data~z'); o.zbad = [zz.slice(0, -1), zz.slice(0, 900), zz.replace(/^1;\d+/, '1;77'), 'zzz'].every(b => { D.removeItem('srs_data~illisible'); D.setItem('srs_data~z', b); const g = D.getItem('srs_data'); return g === null && D.getItem('srs_data~illisible') === b; }) && _zLost === 'srs_data';
+        D.removeItem('srs_data~illisible'); D.setItem('srs_data', txt); D.removeItem('oral_reports'); srsInvalidateCache();
+        return o;
+      });
+      // cartes illisibles au démarrage : la vieille progression intégrée ne remplace pas la vraie
+      const keepHero = await p.evaluate(() => { const now = Date.now(); srsRevlogSave([['en:dial', now - 9e5, 2, 2, 4, 10], ['en:rampant', now - 8e5, 2, 2, 4, 10]]); rpg.lvl = 99; rpgSave(); localStorage.setItem('en_xp', '123456'); localStorage.removeItem('srs_data'); localStorage.setItem('srs_data~z', '1;9;9;zzz'); return true; });
+      await p.reload(); await p.waitForFunction(() => typeof srsState !== 'undefined' && document.querySelector('.screen.active')); await p.waitForTimeout(3400);
+      const h = await p.evaluate(() => ({ lvl: rpg.lvl, xp: localStorage.getItem('en_xp'), n: srsRevlogLoad().length, aside: localStorage.getItem('srs_data~illisible'), toast: (document.getElementById('store-modal') || {}).textContent || '' }));
+      ok('cartes illisibles : signalé, et ni le héros, ni l\'XP, ni l\'historique ne sont écrasés', keepHero && h.lvl >= 99 && h.xp === '123456' && h.n === 2 && h.aside === '1;9;9;zzz' && /illisible/.test(h.toast), JSON.stringify(h));
+      ok('grosses données compressées sans que l\'appli le voie, relues à l\'identique', r.zip && r.small && r.short && r.gone, JSON.stringify(r));
+      ok('deux versions ou texte abîmé : la plus complète est gardée, rien n\'est effacé', r.both && r.zbad, JSON.stringify(r));
+      ok('historique compact : relu à l\'identique, ajout et annulation compris', r.round && r.append && r.undo && r.per < 25, JSON.stringify(r));
+      ok('ancien format converti et réuni sans doublon ni perte', r.merge && r.migrated && r.odd && r.clock, JSON.stringify(r));
+      ok('historique abîmé mis de côté ; stockage plein signalé sans bloquer', r.bad && r.full === true && r.kept && r.boss && p.errs.length === 0, JSON.stringify(r) + p.errs.join(' | '));
+      await p.close();
+    }
+    if(want('github')) {
+      console.log('\nSauvegarde automatique sur GitHub');
+      // GitHub simulé : un dépôt en mémoire, avec les mêmes réponses que l'API
+      const G = { files: {}, priv: true, fail: 0, puts: 0, log: [], n: 0 }, TOK = 'github_pat_' + 'A1b2C3d4E5f6G7h8I9j0K1';
+      const crypto = require('crypto'), shaOf = b => crypto.createHash('sha1').update(b).digest('hex');
+      const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+      await ctx.route(/gstatic|googleapis|firebase/, x => x.abort());
+      await ctx.route('https://api.github.com/**', async rt => {
+        const q = rt.request(), H = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization, content-type', 'access-control-allow-methods': 'GET, PUT' }, rep = (status, b, raw) => rt.fulfill({ status, headers: { ...H, 'content-type': 'application/json' }, body: raw ? b : JSON.stringify(b) });
+        if(q.method() === 'OPTIONS') return rt.fulfill({ status: 204, headers: H });
+        G.log.push(q.method() + ' ' + q.url().slice(28));
+        if(G.fail === 'net') return rt.abort(); if(G.fail) return rep(G.fail, { message: 'erreur' });
+        if(q.headers().authorization !== 'Bearer ' + TOK) return rep(401, { message: 'Bad credentials' });
+        const m = new URL(q.url()).pathname.match(/^\/repos\/moi\/aprende-sauvegardes(?:\/contents\/?(.*))?$/); if(!m) return rep(404, { message: 'Not Found' });
+        if(m[1] === undefined) return rep(200, { full_name: 'moi/aprende-sauvegardes', private: G.priv });
+        const path = decodeURIComponent(m[1]), f = G.files[path];
+        if(q.method() === 'PUT') {
+          const b = JSON.parse(q.postData()), buf = Buffer.from(b.content, 'base64'); G.puts++;
+          if(f && !b.sha) return rep(422, { message: 'Invalid request. "sha" wasn\'t supplied.' }); if(f && b.sha !== shaOf(f)) return rep(409, { message: path + ' does not match ' + b.sha });
+          G.files[path] = buf; if(/^Sauvegarde/.test(b.message)) G.msg = b.message; return rep(f ? 200 : 201, { content: { path, sha: shaOf(buf), size: buf.length } });
+        }
+        if(f) return /raw/.test(q.headers().accept) ? rep(200, f.toString(), true) : rep(200, { path, sha: shaOf(f), size: f.length, content: '', encoding: 'none' });
+        const kids = {}; Object.keys(G.files).filter(k => !path || k.startsWith(path + '/')).forEach(k => { const rest = path ? k.slice(path.length + 1) : k, n = rest.split('/')[0], full = (path ? path + '/' : '') + n; kids[n] = rest.includes('/') ? { type: 'dir', name: n, path: full, size: 0 } : { type: 'file', name: n, path: full, size: G.files[k].length, sha: shaOf(G.files[k]) }; });
+        return Object.keys(kids).length ? rep(200, Object.values(kids)) : rep(404, { message: path ? 'Not Found' : 'This repository is empty.' });
+      });
+      const boot = async () => { const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); p.on('dialog', d => { p.asked = d.message(); d.accept(); }); await p.goto(base + '/index.html?local=1'); await p.waitForFunction(() => typeof srsState !== 'undefined' && document.querySelector('.screen.active')); await p.waitForTimeout(400); return p; };
+      let p = await boot();
+      const seed = n => p.evaluate(n => { const t = Date.now() - n * 1000, d = srsLoad(), ks = Object.keys(d).filter(k => k.startsWith('en:')).slice(0, 40); ks.forEach(k => { d[k].reps = 3; d[k].st = 'review'; }); srsSave(d); srsRevlogSave(Array.from({ length: n }, (_, i) => [ks[i % 40], t + i * 1000, 2, 2, 4, 3000])); }, n);
+      const connect = (tok, repo) => p.evaluate(async ([tok, repo]) => { ghOpenSetup(); document.getElementById('gh-token').value = tok; document.getElementById('gh-repo').value = repo; await ghConnect(); return document.getElementById('gh-msg').textContent; }, [tok, repo]);
+      const state = () => p.evaluate(() => ({ s: ghState(), on: !!ghConf(), card: ghCardHTML().replace(/<[^>]+>/g, ' '), n: srsRevlogLoad().length }));
+      const last = () => { const k = Object.keys(G.files).filter(k => /\/\d{4}-\d\d-\d\d\.json$/.test(k)).sort().pop(); return k ? JSON.parse(G.files[k]) : null; };
+      await seed(300);
+      const no = [await connect('ghp_' + 'x'.repeat(36), 'moi/aprende-sauvegardes'), await connect('github_pat_' + 'z'.repeat(22), 'moi/aprende-sauvegardes'), await connect(TOK, 'moi/autre')];
+      G.priv = false; no.push(await connect(TOK, 'moi/aprende-sauvegardes')); G.priv = true;
+      ok('clé trop large, clé refusée, mauvais dépôt ou dépôt public : expliqué, rien n\'est envoyé', /tous tes dépôts/.test(no[0]) && /refusée/.test(no[1]) && /introuvable/.test(no[2]) && /public/.test(no[3]) && !G.puts && !(await state()).on, JSON.stringify(no));
+      await p.evaluate(() => localStorage.setItem('srs_data_backup_sm2', '{"vieux":1}'));
+      await connect('  ' + TOK + ' ', 'https://github.com/moi/aprende-sauvegardes.git');
+      let s = await state(), d = last();
+      const same = await p.evaluate(d => { const e = JSON.parse(JSON.stringify(buildProgressExport())); delete e.exported_at; delete d.exported_at; return Object.keys({ ...e, ...d }).filter(k => JSON.stringify(e[k]) !== JSON.stringify(d[k])).map(k => k + ' ' + JSON.stringify(e[k]).slice(0, 300) + ' <> ' + JSON.stringify(d[k]).slice(0, 300)); }, last());
+      ok('première sauvegarde (dépôt vide) : tout y est, identique à « Exporter »', s.on && !same.length && d.srs_revlog.length === 300 && /300 révisions/.test(s.card) && /300 révisions/.test(G.msg), JSON.stringify(same) + JSON.stringify(s));
+      const leak = await p.evaluate(tok => JSON.stringify(buildProgressExport()).includes(tok) || document.documentElement.outerHTML.includes(tok), TOK);
+      ok('la clé ne sort jamais : ni sauvegarde, ni export, ni page ; vieille copie déplacée', !leak && !Object.values(G.files).some(b => b.includes(TOK)) && G.files['ordinateur/ancien-srs_data_backup_sm2.json'] + '' === '{"vieux":1}' && await p.evaluate(() => localStorage.getItem('srs_data_backup_sm2') === null));
+      // rythme : rien de neuf → rien ; du neuf → au plus toutes les 30 min, ou 10 min en quittant
+      const tick = (add, ago, leave) => p.evaluate(async ([add, ago, leave]) => { const L = srsRevlogLoad(); for(let i = 0; i < add; i++) L.push(['en:dial', Date.now(), 2, 2, 4, 1000 + i]); if(add) srsRevlogSave(L); const S = ghState(); S.at = Date.now() - ago * 60e3; crsSetJ(GH_STATE, S); await ghTick(leave); }, [add, ago, leave]);
+      const c = []; let n0 = G.puts; for(const a of [[0, 999, false], [1, 5, false], [0, 12, true], [1, 12, false], [0, 31, false]]) { await tick(...a); c.push(G.puts - n0); n0 = G.puts; }
+      ok('sauvegarde seule quand il y a du nouveau, sans insister', c.join() === '0,0,1,0,1' && last().srs_revlog.length === 302, c.join());
+      G.files[Object.keys(G.files).find(k => /\d\.json$/.test(k))] = Buffer.from('{"autre":1}'); await tick(1, 40, false); s = await state();
+      ok('fichier modifié ailleurs entre-temps : repris tout seul', !s.s.err && last().srs_revlog.length === 303, JSON.stringify(s));
+      const errs = []; for(const f of ['net', 500, 401, 403]) { G.fail = f; await p.evaluate(() => { const S = ghState(); delete S.err; crsSetJ(GH_STATE, S); }); await tick(1, 40, false); errs.push((await state()).s.err); } n0 = G.log.length; await tick(1, 40, false); const calm = G.log.length === n0; G.fail = 0;
+      ok('panne, clé expirée : message clair, dernière sauvegarde affichée, pas d\'acharnement', /connexion/.test(errs[0]) && /répond pas/.test(errs[1]) && /expiré/.test(errs[2]) && /écrire/.test(errs[3]) && calm && /Dernière/.test((await state()).card) && p.errs.length === 0, JSON.stringify(errs) + p.errs.join());
+      // progression perdue sur l'appareil : la bonne sauvegarde n'est pas écrasée
+      await p.evaluate(() => { const S = ghState(); delete S.err; crsSetJ(GH_STATE, S); }); await tick(0, 40, false); const full = last().srs_revlog.length; n0 = G.puts;
+      await seed(20); await tick(0, 40, false); s = await state();
+      ok('progression qui rétrécit : la sauvegarde complète est protégée', G.puts === n0 && s.s.err === 'reduit' && last().srs_revlog.length === full && /rétréci/.test(s.card), JSON.stringify(s));
+      await p.evaluate(() => { const S = ghState(); delete S.err; S.n = 5; crsSetJ(GH_STATE, S); const d = srsLoad(); Object.keys(d).forEach((k, i) => { if(i > 3) d[k].reps = 0; }); srsSave(d); }); n0 = G.puts; await tick(1, 40, false);
+      ok('même protection si ce sont les cartes qui ont disparu', G.puts === n0 && (await state()).s.err === 'reduit');
+      // nouveau téléphone : tout est vide, on recolle la clé
+      await p.evaluate(() => localStorage.clear()); await p.close(); p = await boot(); await seed(5);
+      await connect(TOK, 'moi/aprende-sauvegardes'); s = await state(); n0 = G.puts; await tick(1, 99, true);
+      const asks = await p.evaluate(() => document.getElementById('gh-modal').textContent);
+      ok('nouveau téléphone : on demande laquelle garder, sans rien envoyer avant', !!s.s.wait && G.puts === n0 && /Quelle progression/.test(asks), JSON.stringify(s));
+      await p.evaluate(() => ghRestore(ghState().wait.path)); await p.waitForTimeout(300); s = await state();
+      const rest = await p.evaluate(() => Object.values(srsLoad()).filter(c => c.reps > 0).length);
+      ok('restauration : historique et cartes revenus, ancien état mis de côté', s.n === full && rest >= 40 && !s.s.wait && Object.keys(G.files).some(k => /avant-restauration/.test(k)) && p.errs.length === 0, JSON.stringify({ s, full, rest }) + p.errs.join(' | '));
+      await p.evaluate(() => ghOpenRestore()); await p.waitForTimeout(200);
+      const rows = await p.evaluate(() => [...document.querySelectorAll('#gh-list .gh-row')].map(b => b.textContent));
+      await p.reload(); await p.waitForTimeout(800); const again = await state();
+      ok('liste des sauvegardes, et tout tient après un redémarrage', rows.length === 2 && again.on && again.n === full && !(await p.evaluate(() => ghCardHTML())).includes('⚠️'), JSON.stringify({ rows, again }));
+      if(process.env.APRENDE_SHOT) {
+        await p.evaluate(() => { openSettingsModal(); document.getElementById('gh-card').scrollIntoView({ block: 'center' }); }); await p.waitForTimeout(600); await p.screenshot({ path: process.env.APRENDE_SHOT + '-card.png' });
+        await p.evaluate(() => { ghOpenSetup(); }); await p.waitForTimeout(600); await p.screenshot({ path: process.env.APRENDE_SHOT + '-setup.png' });
+        await p.evaluate(() => { ghOpenRestore(); }); await p.waitForTimeout(600); await p.screenshot({ path: process.env.APRENDE_SHOT + '-list.png' });
+      }
+      await ctx.close();
+    }
     if(want('voix')) {
       console.log('\nVoix par-dessus la musique');
       const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
@@ -548,7 +678,7 @@ const AUDIT = (min) => {
         const due = s => srsIsDue({ due: T(s) }); o.due = [due('2026-12-25T23:00:00'), due('2026-12-26T02:00:00'), due('2026-12-26T05:00:00')];
         o.cal = [srsCalendarDaysDiff(T('2026-12-26T02:00:00')), srsCalendarDaysDiff(T('2026-12-26T05:00:00'))];
         // quota : les nouvelles vues à 22 h comptent encore à 1 h 30
-        localStorage.setItem('srs_revlog', JSON.stringify([['en:a', T('2026-12-25T03:00:00'), 2, 0, 0, 10], ['en:b', T('2026-12-25T22:00:00'), 2, 0, 0, 10], ['en:c', T('2026-12-26T01:00:00'), 2, 0, 0, 10]])); srsRevlogInvalidateCache();
+        srsRevlogSave([['en:a', T('2026-12-25T03:00:00'), 2, 0, 0, 10], ['en:b', T('2026-12-25T22:00:00'), 2, 0, 0, 10], ['en:c', T('2026-12-26T01:00:00'), 2, 0, 0, 10]]);
         o.intro = srsIntroducedToday('en');
         // série : l'ancien nom du jour (minuit) ne casse rien, une vraie journée manquée oui
         const st = (day, sd, n) => { rpg.day = day; rpg.streakDay = sd; rpg.streak = n; rpg.freezes = 0; rpg.rest = false; rpg.dayXP = 20; rpg.hp = 50; rpgSync(true); return [rpg.streak, rpg.streakDay]; };
@@ -662,7 +792,7 @@ const AUDIT = (min) => {
         const o = {}, day = 864e5, now = Date.now(), d = srsLoad(), M = 'en:to ship [sb]', T = 'en:to ship sb', F = 'en:fathom', FM = 'en:fathom [sth]';
         const known = due => ({ lang: 'en', reps: 5, st: 'review', interval: 40, s: 40, d: 5, lr: now - 20 * day, due, step: null });
         for(const k in d) if(d[k].reps) d[k].due = now + 90 * day; for(const k of [M, T, F, FM]) Object.assign(d[k] = d[k] || {}, known(now + 20 * day), { word: k.slice(3) }); srsSave(d);
-        localStorage.setItem('srs_revlog', '[]'); srsRevlogInvalidateCache(); ['prod', 'ecoute'].forEach(k => { localStorage.removeItem('xc_' + k + '_per_day_en'); localStorage.setItem('xc_' + k + '_per_day_en', '4'); });
+        srsRevlogSave([]); ['prod', 'ecoute'].forEach(k => { localStorage.removeItem('xc_' + k + '_per_day_en'); localStorage.setItem('xc_' + k + '_per_day_en', '4'); });
         const x = due => ({ ...xcNewRec('ecoute:en:a'), reps: 3, st: 'review', interval: 9, s: 9, d: 5, lr: now - 10 * day, due });
         const ks = q => [...q.reviews, ...q.learnNow, ...q.learnLater, ...q.news].map(e => e.key);
         // cas du 25/12 : l'écoute de la jumelle est due, celle de la principale a été vue il y a 3 jours
@@ -696,7 +826,7 @@ const AUDIT = (min) => {
       const p = await open(browser, base);
       const r = await p.evaluate(async () => {
         const o = {}, day = 864e5, now = Date.now(), d = srsLoad(), K = 'en:pall';
-        localStorage.setItem('gram_per_day', '0'); localStorage.setItem('srs_revlog', '[]'); srsRevlogInvalidateCache();
+        localStorage.setItem('gram_per_day', '0'); srsRevlogSave([]);
         const fresh = () => ({ lang: 'en', word: 'pall', fr: 'voile', reps: 4, st: 'review', interval: 5, s: 5, d: 7, lr: now - 5 * day, due: now - 1000, step: null, lapses: 1 });
         const only = c => { for(const k in d) if(k.startsWith('en:') && k !== K) d[k].due = now + 50 * day; d[K] = c; srsSave(d); };
         const card = () => srsLoad()[K], wait = () => new Promise(r => setTimeout(r, 380));
@@ -726,7 +856,7 @@ const AUDIT = (min) => {
         // deuxième blocage : 5 jours ; les échecs d'avant la première pause ne comptent plus
         const e = card(); e.pz = Date.now() - 1; srsSave(srsLoad()); for(let i = 0; i < 4; i++) await grade(0); o.second = card().pzN === 2 && card().interval === 5;
         // échecs vieux de plus de 14 jours : pas de pause
-        only(fresh()); localStorage.setItem('srs_revlog', JSON.stringify([20, 19, 18].map(x => [K, now - x * day, 0, 2, 0, 10]))); srsRevlogInvalidateCache(); await grade(0); o.old = !card().pzOn;
+        only(fresh()); srsRevlogSave([20, 19, 18].map(x => [K, now - x * day, 0, 2, 0, 10])); await grade(0); o.old = !card().pzOn;
         // phrase trouvée dans une histoire, et aucune pour un mot absent
         o.story = !!lzPhrase('en', 'hotwire') && lzPhrase('en', 'zzzqqq') === null;
         const s = buildProgressExport().srs_data[K]; o.saved = !!s;
@@ -747,7 +877,7 @@ const AUDIT = (min) => {
       const p = await open(browser, base);
       const r = await p.evaluate(async () => {
         const o = {}, day = 864e5, now = Date.now(), wait = () => new Promise(r => setTimeout(r, 380));
-        const log = l => { localStorage.setItem('srs_revlog', JSON.stringify(l)); srsRevlogInvalidateCache(); };
+        const log = l => { srsRevlogSave(l); };
         const T = q => [...new Set([...q.news, ...q.reviews, ...q.learnNow, ...q.learnLater].map(e => e.tense))].sort().join();
         localStorage.removeItem('conj_stage'); localStorage.setItem('conj_srs', '{}'); conjInvalidateCache(); localStorage.setItem('conj_per_day', '50'); log([]);
         o.start = conjActive().join(); o.news = T(conjQueue(now));
@@ -796,7 +926,7 @@ const AUDIT = (min) => {
         const P = (t, a) => ({ text: t, answers: [].concat(a) });
         o.forms = [gramJudge("'ll stay", P('we ___ home', 'will stay')), gramJudge('will not have', P('I ___ it', "won't have")), gramJudge('I’ve been', P('I ___ there', 'have been')), gramJudge('dads', P("my ___ side", "dad's")), gramJudge('would stay', P('we ___ home', 'will stay')), gramJudge("'d seen", P('she ___ it', ['had seen', "'d seen"]))].join();
         // file : 4 nouvelles au plus, anglais seulement, urgentes d'abord, première carte dans les trois premières
-        localStorage.setItem('gram_srs', '{}'); gramInvalidateCache(); localStorage.removeItem('gram_per_day'); localStorage.setItem('srs_revlog', '[]'); srsRevlogInvalidateCache();
+        localStorage.setItem('gram_srs', '{}'); gramInvalidateCache(); localStorage.removeItem('gram_per_day'); srsRevlogSave([]);
         const q = gramQueue(now); o.first = q.news.map(e => e.key).join(); openSRS('en');
         o.pos = srsState.queue.findIndex(e => e.gram); o.es = srsBuildQueue('es').some(e => e.gram); o.order = new Set(gramOrder()).size;
         // fausse réponse : pas de « Bien », règle affichée ; bonne réponse : Bien possible, autre phrase la fois suivante
@@ -981,11 +1111,11 @@ const AUDIT = (min) => {
         openSRS('en'); const done = [];
         for(let i = 0; i < 6 && srsState.currentCard; i++) { const c = srsState.currentCard; done.push(c.lang + ':' + c.word); srsReveal(); srsGrade(i === 0 ? 0 : 2); await new Promise(r => setTimeout(r, 450)); }
         const d = JSON.parse(localStorage.getItem('srs_data'));
-        return { done, studied: Object.values(d).filter(c => c.reps > 0).length, revlog: JSON.parse(localStorage.getItem('srs_revlog') || '[]').length, total: Object.keys(d).length };
+        return { done, studied: Object.values(d).filter(c => c.reps > 0).length, revlog: srsRevlogLoad().length, total: Object.keys(d).length };
       });
       ok('noter des cartes les enregistre', before.studied >= 2 && before.revlog >= 6, JSON.stringify(before));
       for(let k = 0; k < 2; k++) { await p.reload(); await p.waitForFunction(() => typeof srsState !== 'undefined' && document.querySelector('.screen.active')); await p.waitForTimeout(500); }
-      const after = await p.evaluate(() => { const d = JSON.parse(localStorage.getItem('srs_data')); return { studied: Object.values(d).filter(c => c.reps > 0).length, revlog: JSON.parse(localStorage.getItem('srs_revlog') || '[]').length, total: Object.keys(d).length }; });
+      const after = await p.evaluate(() => { const d = JSON.parse(localStorage.getItem('srs_data')); return { studied: Object.values(d).filter(c => c.reps > 0).length, revlog: srsRevlogLoad().length, total: Object.keys(d).length }; });
       ok('après deux rechargements : mêmes cartes étudiées, même historique, aucune carte recréée', after.studied === before.studied && after.revlog === before.revlog && after.total === before.total, JSON.stringify({ before, after }));
       ok('aucune erreur JavaScript', p.errs.length === 0, p.errs.join(' | '));
       await p.close();
@@ -1230,8 +1360,10 @@ const AUDIT = (min) => {
       const exp = { studied: Object.values(parse(src.srs_data)).filter(c => c.reps > 0).length, revlog: parse(src.srs_revlog).length };
       const p = await open(browser, base, { fn: d => { for(const k in d) { if(['version', 'exported_at', 'app'].includes(k)) continue; localStorage.setItem(k, typeof d[k] === 'string' ? d[k] : JSON.stringify(d[k])); } }, arg: src });
       await p.reload(); await p.waitForFunction(() => typeof srsState !== 'undefined' && document.querySelector('.screen.active')); await p.waitForTimeout(500);
-      const got = await p.evaluate(() => ({ studied: Object.values(JSON.parse(localStorage.getItem('srs_data'))).filter(c => c.reps > 0).length, revlog: JSON.parse(localStorage.getItem('srs_revlog')).length }));
+      const got = await p.evaluate(() => ({ studied: Object.values(JSON.parse(localStorage.getItem('srs_data'))).filter(c => c.reps > 0).length, revlog: srsRevlogLoad().length }));
       ok(`les ${exp.studied} cartes étudiées et les ${exp.revlog} révisions sont conservées`, got.studied >= exp.studied && got.revlog === exp.revlog, JSON.stringify({ exp, got }));
+      const same = await p.evaluate(L => JSON.stringify(srsRevlogLoad()) === JSON.stringify(L) && localStorage.getItem('srs_revlog') === null, parse(src.srs_revlog));
+      ok('vrai historique converti au format compact, à l\'identique', same);
       const q = await p.evaluate(() => { localStorage.setItem('srs_catchup_en', 'off'); localStorage.setItem('srs_new_per_day_en', '20'); localStorage.setItem('srs_smooth_cap', '0'); srsState.lang = 'en'; srsBuildQueue('en'); const c = srsState.counts; return { newC: c.newC, buried: c.buried, catchup: c.catchup, smooth: c.smooth, left: c.newLeft, npd: srsNewPerDay('en'), intro: srsIntroducedToday('en'), unseen: Object.values(JSON.parse(localStorage.getItem('srs_data'))).filter(x => x.lang === 'en' && !x.reps).length, fams: [srsFamilyKey('my results'), srsFamilyKey('my time off'), srsFamilyKey('maleta'), srsFamilyKey('maletero')] }; });
       const tw = await p.evaluate(() => {
         const d = srsLoad(), M = 'en:to get hold of sb', T = 'en:get hold of sb', past = Date.now() - 864e5;

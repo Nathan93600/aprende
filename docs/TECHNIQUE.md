@@ -29,6 +29,9 @@ config.js               réglages de l'installation : Firebase oui/non, progress
 sync.js                 stockage : localStorage natif (mode local) ou synchronisation Firebase
 js/                     la logique, découpée par domaine (26 fichiers, chargés dans l'ordre de index.html) :
   progress-embedded.js    progression embarquée de l'auteur (voir config.js)
+  store-z.js              compression transparente des grosses clés de localStorage (juste après sync.js)
+  revlog.js               historique des révisions au format compact, place utilisée, stockage plein
+  gh-backup.js            sauvegarde automatique dans un dépôt GitHub privé
   lang.js                 langue courante
   data-es.js, data-en.js, data-ln.js   paquets de mots (VOCAB, ENGLISH, LINGALA)
   en-oral.js              anglais oral : niveaux, prononciation, accent
@@ -103,7 +106,10 @@ Une copie de l'appli n'en a pas besoin : mettre `firebase: false`.
 | Clé | Contenu |
 |---|---|
 | `srs_data` | cartes de révision, objet `{"<lang>:<mot>": carte}` (voir §6) |
-| `srs_revlog` | historique des révisions `[clé, horodatage, note 0-3, type 0-3, intervalle, durée ms]` |
+| `srs_revlog_z` | historique des révisions, format compact (`js/revlog.js`, environ 10 caractères par révision). Toujours passer par `srsRevlogLoad()` / `srsRevlogSave()` |
+| `srs_revlog` | le même en JSON `[clé, horodatage, note 0-3, type 0-3, intervalle, durée ms]` : ancien format, encore utilisé en mode en ligne et dans les sauvegardes. S'il réapparaît en local, il est réuni sans doublon |
+| `srs_revlog_illisible` | texte d'un historique abîmé, mis de côté pour être réparé |
+| `gh_backup`, `gh_backup_etat` | dépôt et clé de la sauvegarde GitHub, dernier envoi ou erreur. Propres à l'appareil : jamais exportés |
 | `srs_new_per_day` | nombre de nouvelles cartes par jour |
 | `es_xp`, `en_xp`, `ln_xp`, `score`, `streak` | XP par langue, score, série de jours |
 | `es_mastered`, `en_mastered`, `ln_mastered`, `mastered` | mots maîtrisés dans les jeux |
@@ -120,6 +126,15 @@ Une copie de l'appli n'en a pas besoin : mettre `firebase: false`.
 | `aprende_sfx`, `aprende_vibe`, `aprende_notif` | réglages sons, vibrations, notifications |
 
 ### Sauvegarde
+
+- **GitHub** (`js/gh-backup.js`, mode local) : `ghTick()` envoie `buildProgressExport()` par l'API « contents » s'il y a du nouveau,
+  toutes les 30 min au plus (10 min quand on quitte l'appli), dans `<appareil>/AAAA-MM-JJ.json`. Garde-fous : dépôt privé
+  obligatoire, clé limitée (`github_pat_`), taille vérifiée après envoi, rien n'est écrasé si l'historique a perdu plus de 10 %,
+  copie `avant-restauration-…` avant toute restauration, échec de plus de 2 jours signalé au démarrage.
+- **Compression** (`js/store-z.js`, mode local) : `srs_data`, `oral_reports`, `extra_srs` et `crs_added` sont rangés sous `clé~z`.
+  `localStorage.getItem('srs_data')` rend le texte normal : rien à changer dans le code. `clé~illisible` et `clé~autre` gardent un
+  texte abîmé ou une deuxième version, jamais effacés tout seuls.
+- Limite de Safari : environ 2,5 millions de caractères. `storeBoot()` prévient à 80 %, `storeFail()` si un enregistrement échoue.
 
 `exportProgress()` écrit un fichier `aprende-progres-AAAA-MM-JJ.json` (format `version: 2`) avec la
 progression : révisions, historique, XP, mots maîtrisés, cours, RPG, prononciation, grammaire ;

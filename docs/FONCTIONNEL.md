@@ -232,6 +232,10 @@ avec une voix d'homme ou de femme selon le personnage.
   Sur iPhone, elles se taisent alors en mode silencieux.
 - **Sauvegarde** : exporte toute la progression dans un fichier `aprende-progres-AAAA-MM-JJ.json`
   (partage natif sur téléphone) ; **restauration** depuis ce fichier.
+- **Sauvegarde automatique** (Réglages → Données, mode local) : la progression part toute seule dans un dépôt GitHub
+  privé, un fichier par jour et par appareil. On crée le dépôt et une clé limitée à ce dépôt, puis on la colle dans
+  l'appli. **Restaurer** liste les sauvegardes ; l'état actuel est d'abord mis de côté. Sur un nouveau téléphone, coller
+  la clé suffit : l'appli propose de reprendre la sauvegarde la plus complète.
 - **Deux modes de stockage** :
   - **local** (par défaut sur téléphone, appli installée) : tout reste dans le téléphone, aucun compte ;
   - **synchronisé** (par défaut sur ordinateur) : connexion Google et synchronisation Firebase entre appareils.

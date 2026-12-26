@@ -26,7 +26,7 @@ function buildProgressExport() {
     // Aura map (synesthesia)
     aura_map: JSON.parse(localStorage.getItem('aura_map') || '{}'),
     // Historique des révisions, réglages, SRS prononciation et grammaire
-    srs_revlog: JSON.parse(localStorage.getItem('srs_revlog') || '[]'),
+    srs_revlog: srsRevlogLoad(),
     srs_new_per_day: srsNewPerDay('es'),
     srs_new_per_day_by_lang: { es: srsNewPerDay('es'), en: srsNewPerDay('en'), ln: srsNewPerDay('ln') },
     pron_srs: JSON.parse(localStorage.getItem('pron_srs') || '{}'),
@@ -254,79 +254,80 @@ function downloadJSON(blob, filename) {
   confetti('small');
 }
 
+// Remplace la progression par celle d'une sauvegarde (fichier, ou GitHub : noAsk, la question a déjà été posée)
+function importData(data, noAsk) {
+  if(!data.app || data.app !== 'aprende') {
+    if(!confirm('Ce fichier ne semble pas être une sauvegarde ¡Aprende!. Continuer quand même ?')) return false;
+  }
+  // Ask confirmation before overwriting
+  const currentSrs = Object.keys(JSON.parse(localStorage.getItem('srs_data') || '{}')).length;
+  const importSrs = Object.keys(data.srs_data || {}).length;
+  const msg = `Restaurer cette sauvegarde ?\n\n📥 À importer : ${importSrs} cartes SRS\n📤 État actuel : ${currentSrs} cartes SRS\n\n⚠️ Tes données actuelles seront écrasées.`;
+  if(!noAsk && !confirm(msg)) return false;
+
+  // Restore all keys
+  if(data.srs_data) { localStorage.setItem('srs_data', JSON.stringify(data.srs_data)); srsInvalidateCache(); }   // sinon la prochaine carte notée réécrit l'ancien état
+  if(data.es_xp !== undefined) localStorage.setItem('es_xp', String(data.es_xp));
+  if(data.ln_xp !== undefined) localStorage.setItem('ln_xp', String(data.ln_xp));
+  if(data.en_xp !== undefined) localStorage.setItem('en_xp', String(data.en_xp));
+  if(data.score !== undefined) localStorage.setItem('score', String(data.score));
+  if(data.streak !== undefined) localStorage.setItem('streak', String(data.streak));
+  if(data.mastered) localStorage.setItem('mastered', JSON.stringify(data.mastered));
+  if(data.es_mastered) localStorage.setItem('es_mastered', JSON.stringify(data.es_mastered));
+  if(data.ln_mastered) localStorage.setItem('ln_mastered', JSON.stringify(data.ln_mastered));
+  if(data.en_mastered) localStorage.setItem('en_mastered', JSON.stringify(data.en_mastered));
+  if(data.aura_map) localStorage.setItem('aura_map', JSON.stringify(data.aura_map));
+  if(Array.isArray(data.srs_revlog)) srsRevlogSave(data.srs_revlog);
+  if(data.srs_new_per_day !== undefined) localStorage.setItem('srs_new_per_day', String(data.srs_new_per_day));
+  if(data.srs_new_per_day_by_lang) Object.entries(data.srs_new_per_day_by_lang).forEach(([l, v]) => localStorage.setItem('srs_new_per_day_' + l, String(v)));
+  if(data.xc_per_day_by_lang) Object.entries(data.xc_per_day_by_lang).forEach(([l, o]) => ['prod', 'ecoute'].forEach(k => { if(o[k] !== undefined) localStorage.setItem('xc_' + k + '_per_day_' + l, String(o[k])); }));
+  if(data.pron_srs) localStorage.setItem('pron_srs', JSON.stringify(data.pron_srs));
+  if(data.grammar_srs) localStorage.setItem('grammar_srs', JSON.stringify(data.grammar_srs));
+  if(data.conj_srs) { localStorage.setItem('conj_srs', JSON.stringify(data.conj_srs)); conjInvalidateCache(); }
+  if(data.gram_srs) { localStorage.setItem('gram_srs', JSON.stringify(data.gram_srs)); gramInvalidateCache(); }
+  if(data.gram_per_day !== undefined) localStorage.setItem('gram_per_day', String(data.gram_per_day));
+  if(data.conj_stage && typeof data.conj_stage === 'object') localStorage.setItem('conj_stage', JSON.stringify(data.conj_stage));
+  if(data.conj_per_day !== undefined) localStorage.setItem('conj_per_day', String(data.conj_per_day));
+  if(data.extra_srs) { localStorage.setItem('extra_srs', JSON.stringify(data.extra_srs)); xcInvalidateCache(); }
+  ['xc_prod_per_day', 'xc_ecoute_per_day'].forEach(k => { if(data[k] !== undefined) localStorage.setItem(k, String(data[k])); });
+  if(data.c1_log) localStorage.setItem('c1_log', JSON.stringify(data.c1_log));
+  ['badges_earned', 'stories_done'].forEach(k => { if(Array.isArray(data[k])) localStorage.setItem(k, JSON.stringify(data[k])); });
+  if(data.ct_stars && typeof data.ct_stars === 'object') localStorage.setItem('ct_stars', JSON.stringify(data.ct_stars));
+  if(Array.isArray(data.level_tests)) localStorage.setItem('level_tests', JSON.stringify(data.level_tests));
+  if(Array.isArray(data.oral_reports)) localStorage.setItem('oral_reports', JSON.stringify(data.oral_reports));
+  if(data.conj_ustedes !== undefined) localStorage.setItem('conj_ustedes', String(data.conj_ustedes));
+  if(Array.isArray(data.pending_words)) { localStorage.setItem('pending_words', JSON.stringify(data.pending_words)); pwBadge(); }
+  if(data.crs_prog) localStorage.setItem('crs_prog', JSON.stringify(data.crs_prog));
+  if(data.crs_added) localStorage.setItem('crs_added', JSON.stringify(data.crs_added));
+  if(data.rpg) localStorage.setItem('rpg', JSON.stringify(data.rpg));
+  if(typeof crsMergeAdded === 'function') crsMergeAdded();
+  if(data.rpg && typeof rpgInit === 'function') rpgInit();
+  else if(typeof rpg !== 'undefined' && rpg) { rpg.seen = rpgLangXP(); rpg.revSeen = srsRevlogLoad().length; rpgSave(); }
+  srsMigrateAllToFsrs(); // une ancienne sauvegarde SM-2 est convertie automatiquement
+  srsInvalidateCache(); srsRevlogInvalidateCache();   // la migration et le parcours ont pu écrire directement
+  srsState.undo = []; srsState.skipped = []; srsState.currentCard = null;
+
+  // Reload state in memory
+  if(typeof state === 'object' && state) {
+    state.xp = data.score || state.xp;
+    state.streak = data.streak || state.streak;
+    state.mastered = data.mastered || state.mastered;
+  }
+
+  showToast(`✅ ${importSrs} cartes SRS restaurées`, 'correct-toast');
+  haptic('success');
+  confetti('big');
+  // Refresh visible stats
+  updateSRSDueBadges();
+  if(typeof updateHomeStats === 'function') updateHomeStats();
+  return true;
+}
 function importProgress(file) {
   if(!file) return;
   const reader = new FileReader();
   reader.onload = (e) => {
-    try {
-      const data = JSON.parse(e.target.result);
-      if(!data.app || data.app !== 'aprende') {
-        if(!confirm('Ce fichier ne semble pas être une sauvegarde ¡Aprende!. Continuer quand même ?')) return;
-      }
-      // Ask confirmation before overwriting
-      const currentSrs = Object.keys(JSON.parse(localStorage.getItem('srs_data') || '{}')).length;
-      const importSrs = Object.keys(data.srs_data || {}).length;
-      const msg = `Restaurer cette sauvegarde ?\n\n📥 À importer : ${importSrs} cartes SRS\n📤 État actuel : ${currentSrs} cartes SRS\n\n⚠️ Tes données actuelles seront écrasées.`;
-      if(!confirm(msg)) return;
-
-      // Restore all keys
-      if(data.srs_data) { localStorage.setItem('srs_data', JSON.stringify(data.srs_data)); srsInvalidateCache(); }   // sinon la prochaine carte notée réécrit l'ancien état
-      if(data.es_xp !== undefined) localStorage.setItem('es_xp', String(data.es_xp));
-      if(data.ln_xp !== undefined) localStorage.setItem('ln_xp', String(data.ln_xp));
-      if(data.en_xp !== undefined) localStorage.setItem('en_xp', String(data.en_xp));
-      if(data.score !== undefined) localStorage.setItem('score', String(data.score));
-      if(data.streak !== undefined) localStorage.setItem('streak', String(data.streak));
-      if(data.mastered) localStorage.setItem('mastered', JSON.stringify(data.mastered));
-      if(data.es_mastered) localStorage.setItem('es_mastered', JSON.stringify(data.es_mastered));
-      if(data.ln_mastered) localStorage.setItem('ln_mastered', JSON.stringify(data.ln_mastered));
-      if(data.en_mastered) localStorage.setItem('en_mastered', JSON.stringify(data.en_mastered));
-      if(data.aura_map) localStorage.setItem('aura_map', JSON.stringify(data.aura_map));
-      if(data.srs_revlog) { localStorage.setItem('srs_revlog', JSON.stringify(data.srs_revlog)); srsRevlogInvalidateCache(); }
-      if(data.srs_new_per_day !== undefined) localStorage.setItem('srs_new_per_day', String(data.srs_new_per_day));
-      if(data.srs_new_per_day_by_lang) Object.entries(data.srs_new_per_day_by_lang).forEach(([l, v]) => localStorage.setItem('srs_new_per_day_' + l, String(v)));
-      if(data.xc_per_day_by_lang) Object.entries(data.xc_per_day_by_lang).forEach(([l, o]) => ['prod', 'ecoute'].forEach(k => { if(o[k] !== undefined) localStorage.setItem('xc_' + k + '_per_day_' + l, String(o[k])); }));
-      if(data.pron_srs) localStorage.setItem('pron_srs', JSON.stringify(data.pron_srs));
-      if(data.grammar_srs) localStorage.setItem('grammar_srs', JSON.stringify(data.grammar_srs));
-      if(data.conj_srs) { localStorage.setItem('conj_srs', JSON.stringify(data.conj_srs)); conjInvalidateCache(); }
-      if(data.gram_srs) { localStorage.setItem('gram_srs', JSON.stringify(data.gram_srs)); gramInvalidateCache(); }
-      if(data.gram_per_day !== undefined) localStorage.setItem('gram_per_day', String(data.gram_per_day));
-      if(data.conj_stage && typeof data.conj_stage === 'object') localStorage.setItem('conj_stage', JSON.stringify(data.conj_stage));
-      if(data.conj_per_day !== undefined) localStorage.setItem('conj_per_day', String(data.conj_per_day));
-      if(data.extra_srs) { localStorage.setItem('extra_srs', JSON.stringify(data.extra_srs)); xcInvalidateCache(); }
-      ['xc_prod_per_day', 'xc_ecoute_per_day'].forEach(k => { if(data[k] !== undefined) localStorage.setItem(k, String(data[k])); });
-      if(data.c1_log) localStorage.setItem('c1_log', JSON.stringify(data.c1_log));
-      ['badges_earned', 'stories_done'].forEach(k => { if(Array.isArray(data[k])) localStorage.setItem(k, JSON.stringify(data[k])); });
-      if(data.ct_stars && typeof data.ct_stars === 'object') localStorage.setItem('ct_stars', JSON.stringify(data.ct_stars));
-      if(Array.isArray(data.level_tests)) localStorage.setItem('level_tests', JSON.stringify(data.level_tests));
-      if(Array.isArray(data.oral_reports)) localStorage.setItem('oral_reports', JSON.stringify(data.oral_reports));
-      if(data.conj_ustedes !== undefined) localStorage.setItem('conj_ustedes', String(data.conj_ustedes));
-      if(Array.isArray(data.pending_words)) { localStorage.setItem('pending_words', JSON.stringify(data.pending_words)); pwBadge(); }
-      if(data.crs_prog) localStorage.setItem('crs_prog', JSON.stringify(data.crs_prog));
-      if(data.crs_added) localStorage.setItem('crs_added', JSON.stringify(data.crs_added));
-      if(data.rpg) localStorage.setItem('rpg', JSON.stringify(data.rpg));
-      if(typeof crsMergeAdded === 'function') crsMergeAdded();
-      if(data.rpg && typeof rpgInit === 'function') rpgInit();
-      else if(typeof rpg !== 'undefined' && rpg) { rpg.seen = rpgLangXP(); rpg.revSeen = srsRevlogLoad().length; rpgSave(); }
-      srsMigrateAllToFsrs(); // une ancienne sauvegarde SM-2 est convertie automatiquement
-      srsInvalidateCache(); srsRevlogInvalidateCache();   // la migration et le parcours ont pu écrire directement
-      srsState.undo = []; srsState.skipped = []; srsState.currentCard = null;
-
-      // Reload state in memory
-      if(typeof state === 'object' && state) {
-        state.xp = data.score || state.xp;
-        state.streak = data.streak || state.streak;
-        state.mastered = data.mastered || state.mastered;
-      }
-
-      showToast(`✅ ${importSrs} cartes SRS restaurées`, 'correct-toast');
-      haptic('success');
-      confetti('big');
-      // Refresh visible stats
-      updateSRSDueBadges();
-      if(typeof updateHomeStats === 'function') updateHomeStats();
-    } catch(err) {
-      alert('❌ Impossible de lire le fichier : ' + err.message);
-    }
+    try { importData(JSON.parse(e.target.result)); }
+    catch(err) { alert('❌ Impossible de lire le fichier : ' + err.message); }
   };
   reader.onerror = () => alert('❌ Erreur de lecture du fichier');
   reader.readAsText(file);

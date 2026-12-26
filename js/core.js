@@ -97,12 +97,12 @@ function normalize(s) {
     .replace(/[^a-z0-9\s]/g,'').trim();
 }
 
-function showToast(msg, type='') {
+function showToast(msg, type='', ms=2000) {
   const t = document.getElementById('toast');
   t.textContent = msg;
   t.className = `toast show ${type}`;
   clearTimeout(t._timer);
-  t._timer = setTimeout(() => t.classList.remove('show'), 2000);
+  t._timer = setTimeout(() => t.classList.remove('show'), ms);
 }
 
 function addXP(n) {

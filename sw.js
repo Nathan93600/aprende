@@ -1,11 +1,12 @@
 // ¡Aprende! Service Worker v15 — stale-while-revalidate for instant updates
-const CACHE_NAME = 'aprende-v115';
+const CACHE_NAME = 'aprende-v116';
 const ASSETS = [
   './',
   'index.html',
   'style.css',
   'config.js',
   'sync.js',
+  'js/store-z.js',
   'js/progress-embedded.js',
   'js/day.js',
   'js/lang.js',
@@ -22,6 +23,7 @@ const ASSETS = [
   'js/sessions.js',
   'js/backup.js',
   'js/srs.js',
+  'js/revlog.js',
   'js/stats.js',
   'js/fx.js',
   'js/course.js',
@@ -43,6 +45,7 @@ const ASSETS = [
   'js/init.js',
   'js/sfx.js',
   'js/settings.js',
+  'js/gh-backup.js',
   'js/plan-c1.js',
   'js/level-test.js',
   'courses/es.js',
@@ -85,6 +88,7 @@ self.addEventListener('activate', e => {
 
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
+  if (new URL(e.request.url).hostname === 'api.github.com') return;   // sauvegardes : toujours en direct
   // Audio : laissé au réseau (Safari le demande par morceaux, ce que le cache ne sait pas servir)
   if (/\/audio\/.+\.mp3$/.test(new URL(e.request.url).pathname)) return;
 
