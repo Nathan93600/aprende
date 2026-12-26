@@ -12,7 +12,7 @@ Trois prompts prêts à coller sont dans [`prompts/`](prompts/) :
 
 | Étape | Prompt | Résultat |
 |---|---|---|
-| 1 | [`1_RECREER_SUR_GITHUB.md`](prompts/1_RECREER_SUR_GITHUB.md) | ta copie de l'appli sur ton GitHub, en ligne, en mode local |
+| 1 | [`1_RECREER_SUR_GITHUB.md`](prompts/1_RECREER_SUR_GITHUB.md) | ta copie de l'appli sur ton GitHub, en ligne |
 | 2 | [`2_QUESTIONNAIRE_PERSONNALISATION.md`](prompts/2_QUESTIONNAIRE_PERSONNALISATION.md) | Claude te pose une série de questions et adapte l'appli (garder les mots de l'auteur ou repartir de zéro) |
 | 3 | [`3_CONVERSATION_CLAUDE.md`](prompts/3_CONVERSATION_CLAUDE.md) | les instructions de ta conversation Claude de tous les jours (noter les mots, « génère ») |
 
@@ -27,8 +27,8 @@ Trois prompts prêts à coller sont dans [`prompts/`](prompts/) :
   clé API. Le premier million de caractères par mois est gratuit (voix Chirp 3 HD).
 - Python 3 sur ton ordinateur, seulement pour lancer le script des voix.
 
-Pas besoin de Firebase : ta copie fonctionne en **mode local** (les données restent dans ton
-navigateur ; sauvegarde et restauration par fichier depuis les Réglages).
+Pas de compte ni de serveur : les données restent sur ton appareil. Sauvegarde automatique dans un dépôt
+GitHub privé, ou par fichier, depuis les Réglages.
 
 ---
 
@@ -37,7 +37,7 @@ navigateur ; sauvegarde et restauration par fichier depuis les Réglages).
 Le prompt 1 fait tout ; à la main, cela revient à :
 
 1. Créer un dépôt à partir de `Nathan93600/aprende` (fork, ou nouveau dépôt avec une copie des fichiers).
-2. Dans `config.js` : `firebase: false` et `embeddedProgress: false`.
+2. Dans `config.js` : `embeddedProgress: false`.
 3. Dans `sw.js` : remettre `CACHE_NAME` à `'aprende-v1'` (ou un nom à toi).
 4. Dans `manifest.json` et `index.html` (`<title>`) : le nom de ton appli si tu veux le changer.
 5. Activer GitHub Pages : *Settings → Pages → Deploy from a branch → `master` (ou `main`) / root*.
@@ -109,8 +109,8 @@ Plus long : les trois langues sont codées en dur à plusieurs endroits. Liste d
    `AUDIO_MAP.it`, `playRecorded`/`crsSpeak` (voix du téléphone `it-IT`).
 3. **Écrans** : un accueil `home-it` dans `index.html` (copie de `home-ln`), le bouton dans le choix de
    langue et la barre latérale, le thème `t-it` (fin de `style.css`).
-4. **Progression** : clés `it_xp` et `it_mastered` dans `exportProgress`, la restauration et la liste des
-   clés synchronisées de `sync.js` ; quêtes et objectifs du jour du RPG.
+4. **Progression** : clés `it_xp` et `it_mastered` dans `exportProgress`, et la restauration
+   (`importData`) ; quêtes et objectifs du jour du RPG.
 5. **Voix** : ajouter la langue dans `VOICES` de `tools/voix_google.py`.
 6. **Vérifier** : chercher `'ln'` dans `js/` (`grep -rn "'ln'" js/`) et traiter chaque endroit ; tester toute l'appli.
 

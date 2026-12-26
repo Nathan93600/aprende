@@ -1,32 +1,29 @@
-// ¡Aprende! — js/init.js : Démarrage de l'appli (initApp, appelé par sync.js)
+// ¡Aprende! — js/init.js : Démarrage de l'appli
 // ═══════════════════════════════════════════════
-// INIT — called by sync.js after Firebase auth + data load
+// Tout est sur l'appareil (localStorage) : aucun compte, aucune connexion. Copies : js/gh-backup.js
 // ═══════════════════════════════════════════════
+let _appBooted = false;
 function initApp() {
-  console.log('[Aprende] initApp() — booting with Firestore data');
+  if(_appBooted) return; _appBooted = true;
 
-  // Hydrate from embedded backup ONLY if Firestore has no SRS data
+  // Progression intégrée à l'appli : seulement si aucune carte n'est enregistrée
   const existingSrs = localStorage.getItem('srs_data');
   const embeddedOk = typeof APRENDE_CONFIG === 'undefined' || APRENDE_CONFIG.embeddedProgress !== false;
   // … et seulement sur un appareil vierge : un héros ou un historique prouve qu'une vraie progression existe
   const used = !!localStorage.getItem('rpg') && (srsRevlogLoad().length > 0 || !!_zLost);
   if (embeddedOk && !used && (!existingSrs || existingSrs === '{}' || existingSrs === 'undefined')) {
-    console.log('[Aprende] No SRS data in Firestore — hydrating from embedded backup');
     hydrateFromBackup();
-  } else {
-    console.log('[Aprende] SRS data found in Firestore, skipping embedded backup');
   }
 
   try { storeBoot(); } catch(e) { console.error('[Aprende] storeBoot error:', e); }
 
-  // Re-read state from cache (populated by sync.js)
   state.xp = parseInt(localStorage.getItem('xp')||'0');
   state.streak = parseInt(localStorage.getItem('streak')||'0');
   state.mastered = JSON.parse(localStorage.getItem('mastered')||'[]');
 
   updateHomeStats();
   renderJournal('es');
-  crsMergeAdded(); // Re-merge course words into decks (cache is now populated by sync.js)
+  crsMergeAdded();
   try { srsMigrateAllToFsrs(); } catch(e) { console.error('[Aprende] srsMigrateAllToFsrs error:', e); }
   try { srsMigrateKeys(); } catch(e) { console.error('[Aprende] srsMigrateKeys error:', e); }
   try { srsAutoEnqueueNew(); } catch(e) { console.error('[Aprende] srsAutoEnqueueNew error:', e); }
@@ -108,4 +105,6 @@ document.getElementById('shuf-fr-input')?.addEventListener('keydown', e => { if(
 // visibilitychange → updateSRSDueBadges merged into crsBoot listener
 // Enter submits login form
 crsBoot(); // parcours + héros
+// window + capture : passe avant les autres écouteurs DOMContentLoaded (jeux, thème, mots en attente)
+window.addEventListener('DOMContentLoaded', () => { document.querySelectorAll('.screen').forEach(s => s.style.removeProperty('display')); initApp(); }, true);
 setTimeout(badgeCheck, 1500); // check badges on load

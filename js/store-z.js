@@ -1,6 +1,6 @@
-// ¡Aprende! — js/store-z.js : Compression des grosses données dans localStorage (mode local)
+// ¡Aprende! — js/store-z.js : Compression des grosses données dans localStorage
 // ═══════════════════════════════════════════════
-// Chargé juste après sync.js. Pour les clés de Z_KEYS, localStorage.getItem / setItem fonctionnent comme d'habitude, mais le texte est
+// Chargé avant tous les autres scripts de js/. Pour les clés de Z_KEYS, localStorage.getItem / setItem fonctionnent comme d'habitude, mais le texte est
 // rangé compressé sous « clé~z » : les cartes prennent 8 fois moins de place. Le reste de l'appli n'a rien à savoir.
 // Méthode : UTF-8 → LZ (blocs de type LZ4, fenêtre de 64 Ko) → 15 bits par caractère (codes 32 à 32799).
 // Sécurité : chaque écriture est relue et comparée ; au moindre écart, le texte est gardé tel quel, sans compression.
@@ -44,11 +44,10 @@ function zUnpack(z) {
 }
 
 // ── Branchement sur localStorage ──
-// En mode en ligne (Firebase), rien n'est compressé, mais ce qui l'a été reste lisible.
 let _zLost = '';   // clé illisible au chargement : signalée par storeBoot()
 const zStore = (() => {
   const P = Storage.prototype, get = P.getItem, set = P.setItem, del = P.removeItem, memo = {};
-  const on = typeof SYNC_LOCAL_MODE !== 'undefined' && SYNC_LOCAL_MODE, mine = (s, k) => Z_KEYS.has(k) && s !== window.sessionStorage;
+  const mine = (s, k) => Z_KEYS.has(k) && s !== window.sessionStorage;
   // deux versions en même temps (ancienne version de l'appli relancée après celle-ci) : on garde la plus complète, l'autre est mise de côté
   const weight = (k, t) => { if(k !== 'srs_data') return t.length; try { return Object.values(JSON.parse(t)).reduce((s, c) => s + ((c && c.reps) || 0), 0); } catch(e) { return -1; } };
   function read(s, k) {
@@ -72,7 +71,7 @@ const zStore = (() => {
   P.setItem = function(k, v) {
     if(!mine(this, k)) return set.call(this, k, v);
     v = String(v); let z = null;
-    if(on && v.length >= Z_MIN) try { z = zPack(v); if(z.length >= v.length || zUnpack(z) !== v) z = null; } catch(e) { z = null; }
+    if(v.length >= Z_MIN) try { z = zPack(v); if(z.length >= v.length || zUnpack(z) !== v) z = null; } catch(e) { z = null; }
     if(z === null) { set.call(this, k, v); del.call(this, k + '~z'); delete memo[k]; return; }
     set.call(this, k + '~z', z); memo[k] = { z, t: v };
     if(get.call(this, k) !== null) del.call(this, k);

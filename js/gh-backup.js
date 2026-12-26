@@ -9,8 +9,7 @@ const GH_CONF = 'gh_backup', GH_STATE = 'gh_backup_etat';
 const GH_GAP = 30 * 60e3, GH_GAP_LEAVE = 10 * 60e3, GH_RETRY = 10 * 60e3;
 let _ghBusy = false;
 
-function ghAvailable() { return typeof SYNC_LOCAL_MODE === 'undefined' || SYNC_LOCAL_MODE; }   // en ligne (Firebase), tout est déjà sauvegardé
-function ghConf() { const c = crsJ(GH_CONF, null); return ghAvailable() && c && c.repo && c.token ? c : null; }
+function ghConf() { const c = crsJ(GH_CONF, null); return c && c.repo && c.token ? c : null; }
 function ghState() { const s = crsJ(GH_STATE, null); return s && typeof s === 'object' ? s : {}; }
 function ghSetState(s) { crsSetJ(GH_STATE, s); ghPaint(); }
 function ghDevice() { const u = navigator.userAgent; return /iPhone|iPod/.test(u) ? 'iphone' : /iPad/.test(u) ? 'ipad' : /Android/.test(u) ? 'android' : 'ordinateur'; }
@@ -101,7 +100,6 @@ function ghTick(leave) {
   if(now - (S.at || 0) >= (leave ? GH_GAP_LEAVE : GH_GAP) || S.path !== ghDayPath()) return ghBackup();
 }
 function ghBoot() {
-  if(!ghAvailable()) return;
   setTimeout(() => {
     const S = ghState();
     if(ghConf() && S.err && S.at && Date.now() - S.at > 2 * 864e5) showToast(`⚠️ Pas de sauvegarde GitHub depuis ${Math.floor((Date.now() - S.at) / 864e5)} jours : regarde dans Réglages.`, 'wrong-toast', 7000);
@@ -141,7 +139,6 @@ function ghDate(ts) { const d = new Date(ts), h = d.toLocaleTimeString('fr-FR', 
 function ghMsg(t) { const m = document.getElementById('gh-msg'); if(m) m.textContent = t; }
 function ghModal(title, body) { showGenericModal('gh-modal', `<div class="gh"><div class="lz-top"><b>${title}</b><button type="button" class="pw-x" onclick="closeModal('gh-modal')" aria-label="Fermer">✕</button></div>${body}</div>`); }
 function ghCardHTML() {
-  if(!ghAvailable()) return '';
   const C = ghConf(), S = ghState(), n = x => x.toLocaleString('fr-FR');
   let st, btns;
   if(!C) { st = 'Pour l\'instant, ta progression n\'est que sur cet appareil.'; btns = '<button type="button" class="gbtn" onclick="ghOpenSetup()">Activer</button>'; }

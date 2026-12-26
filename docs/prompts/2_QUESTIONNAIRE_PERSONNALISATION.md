@@ -18,7 +18,7 @@ Règles :
 - Pose-moi les questions par groupes de 3 ou 4, avec des choix proposés quand c'est possible,
   et attends mes réponses avant le groupe suivant.
 - Ne modifie rien avant d'avoir toutes les réponses et de m'avoir montré le plan, puis attends mon « ok ».
-- L'appli reste statique : pas de serveur, pas de Firebase, pas d'IA à l'exécution.
+- L'appli reste statique : pas de serveur, pas de compte, pas d'IA à l'exécution.
 
 Groupe 1 — Moi
 1. Mon prénom (il remplace « Nathan » dans les cours et les exemples).

@@ -45,21 +45,6 @@ function rpgInit() {
       rpgSync(true);
       return;
     }
-    // ── Guard Firestore : si le cache SYNC contient des données mais rpg est null,
-    // c'est un problème de parsing, PAS un vrai nouveau joueur → on ne crée pas de héros
-    if(typeof SYNC !== 'undefined' && SYNC.cache && Object.keys(SYNC.cache).length > 5) {
-      console.error('[RPG] ⚠️ rpg null/invalide malgré', Object.keys(SYNC.cache).length, 'clés en cache SYNC.');
-      console.error('[RPG] Raw rpg value:', typeof SYNC.cache['rpg'], SYNC.cache['rpg'] ? String(SYNC.cache['rpg']).substring(0, 200) : SYNC.cache['rpg']);
-      // Héros temporaire en mémoire — on ne sauvegarde PAS pour ne pas écraser Firestore
-      const tot = lx.es + lx.ln + lx.en;
-      rpg = { lvl: 1, xp: 0, hp: RPG_MAXHP, gold: 0, cls: null, streak: 0, best: 0, streakDay: null, freezes: 0,
-              day: rpgDayKey(), dayXP: 0, dayLessons: 0, dayLessonsLang: { es: 0, ln: 0, en: 0 }, claimed: [], seen: lx, revSeen: revlog.length, boss: null, bossN: 0,
-              rewards: [{ e: '📺', n: 'Un épisode de série', c: 30 }, { e: '🍫', n: 'Une pause gourmande', c: 20 }, { e: '🎮', n: '30 min de jeu vidéo', c: 40 }],
-              log: [], trophies: [], rest: false, goldFrac: 0, deaths: 0, _noSave: true };
-      console.warn('[RPG] 🛡️ Héros temporaire créé (non sauvegardé). Recharge la page pour récupérer les vraies données.');
-      rpgBossEnsure();
-      return; // ← on sort SANS appeler rpgSync pour ne rien écraser
-    }
     const tot = lx.es + lx.ln + lx.en;
     // série de départ = jours consécutifs avec des révisions
     const days = new Set(revlog.map(r => rpgDayKey(r[1])));

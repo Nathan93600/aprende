@@ -5,7 +5,7 @@
 // Format de « srs_revlog_z » : en-tête JSON { v, n, t, b, k: [clés] } (nombre de révisions, dernière date, longueur : contrôlés à la lecture), un retour à la ligne, puis 4 nombres par révision :
 // numéro de la clé · temps depuis la précédente · intervalle × 16 + note × 4 + type · durée.
 // Nombres en base 47, avec deux alphabets en alternance (codes 33-79 puis 80-126) : pas besoin de séparateur.
-// L'ancien format (« srs_revlog », JSON) reste lu, et reste utilisé en mode en ligne (Firebase).
+// L'ancien format (« srs_revlog », JSON) reste lu : c'est aussi celui des sauvegardes.
 // ═══════════════════════════════════════════════
 const RV_KEY = 'srs_revlog', RV_KEY_Z = 'srs_revlog_z', RV_BAD = 'srs_revlog_illisible';
 let _rvCache = null, _rvEnc = null;   // _rvEnc : état du dernier encodage, pour n'ajouter que les nouvelles révisions
@@ -60,7 +60,6 @@ function srsRevlogLoad() {
 function srsRevlogSave(log) {
   _rvCache = log;
   try {
-    if(typeof SYNC_LOCAL_MODE !== 'undefined' && !SYNC_LOCAL_MODE) { localStorage.setItem(RV_KEY, JSON.stringify(log)); if(localStorage.getItem(RV_KEY_Z)) localStorage.removeItem(RV_KEY_Z); return; }
     let E = _rvEnc; _rvEnc = null;
     if(E && log.length >= E.n && (!E.n || log[E.n - 1] === E.last)) { for(let i = E.n; i < log.length && E; i++) if(!rvOne(E, log[i])) E = null; }   // cas courant : une révision de plus
     else E = null;
@@ -88,9 +87,8 @@ function storeFail(e) {
   if(Date.now() - _storeWarned < 60000) return; _storeWarned = Date.now();
   try { showToast('⚠️ Enregistrement impossible : le stockage est plein. Exporte ta progression dans Réglages, puis dis-le à Claude.', 'wrong-toast', 9000); } catch(e2) {}
 }
-// Au démarrage, en mode local : range l'historique et les cartes dans leur format compact et demande au navigateur de garder les données
+// Au démarrage : range l'historique et les cartes dans leur format compact et demande au navigateur de garder les données
 function storeBoot() {
-  if(typeof SYNC_LOCAL_MODE !== 'undefined' && !SYNC_LOCAL_MODE) return;
   if(localStorage.getItem(RV_KEY) !== null) srsRevlogSave(srsRevlogLoad());
   Z_KEYS.forEach(k => { const t = localStorage.getItem(k); if(t !== null && t.length >= Z_MIN && zStore.raw(k) !== null) localStorage.setItem(k, t); });   // première fois : compresse (js/store-z.js)
   if(_zLost) setTimeout(storeLostModal, 1200);

@@ -16,7 +16,7 @@
 | [docs/prompts/](docs/prompts/) | 3 prompts Claude : recréer l'appli sur son GitHub, la personnaliser, la conversation de tous les jours |
 
 **Tu veux ta propre ¡Aprende! ?** Commence par [docs/PERSONNALISER.md](docs/PERSONNALISER.md) :
-tu peux garder les mots existants ou repartir de zéro, sans Firebase ni serveur.
+tu peux garder les mots existants ou repartir de zéro, sans compte ni serveur.
 
 ---
 
@@ -64,18 +64,15 @@ tu peux garder les mots existants ou repartir de zéro, sans Firebase ni serveur
 
 - **Frontend** : HTML / CSS / JavaScript vanilla, sans étape de compilation
 - **PWA** : Service Worker + manifest.json, installable sur mobile
-- **Auth** : Firebase Authentication (Google Sign-In)
-- **Base de données** : Firestore avec persistance offline
-- **localStorage shim** : Sync bidirectionnel Firestore ↔ localStorage via `sync.js`
-- **Mode hors-ligne** : `SYNC_LOCAL_MODE` détecte PWA standalone et bypass Firebase
+- **Données** : sur l'appareil (`localStorage`, compressé), sans compte ni serveur
+- **Sauvegarde** : automatique dans un dépôt GitHub privé (facultatif), ou par fichier
 - **Hébergement** : GitHub Pages
 
 ## Structure
 
 ```
 ├── index.html        # tous les écrans
-├── config.js         # réglages : Firebase oui/non, progression embarquée oui/non
-├── sync.js           # stockage : localStorage (mode local) ou synchronisation Firebase
+├── config.js         # réglages : progression embarquée oui/non
 ├── js/               # logique découpée par domaine (paquets de mots, jeux, révision, histoires…)
 ├── tests/run.js      # tests automatiques
 ├── style.css         # styles et animations

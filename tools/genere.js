@@ -242,7 +242,7 @@ function cmdVerif() {
   try { tracked = cp.execSync('git ls-files -co --exclude-standard', { cwd: ROOT, encoding: 'utf8' }).split('\n').filter(f => /\.(js|py|json|html|md|txt|css)$/.test(f)); } catch(e) {}
   const leaks = [];
   for(const f of tracked) { let s; try { s = fs.readFileSync(path.join(ROOT, f), 'utf8'); } catch(e) { continue; } if(s.length > 3e6) continue;
-    if(/AIza[0-9A-Za-z_\-]{30,}/.test(s) && f !== 'sync.js') leaks.push(f + ' (clé Google)');
+    if(/AIza[0-9A-Za-z_\-]{30,}/.test(s)) leaks.push(f + ' (clé Google)');
     if(/AQ\.Ab[0-9A-Za-z_\-]{20,}/.test(s)) leaks.push(f + ' (clé Gemini)');
     if(/CLE_API\s*=\s*["'][^"']{12,}["']/.test(s)) leaks.push(f + ' (CLE_API renseignée)');
     if(/-----BEGIN [A-Z ]*PRIVATE KEY-----/.test(s)) leaks.push(f + ' (clé privée)'); }
@@ -276,8 +276,8 @@ async function cmdVoix(args = []) {
   const redoStories = args.includes('--histoires');   // réenregistre toutes les répliques des histoires (une voix par personnage)
   let chromium; try { ({ chromium } = require('playwright')); } catch(e) { console.log(C.r('Playwright introuvable : NODE_PATH=$(npm root -g) node tools/genere.js voix')); return 1; }
   const srv = await serve(), b = await chromium.launch(), p = await b.newPage();
-  await p.route(/gstatic|googleapis|firebase/, r => r.abort());
-  await p.goto(`http://localhost:${srv.address().port}/index.html?local=1`, { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(1500);
+  await p.route(/googleapis/, r => r.abort());
+  await p.goto(`http://localhost:${srv.address().port}/index.html`, { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(1500);
   // Tout ce que l'appli peut lire à voix haute en anglais et en espagnol
   // Ta voix clonée sur les textes oraux : en pause (accent trop français). Remettre à true pour la réactiver.
   const MOI_VOIX = false;

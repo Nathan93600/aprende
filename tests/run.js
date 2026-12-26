@@ -41,8 +41,8 @@ async function open(browser, base, setup) {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   page.errs = [];
   page.on('pageerror', e => page.errs.push(e.message));
-  await page.route(/gstatic|googleapis|firebase/, r => r.abort());      // pas de réseau externe pendant les tests
-  await page.goto(base + '/index.html?local=1');
+  await page.route(/googleapis/, r => r.abort());      // pas de réseau externe pendant les tests
+  await page.goto(base + '/index.html');
   if(setup) { await page.evaluate(() => localStorage.removeItem('srs_revlog_z')); await page.evaluate(setup.fn, setup.arg); await page.reload(); }
   await page.waitForFunction(() => typeof srsState !== 'undefined' && document.querySelector('.screen.active'), null, { timeout: 15000 });
   await page.waitForTimeout(600);
@@ -143,7 +143,11 @@ const AUDIT = (min) => {
       ok('l\'appli démarre sans erreur JavaScript', p.errs.length === 0, p.errs.join(' | '));
       const g = await p.evaluate(() => ['COURSES', 'CRS_FB', 'CRS_META', 'AUDIO_MAP', 'JOURNAL_SESSIONS', 'STORIES', 'PRON_DATA', 'APRENDE_CONFIG'].filter(k => { try { return eval('typeof ' + k) === 'undefined'; } catch(e) { return true; } }));
       ok('les données principales sont chargées', g.length === 0, 'manquant : ' + g);
-      ok('mode local actif', await p.evaluate(() => SYNC_LOCAL_MODE === true));
+      // aucune connexion : ni compte Google, ni serveur ; seules les polices viennent d'ailleurs
+      const q = await browser.newPage(), hosts = new Set(); q.on('request', x => { const h = new URL(x.url()).hostname; if(!/^(127\.0\.0\.1|localhost|)$/.test(h)) hosts.add(h); }); await q.route(/googleapis/, x => x.abort());
+      await q.goto(base + '/index.html'); await q.waitForTimeout(1200); const start = await q.evaluate(() => ({ boot: _appBooted, cards: Object.keys(srsLoad()).length > 100, login: !!document.querySelector('[id*=login],[class*=login]') })); await q.close();
+      const left = ['index.html', 'sw.js', 'config.js', 'style.css', ...fs.readdirSync(path.join(ROOT, 'js')).map(f => 'js/' + f)].filter(f => /firebase|firestore|gstatic|SYNC_LOCAL_MODE|syncCriticalFlush/i.test(fs.readFileSync(path.join(ROOT, f), 'utf8')));
+      ok('démarre sans compte ni connexion (plus rien de Firebase)', start.boot && start.cards && !start.login && [...hosts].join() === 'fonts.googleapis.com' && !left.length && !fs.existsSync(path.join(ROOT, 'sync.js')), JSON.stringify({ start, hosts: [...hosts], left }));
       ok('une carte de révision par mot est créée au premier lancement', await p.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('srs_data') || '{}')).length > 500));
       await p.close();
     }
@@ -545,7 +549,7 @@ const AUDIT = (min) => {
       const G = { files: {}, priv: true, fail: 0, puts: 0, log: [], n: 0 }, TOK = 'github_pat_' + 'A1b2C3d4E5f6G7h8I9j0K1';
       const crypto = require('crypto'), shaOf = b => crypto.createHash('sha1').update(b).digest('hex');
       const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
-      await ctx.route(/gstatic|googleapis|firebase/, x => x.abort());
+      await ctx.route(/googleapis/, x => x.abort());
       await ctx.route('https://api.github.com/**', async rt => {
         const q = rt.request(), H = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization, content-type', 'access-control-allow-methods': 'GET, PUT' }, rep = (status, b, raw) => rt.fulfill({ status, headers: { ...H, 'content-type': 'application/json' }, body: raw ? b : JSON.stringify(b) });
         if(q.method() === 'OPTIONS') return rt.fulfill({ status: 204, headers: H });
@@ -564,7 +568,7 @@ const AUDIT = (min) => {
         const kids = {}; Object.keys(G.files).filter(k => !path || k.startsWith(path + '/')).forEach(k => { const rest = path ? k.slice(path.length + 1) : k, n = rest.split('/')[0], full = (path ? path + '/' : '') + n; kids[n] = rest.includes('/') ? { type: 'dir', name: n, path: full, size: 0 } : { type: 'file', name: n, path: full, size: G.files[k].length, sha: shaOf(G.files[k]) }; });
         return Object.keys(kids).length ? rep(200, Object.values(kids)) : rep(404, { message: path ? 'Not Found' : 'This repository is empty.' });
       });
-      const boot = async () => { const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); p.on('dialog', d => { p.asked = d.message(); d.accept(); }); await p.goto(base + '/index.html?local=1'); await p.waitForFunction(() => typeof srsState !== 'undefined' && document.querySelector('.screen.active')); await p.waitForTimeout(400); return p; };
+      const boot = async () => { const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); p.on('dialog', d => { p.asked = d.message(); d.accept(); }); await p.goto(base + '/index.html'); await p.waitForFunction(() => typeof srsState !== 'undefined' && document.querySelector('.screen.active')); await p.waitForTimeout(400); return p; };
       let p = await boot();
       const seed = n => p.evaluate(n => { const t = Date.now() - n * 1000, d = srsLoad(), ks = Object.keys(d).filter(k => k.startsWith('en:')).slice(0, 40); ks.forEach(k => { d[k].reps = 3; d[k].st = 'review'; }); srsSave(d); srsRevlogSave(Array.from({ length: n }, (_, i) => [ks[i % 40], t + i * 1000, 2, 2, 4, 3000])); }, n);
       const connect = (tok, repo) => p.evaluate(async ([tok, repo]) => { ghOpenSetup(); document.getElementById('gh-token').value = tok; document.getElementById('gh-repo').value = repo; await ghConnect(); return document.getElementById('gh-msg').textContent; }, [tok, repo]);
@@ -625,9 +629,9 @@ const AUDIT = (min) => {
         window.SpeechRecognition = window.webkitSpeechRecognition = class { start() { L.push('micro:' + t); if(window.__micKo) throw new Error('refusé'); setTimeout(() => this.onend(), 50); } };
       });
       const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
-      await p.route(/gstatic|googleapis|firebase/, r => r.abort());
+      await p.route(/googleapis/, r => r.abort());
       const go = async () => { await p.waitForFunction(() => typeof srsState !== 'undefined' && document.querySelector('.screen.active')); await p.waitForTimeout(400); };
-      await p.goto(base + '/index.html?local=1'); await go();
+      await p.goto(base + '/index.html'); await go();
       const r = await p.evaluate(async () => {
         const wait = ms => new Promise(r => setTimeout(r, ms)), o = {}, L = window.__log, type = () => navigator.audioSession.type;
         o.start = type();
@@ -665,9 +669,9 @@ const AUDIT = (min) => {
       console.log('\nJournée qui commence à 4 h');
       const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'Europe/Paris', serviceWorkers: 'block' });
       const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
-      await p.route(/gstatic|googleapis|firebase/, r => r.abort());
+      await p.route(/googleapis/, r => r.abort());
       await p.clock.install({ time: new Date('2026-12-26T01:30:00+01:00') });
-      await p.goto(base + '/index.html?local=1');
+      await p.goto(base + '/index.html');
       await p.waitForFunction(() => typeof srsState !== 'undefined' && document.querySelector('.screen.active')); await p.clock.runFor(1500);
       const r = await p.evaluate(() => {
         const T = s => new Date(s).getTime(), o = {};
@@ -704,9 +708,9 @@ const AUDIT = (min) => {
       console.log('\nMarathon : 10 jours de révisions au hasard');
       const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'Europe/Paris', serviceWorkers: 'block' });
       const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); p.on('console', m => { if(m.type() === 'error' && /SRS|FATAL|Erreur/i.test(m.text())) p.errs.push(m.text()); });
-      await p.route(/gstatic|googleapis|firebase/, r => r.abort());
+      await p.route(/googleapis/, r => r.abort());
       let t = new Date('2026-12-26T18:00:00+01:00').getTime(); await p.clock.install({ time: t });
-      await p.goto(base + '/index.html?local=1'); await p.waitForFunction(() => typeof srsState !== 'undefined' && document.querySelector('.screen.active'));
+      await p.goto(base + '/index.html'); await p.waitForFunction(() => typeof srsState !== 'undefined' && document.querySelector('.screen.active'));
       if(process.env.APRENDE_BACKUP) { const bk = JSON.parse(fs.readFileSync(process.env.APRENDE_BACKUP, 'utf8')); await p.evaluate(d => { for(const k in d) if(!['version', 'exported_at', 'app'].includes(k)) localStorage.setItem(k, typeof d[k] === 'string' ? d[k] : JSON.stringify(d[k])); }, bk.data || bk); await p.reload(); await p.waitForFunction(() => typeof srsState !== 'undefined' && document.querySelector('.screen.active')); }
       await p.evaluate(() => { let s = 20261225; window._rnd = () => (s = (s * 1103515245 + 12345) % 2147483648) / 2147483648; window._st = { n: 0, grades: 0, undo: 0, pauses: 0, gram: 0, conj: 0, bad: [], days: new Set() }; ['es', 'en'].forEach(l => localStorage.setItem('srs_catchup_' + l, 'off')); openSRS('en'); });
       for(let round = 0; round < 60; round++) {

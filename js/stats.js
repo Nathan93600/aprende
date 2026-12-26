@@ -665,7 +665,6 @@ function srsRefresh() {
     document.getElementById('srs-empty').style.display = 'block';
     document.getElementById('srs-active').style.display = 'none';
     // ── CRITICAL: flush SRS progress when queue is empty (session done) ──
-    if(typeof syncCriticalFlush === 'function') syncCriticalFlush();
     return;
   }
   document.getElementById('srs-empty').style.display = 'none';

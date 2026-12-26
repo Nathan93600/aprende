@@ -80,7 +80,7 @@ function openSettingsModal() {
       <!-- DONNÉES -->
       <div style="margin-bottom:1rem">
         <div style="font-weight:800;font-size:.95rem;margin-bottom:.5rem;color:#58cc02">💾 Données</div>
-        ${ghAvailable() ? `<div id="gh-card" class="gh-card">${ghCardHTML()}</div>` : ''}
+        <div id="gh-card" class="gh-card">${ghCardHTML()}</div>
         <div style="display:flex;gap:.5rem">
           <button onclick="exportProgress(); closeModal('settings-modal')" style="flex:1;padding:.7rem;border:none;border-radius:10px;background:rgba(255,255,255,.1);color:#fff;font-weight:700;cursor:pointer;font-size:.85rem">💾 Exporter</button>
           <button onclick="document.getElementById('import-file-input').click(); closeModal('settings-modal')" style="flex:1;padding:.7rem;border:none;border-radius:10px;background:rgba(255,255,255,.1);color:#fff;font-weight:700;cursor:pointer;font-size:.85rem">📂 Importer</button>

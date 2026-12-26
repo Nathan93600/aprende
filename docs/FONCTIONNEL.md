@@ -232,15 +232,12 @@ avec une voix d'homme ou de femme selon le personnage.
   Sur iPhone, elles se taisent alors en mode silencieux.
 - **Sauvegarde** : exporte toute la progression dans un fichier `aprende-progres-AAAA-MM-JJ.json`
   (partage natif sur téléphone) ; **restauration** depuis ce fichier.
-- **Sauvegarde automatique** (Réglages → Données, mode local) : la progression part toute seule dans un dépôt GitHub
+- **Sauvegarde automatique** (Réglages → Données) : la progression part toute seule dans un dépôt GitHub
   privé, un fichier par jour et par appareil. On crée le dépôt et une clé limitée à ce dépôt, puis on la colle dans
   l'appli. **Restaurer** liste les sauvegardes ; l'état actuel est d'abord mis de côté. Sur un nouveau téléphone, coller
   la clé suffit : l'appli propose de reprendre la sauvegarde la plus complète.
-- **Deux modes de stockage** :
-  - **local** (par défaut sur téléphone, appli installée) : tout reste dans le téléphone, aucun compte ;
-  - **synchronisé** (par défaut sur ordinateur) : connexion Google et synchronisation Firebase entre appareils.
-  On force un mode avec `?local=1` ou `?cloud=1` dans l'adresse. Une copie de l'appli pour un autre
-  apprenant fonctionne uniquement en mode local (`config.js`, voir TECHNIQUE.md §3).
+- **Aucun compte** : tout reste sur l'appareil. L'iPhone et l'ordinateur ont chacun leur progression ; pour passer de l'un à
+  l'autre, colle ta clé GitHub sur le deuxième et restaure.
 - **Bilan de la semaine** : révisions, réussite, mots les plus ratés, et un mot de l'auteur des contenus.
 
 ---

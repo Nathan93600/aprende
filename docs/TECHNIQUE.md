@@ -25,11 +25,10 @@ langues, voir [PERSONNALISER.md](PERSONNALISER.md).
 ```
 index.html              tous les écrans (un <div class="screen"> par écran) et l'ordre de chargement des scripts
 style.css               styles ; thème sombre d'origine + thème « pop » (fin de fichier, body.pop)
-config.js               réglages de l'installation : Firebase oui/non, progression embarquée oui/non
-sync.js                 stockage : localStorage natif (mode local) ou synchronisation Firebase
+config.js               réglages de l'installation : progression embarquée oui/non
 js/                     la logique, découpée par domaine (26 fichiers, chargés dans l'ordre de index.html) :
   progress-embedded.js    progression embarquée de l'auteur (voir config.js)
-  store-z.js              compression transparente des grosses clés de localStorage (juste après sync.js)
+  store-z.js              compression transparente des grosses clés de localStorage (chargé en premier)
   revlog.js               historique des révisions au format compact, place utilisée, stockage plein
   gh-backup.js            sauvegarde automatique dans un dépôt GitHub privé
   lang.js                 langue courante
@@ -65,7 +64,7 @@ tools/                  scripts de génération des voix (lancés hors de l'appl
 es.js, en.js, ln.js     (racine) anciennes versions des cours, plus chargées : ignorer
 ```
 
-Ordre de chargement (fin de `index.html`) : Firebase (CDN) → `config.js` → `sync.js` →
+Ordre de chargement (fin de `index.html`) : `config.js` → `js/store-z.js` →
 `courses/*.js` → `courses/feedback*.js` → `audio/manifest.js` → `js/*.js` (dans l'ordre listé dans `index.html`).
 
 Les fichiers de `js/` sont des scripts classiques qui partagent la même portée globale (pas de
@@ -79,27 +78,20 @@ du cache de `sw.js`.
 
 ```js
 const APRENDE_CONFIG = {
-  firebase: true,          // false : toujours en mode local, aucun compte
   embeddedProgress: true,  // false : ne jamais restaurer la progression embarquée dans js/progress-embedded.js
 };
 ```
 
-Pour une copie de l'appli destinée à quelqu'un d'autre, mettre **les deux à `false`** :
-l'appli démarre en mode local, sans écran de connexion, avec toutes les cartes à l'état « nouvelle ».
+Pour une copie de l'appli destinée à quelqu'un d'autre, mettre `embeddedProgress: false` :
+l'appli démarre avec toutes les cartes à l'état « nouvelle ».
 
 ---
 
 ## 4. Stockage et sauvegarde
 
-### Modes (`sync.js`)
-
-| Mode | Quand | Comportement |
-|---|---|---|
-| **Local** | `firebase: false`, ou appli installée sur téléphone, ou `?local=1` dans l'adresse | `localStorage` du navigateur, rien n'est envoyé |
-| **Firebase** | ordinateur, `firebase: true` (ou `?cloud=1`) | connexion Google ; `sync.js` remplace `localStorage` et synchronise 4 documents Firestore |
-
-La configuration Firebase (`firebaseConfig` dans `sync.js`) est celle du projet de l'auteur.
-Une copie de l'appli n'en a pas besoin : mettre `firebase: false`.
+Tout est sur l'appareil, dans `localStorage` : aucun compte, aucune donnée envoyée, sauf la sauvegarde GitHub si on l'active.
+Chaque navigateur, et l'appli installée sur l'écran d'accueil, a sa propre progression. L'ancienne synchronisation Firebase
+(connexion Google) a été retirée le 27/12/2026.
 
 ### Principales clés de `localStorage`
 
@@ -107,7 +99,7 @@ Une copie de l'appli n'en a pas besoin : mettre `firebase: false`.
 |---|---|
 | `srs_data` | cartes de révision, objet `{"<lang>:<mot>": carte}` (voir §6) |
 | `srs_revlog_z` | historique des révisions, format compact (`js/revlog.js`, environ 10 caractères par révision). Toujours passer par `srsRevlogLoad()` / `srsRevlogSave()` |
-| `srs_revlog` | le même en JSON `[clé, horodatage, note 0-3, type 0-3, intervalle, durée ms]` : ancien format, encore utilisé en mode en ligne et dans les sauvegardes. S'il réapparaît en local, il est réuni sans doublon |
+| `srs_revlog` | le même en JSON `[clé, horodatage, note 0-3, type 0-3, intervalle, durée ms]` : ancien format, et celui des sauvegardes. S'il réapparaît, il est réuni sans doublon |
 | `srs_revlog_illisible` | texte d'un historique abîmé, mis de côté pour être réparé |
 | `gh_backup`, `gh_backup_etat` | dépôt et clé de la sauvegarde GitHub, dernier envoi ou erreur. Propres à l'appareil : jamais exportés |
 | `srs_new_per_day` | nombre de nouvelles cartes par jour |
@@ -127,11 +119,11 @@ Une copie de l'appli n'en a pas besoin : mettre `firebase: false`.
 
 ### Sauvegarde
 
-- **GitHub** (`js/gh-backup.js`, mode local) : `ghTick()` envoie `buildProgressExport()` par l'API « contents » s'il y a du nouveau,
+- **GitHub** (`js/gh-backup.js`) : `ghTick()` envoie `buildProgressExport()` par l'API « contents » s'il y a du nouveau,
   toutes les 30 min au plus (10 min quand on quitte l'appli), dans `<appareil>/AAAA-MM-JJ.json`. Garde-fous : dépôt privé
   obligatoire, clé limitée (`github_pat_`), taille vérifiée après envoi, rien n'est écrasé si l'historique a perdu plus de 10 %,
   copie `avant-restauration-…` avant toute restauration, échec de plus de 2 jours signalé au démarrage.
-- **Compression** (`js/store-z.js`, mode local) : `srs_data`, `oral_reports`, `extra_srs` et `crs_added` sont rangés sous `clé~z`.
+- **Compression** (`js/store-z.js`) : `srs_data`, `oral_reports`, `extra_srs` et `crs_added` sont rangés sous `clé~z`.
   `localStorage.getItem('srs_data')` rend le texte normal : rien à changer dans le code. `clé~illisible` et `clé~autre` gardent un
   texte abîmé ou une deuxième version, jamais effacés tout seuls.
 - Limite de Safari : environ 2,5 millions de caractères. `storeBoot()` prévient à 80 %, `storeFail()` si un enregistrement échoue.
@@ -396,7 +388,7 @@ Ordre type : écrire la liste → `doublons` → rédaction des données → `tr
 
 ```bash
 python3 -m http.server 8000      # à la racine du dépôt
-# puis http://localhost:8000/index.html?local=1
+# puis http://localhost:8000/index.html
 ```
 
 - Pas de compilation.
