@@ -41,11 +41,13 @@ function lzPhrase(lang, word) {
   } catch(e) { out = null; }
   return (_lzPhr[id] = out);
 }
+// Bouton 🔊 de la deuxième phrase (pas de voix en lingala)
+function lzPhSpk(lang, text) { return CRS_META[lang] && CRS_META[lang].tts ? ` <button type="button" class="spk" data-t="${crsEsc(text)}" onclick="event.stopPropagation();crsSpeak('${lang}', this.dataset.t)" aria-label="Écouter la phrase">🔊</button>` : ''; }
 // Au verso d'une carte qui a déjà bloqué : l'astuce et l'autre phrase, sans avoir à ouvrir la fiche
 function lzBackHTML(card) {
   if(!card.pzN) return '';
   const f = typeof ficheFind === 'function' ? ficheFind(card.lang, card.word) : null, tip = f && f.fb && f.fb.tip, p = lzPhrase(card.lang, card.word);
-  return `${p ? `<div class="lz-ph">🆕 « ${crsEsc(p.text)} »<br><small>${crsEsc(p.fr)}</small></div>` : ''}${tip ? `<div class="lz-ph lz-ph-tip">💡 ${crsEsc(tip)}</div>` : ''}`;
+  return `${p ? `<div class="lz-ph">🆕 « ${crsEsc(p.text)} »${lzPhSpk(card.lang, p.text)}<br><small>${crsEsc(p.fr)}</small></div>` : ''}${tip ? `<div class="lz-ph lz-ph-tip">💡 ${crsEsc(tip)}</div>` : ''}`;
 }
 const LZ_MIN_LAPSES = 2, LZ_SIZE = 8;
 let lz = null;
@@ -116,7 +118,7 @@ function lzRender() {
   const study = `${pause}<div class="lz-tip"><b>💡 Pour retenir</b>${fb.tip ? esc(fb.tip) : 'Pas encore d\'astuce pour ce mot : invente une image ou une phrase qui te parle, à voix haute.'}</div>
       <div class="lz-word">${esc(it.word)} ${spk}</div><div class="lz-fr">${esc(it.fr)}</div>
       ${exText ? `<div class="gw"><div><div class="gw-e">« ${esc(exText)} »${exFr ? '<br>' + esc(exFr) : ''}</div></div></div>` : ''}
-      ${it.ph ? `<div class="gw"><div><div class="gw-e">🆕 « ${esc(it.ph.text)} »<br>${esc(it.ph.fr)}</div></div></div>` : ''}
+      ${it.ph ? `<div class="gw"><div><div class="gw-e">🆕 « ${esc(it.ph.text)} »${lzPhSpk(lz.lang, it.ph.text)}<br>${esc(it.ph.fr)}</div></div></div>` : ''}
       ${(fb.err || []).length ? `<div class="pw-list-h"><span>⚠️ Pièges</span></div>${fb.err.slice(0, 3).map(e => `<div class="gw"><div><div class="gw-w" style="text-decoration:line-through;opacity:.75">${esc(String(e[0]).replace(/^\*/, ''))}</div><div class="gw-f">${esc(e[1] || '')}</div></div></div>`).join('')}` : ''}`;
   if(lz.phase === 'study') {
     box.innerHTML = `<div class="lz">${head(sub)}${study}<button type="button" class="gbtn" style="width:100%;margin-top:.9rem" onclick="lzTest()">Je l'ai, teste-moi</button></div>`;

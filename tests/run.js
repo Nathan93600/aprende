@@ -511,6 +511,21 @@ const AUDIT = (min) => {
       if(process.env.APRENDE_SHOT) { await p.evaluate(() => document.getElementById('settings-voix-mix').closest('.notif-toggle').scrollIntoView({ block: 'center' })); await p.screenshot({ path: process.env.APRENDE_SHOT }); }
       await p.reload(); await go();
       const s = await p.evaluate(() => { const o = [navigator.audioSession.type]; voixSetMix(true); o.push(navigator.audioSession.type); return o.join(); });
+      // chaque phrase lue par l'appli a sa voix, ou attend dans la liste du PC (tools/voix_textes.json)
+      const wait = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools', 'voix_textes.json'), 'utf8')).filter(j => j.n).map(j => j.l + ':' + j.k);
+      const v = await p.evaluate(wait => {
+        const W = new Set(wait), o = { miss: [], n: 0 }, add = (l, t) => { const k = String(t).replace(/\(.*?\)/g, '').trim(); o.n++; if(!AUDIO_MAP[l][k] && !W.has(l + ':' + k)) o.miss.push(k); };
+        Object.values(PRON_DATA).forEach(x => add('en', x[0]));
+        GRAMMAR_EN.forEach(g => g.s.forEach(x => add('en', gramFill({ text: x[0], answers: [].concat(x[1]) }))));
+        ['c1', 'delatin', 'connected', 'reactions', 'stress'].forEach(m => { for(let i = 0; i < 150; i++) add('en', natQuestion(m).speak); });
+        for(const l of ['en', 'es']) Object.values(PHRASES2[l] || {}).forEach(x => add(l, x[0]));
+        // bouton 🔊 de la deuxième phrase, au verso d'une carte qui a déjà bloqué
+        const d = document.createElement('div'), L = window.__said = [], keep = crsSpeak; crsSpeak = (l, t) => L.push(l + ':' + t);
+        d.innerHTML = lzBackHTML({ lang: 'en', word: 'for that matter', pzN: 1 }); document.body.append(d); d.querySelector('.spk').click(); d.remove(); crsSpeak = keep;
+        o.said = L.join(); o.ln = lzPhSpk('ln', 'x'); return o;
+      }, wait);
+      ok('chaque phrase lue à voix haute a sa voix, ou attend dans la liste du PC', v.n > 1000 && v.miss.length === 0, JSON.stringify(v.miss.slice(0, 5)));
+      ok('la deuxième phrase d\'une carte qui bloque s\'écoute', v.said === "en:I don't like coffee, or tea for that matter." && v.ln === '', JSON.stringify(v.said));
       ok('les voix se mélangent à la musique (anglais et espagnol)', r.start === 'ambient' && r.play === 'voix:ambient,voix:ambient', JSON.stringify(r));
       ok('le micro garde son mode, puis les voix se mélangent à nouveau (même si le micro est refusé)', r.mic === 'micro:auto' && r.afterMic === 'ambient' && r.micKo === 'ambient', JSON.stringify(r));
       ok('réglage « Voix par-dessus ma musique » : visible, coupé, puis retenu', r.box && r.fits && r.off === 'auto' && s === 'auto,ambient' && p.errs.length === 0, JSON.stringify(r) + s + p.errs.join(' | '));

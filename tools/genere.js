@@ -295,6 +295,12 @@ async function cmdVoix(args = []) {
         walk(s.steps); });
       if(l === 'en' && typeof ORAL_IDIOMATIC !== 'undefined') Object.entries(ORAL_IDIOMATIC).forEach(([key, e]) => { if(e && e.audio) { add('[homme] ' + e.audio, 0); add('[femme] ' + e.audio, 1); if(moiVoix && key >= '2026-12-01') add('[moi] ' + e.audio, 4); } });   // textes oraux : voix homme et femme ; ta voix clonée (n° 4, ElevenLabs uniquement) à partir des rapports du 01/12/2026
       if(l === 'en' && typeof PRON_LESSONS !== 'undefined') PRON_LESSONS.forEach(x => (x.points || []).forEach(pt => (pt.ex || []).forEach(e => add(e[0]))));
+      if(l === 'en') {
+        Object.values(PRON_DATA).forEach(x => add(x[0]));                                                     // phrases de prononciation
+        GRAMMAR_EN.forEach(g => g.s.forEach(x => add(gramFill({ text: x[0], answers: [].concat(x[1]) }))));    // cartes de grammaire
+        NAT_C1.forEach(x => add(x[5])); NAT_DELATIN.forEach(x => add(x[2])); NAT_CONNECTED.forEach(x => add(x[0])); NAT_REACT.forEach(x => add(x[1])); NAT_STRESS.forEach(x => add(x[0].join('')));   // jeux « natif »
+      }
+      Object.values(PHRASES2[l] || {}).forEach(x => add(x[0]));                                               // deuxièmes phrases des cartes qui bloquent
       const course = l === 'es' ? COURSE_ES : COURSE_EN;
       (course.units || []).forEach(u => (u.w || []).forEach(w => { add(w[0]); add(w[2]); }));
       getDeckForLang(l).forEach(c => { add(c[l]); if(l === 'es' && typeof ES_EXAMPLES !== 'undefined' && ES_EXAMPLES[c.es]) add(ES_EXAMPLES[c.es][0]); if(l === 'en' && c.say) add(c.say); if(typeof c.ex === 'string') add(c.ex); });
