@@ -189,6 +189,10 @@ le QCM de conjugaison et le tableau à compléter.
 | Palette synesthésique, Mind map, Lettres colorées, Aura personnalisée, Calendrier des mots | | |
 | Wordle, Anagramme, Qui suis-je ?, Blitz, Chaîne de mots | | |
 
+Dans **SRS prononciation US**, « ⏺ M'enregistrer et comparer » enregistre la phrase, puis lit la voix américaine et la tienne à la suite,
+avec leur forme et leur durée. L'enregistrement reste sur l'appareil et disparaît à la phrase suivante. « 👂 Me comprend-on ? » montre
+les mots que le téléphone a reconnus.
+
 Écrans communs : **Session rapide** (sous-paquet aléatoire de 15, 30 mots ou tout le paquet,
 dans le mode de jeu choisi), **Réviser par jour** (les mots d'une session du journal),
 **Journal des mots** (les mots classés par date d'ajout), **Grammaire** (règles et révision des règles),
@@ -236,6 +240,7 @@ avec une voix d'homme ou de femme selon le personnage.
   privé, un fichier par jour et par appareil. On crée le dépôt et une clé limitée à ce dépôt, puis on la colle dans
   l'appli. **Restaurer** liste les sauvegardes ; l'état actuel est d'abord mis de côté. Sur un nouveau téléphone, coller
   la clé suffit : l'appli propose de reprendre la sauvegarde la plus complète.
+- **Nouvelle version** : un bandeau en haut de l'écran propose de l'installer d'un toucher.
 - **Aucun compte** : tout reste sur l'appareil. L'iPhone et l'ordinateur ont chacun leur progression ; pour passer de l'un à
   l'autre, colle ta clé GitHub sur le deuxième et restaure.
 - **Bilan de la semaine** : révisions, réussite, mots les plus ratés, et un mot de l'auteur des contenus.

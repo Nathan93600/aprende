@@ -84,9 +84,13 @@ function cfCount(lang) {
   let n = 0; try { n = cfBuild(lang).length; } catch(e) {}
   _cfCountCache[lang] = { n, t: Date.now() }; return n;
 }
-function cfUpdateBtn() {
+let _cfLater = 0;
+function cfUpdateBtn(now) {
   const b = document.getElementById('srs-confus-btn'); if(!b) return;
-  const lang = srsState.lang, n = srsState.sessionFilter || !['en', 'es'].includes(lang) ? 0 : cfCount(lang);
+  const lang = srsState.lang, on = !srsState.sessionFilter && ['en', 'es'].includes(lang), c = _cfCountCache[lang];
+  // compte à refaire : après l'affichage de la carte, pour que Réviser s'ouvre tout de suite
+  if(on && !(c && Date.now() - c.t < 120000) && !now) { clearTimeout(_cfLater); _cfLater = setTimeout(() => cfUpdateBtn(true), 700); if(!c) { b.style.display = 'none'; return; } }
+  const n = !on ? 0 : now ? cfCount(lang) : c ? c.n : 0;
   b.style.display = n >= 3 ? '' : 'none';
   if(n >= 3) b.innerHTML = `🔀 Mots confondus · ${n} question${n > 1 ? 's' : ''}`;
 }

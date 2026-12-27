@@ -350,18 +350,21 @@ dgCheckComplete = function(dg) {
   if(!wasDone && dg['done_' + k]) notifGoalReached();
 };
 
-// PWA Service Worker
+// ── Service worker, et bandeau « Nouvelle version » ──
+// Une mise à jour s'installe en arrière-plan ; elle s'affiche au prochain chargement. Le bandeau propose de le faire tout de suite.
+let _swReg = null, _swChecked = Date.now();
 if('serviceWorker' in navigator) {
-  const swCode = "\n// \u00a1Aprende! Service Worker\nconst CACHE_NAME = 'aprende-v2';\nconst ASSETS = ['./', 'index.html'];\n\nself.addEventListener('install', e => {\n  e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));\n});\n\nself.addEventListener('activate', e => {\n  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))).then(() => self.clients.claim()));\n});\n\nself.addEventListener('fetch', e => {\n  if(e.request.method !== 'GET') return;\n  e.respondWith(\n    caches.match(e.request).then(r => r || fetch(e.request).then(resp => {\n      if(resp.ok && resp.type === 'basic') {\n        const clone = resp.clone();\n        caches.open(CACHE_NAME).then(c => c.put(e.request, clone));\n      }\n      return resp;\n    }).catch(() => caches.match('./')))\n  );\n});\n";
-  const swBlob = new Blob([swCode], {type: 'application/javascript'});
-  const swURL = URL.createObjectURL(swBlob);
-  // Blob SW won't work on all browsers, try external first
-  navigator.serviceWorker.register('sw.js').catch(() => {
-    // Fallback: at minimum cache the page for offline via Cache API
-    if('caches' in window) {
-      caches.open('aprende-v1').then(c => c.add(location.href)).catch(() => {});
-    }
-  });
+  const had = !!navigator.serviceWorker.controller;   // toute première visite : rien à annoncer
+  navigator.serviceWorker.register('sw.js').then(r => { _swReg = r; }).catch(() => {});
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if(had) majShow(); });
+  // appli laissée ouverte des jours : on revérifie quand on y revient
+  document.addEventListener('visibilitychange', () => { if(document.hidden || !_swReg || Date.now() - _swChecked < 30 * 60e3) return; _swChecked = Date.now(); _swReg.update().catch(() => {}); });
+}
+function majShow() {
+  if(document.getElementById('maj')) return;
+  const d = document.createElement('div'); d.id = 'maj'; d.setAttribute('role', 'status');
+  d.innerHTML = '<span>✨ Nouvelle version</span><button type="button" onclick="location.reload()">Mettre à jour</button><button type="button" class="maj-x" onclick="this.parentNode.remove()" aria-label="Plus tard">✕</button>';
+  document.body.appendChild(d);
 }
 // iOS standalone detection
 if(window.navigator.standalone) document.body.classList.add('ios-pwa');

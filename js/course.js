@@ -172,16 +172,18 @@ function crsPool(lang) {
 }
 // Sens français d'une traduction (« usine, centrale (grand site) · C1 facility » → {usine, centrale})
 const CRS_STOP = new Set(['le','la','les','un','une','des','de','du','d','l','se','s','qqn','qqch','quelque','chose','etre','avoir','faire','en','a','au','aux','et','ou','sur','pour','par','avec']);
+const _crsMemo = { s: new Map(), w: new Map() };   // mêmes textes comparés des milliers de fois (mots confondus)
 function crsSenses(fr) {
+  const known = _crsMemo.s.get(fr); if(known) return known;
   const head = String(fr || '').split('·')[0].replace(/\([^)]*\)/g, ' ');
   const out = new Set();
   head.split(/[,;\/]/).forEach(part => {
     const t = crsTokN(part).replace(/['’]/g, ' ').split(/\s+/).filter(x => x.length > 2 && !CRS_STOP.has(x));
     if(t.length) out.add(t.join(' '));
   });
-  return out;
+  _crsMemo.s.set(fr, out); return out;
 }
-function crsWords(s) { return new Set(crsTokN(String(s || '')).replace(/['’]/g, ' ').split(/\s+/).filter(Boolean)); }
+function crsWords(s) { let w = _crsMemo.w.get(s); if(!w) _crsMemo.w.set(s, w = new Set(crsTokN(String(s || '')).replace(/['’]/g, ' ').split(/\s+/).filter(Boolean))); return w; }
 // Deux fiches trop proches pour servir de piège : même sens français, ou l'une cite l'autre en équivalent
 function crsTooClose(a, b) {
   const sa = crsSenses(a[1]), sb = crsSenses(b[1]);

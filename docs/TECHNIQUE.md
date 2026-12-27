@@ -25,12 +25,11 @@ langues, voir [PERSONNALISER.md](PERSONNALISER.md).
 ```
 index.html              tous les écrans (un <div class="screen"> par écran) et l'ordre de chargement des scripts
 style.css               styles ; thème sombre d'origine + thème « pop » (fin de fichier, body.pop)
-config.js               réglages de l'installation : progression embarquée oui/non
 js/                     la logique, découpée par domaine (26 fichiers, chargés dans l'ordre de index.html) :
-  progress-embedded.js    progression embarquée de l'auteur (voir config.js)
   store-z.js              compression transparente des grosses clés de localStorage (chargé en premier)
   revlog.js               historique des révisions au format compact, place utilisée, stockage plein
   gh-backup.js            sauvegarde automatique dans un dépôt GitHub privé
+  recorder.js             s'enregistrer et se comparer à la voix (écran Prononciation)
   lang.js                 langue courante
   data-es.js, data-en.js, data-ln.js   paquets de mots (VOCAB, ENGLISH, LINGALA)
   en-oral.js              anglais oral : niveaux, prononciation, accent
@@ -64,7 +63,7 @@ tools/                  scripts de génération des voix (lancés hors de l'appl
 es.js, en.js, ln.js     (racine) anciennes versions des cours, plus chargées : ignorer
 ```
 
-Ordre de chargement (fin de `index.html`) : `config.js` → `js/store-z.js` →
+Ordre de chargement (fin de `index.html`) : `js/store-z.js` →
 `courses/*.js` → `courses/feedback*.js` → `audio/manifest.js` → `js/*.js` (dans l'ordre listé dans `index.html`).
 
 Les fichiers de `js/` sont des scripts classiques qui partagent la même portée globale (pas de
@@ -74,16 +73,13 @@ du cache de `sw.js`.
 
 ---
 
-## 3. Réglages : `config.js`
+## 3. Premier lancement et mises à jour
 
-```js
-const APRENDE_CONFIG = {
-  embeddedProgress: true,  // false : ne jamais restaurer la progression embarquée dans js/progress-embedded.js
-};
-```
+Il n'y a rien à régler : un nouvel appareil démarre avec toutes les cartes à l'état « nouvelle ». Pour reprendre une progression :
+Réglages → Données → Activer (GitHub) ou Importer (fichier).
 
-Pour une copie de l'appli destinée à quelqu'un d'autre, mettre `embeddedProgress: false` :
-l'appli démarre avec toutes les cartes à l'état « nouvelle ».
+Le service worker installe une nouvelle version en arrière-plan. Quand elle prend la main (`controllerchange`), `majShow()`
+affiche le bandeau « Nouvelle version » ; une appli restée ouverte revérifie au plus toutes les 30 min (`js/settings.js`).
 
 ---
 
@@ -131,9 +127,6 @@ Chaque navigateur, et l'appli installée sur l'écran d'accueil, a sa propre pro
 `exportProgress()` écrit un fichier `aprende-progres-AAAA-MM-JJ.json` (format `version: 2`) avec la
 progression : révisions, historique, XP, mots maîtrisés, cours, RPG, prononciation, grammaire ;
 la restauration le relit (les réglages sons et notifications n'en font pas partie). Le même fichier sert au « génère » (§9).
-
-`js/progress-embedded.js` contient une progression embarquée (`EMBEDDED_PROGRESS`, celle de l'auteur),
-restaurée au premier lancement si aucune carte n'existe. `embeddedProgress: false` la désactive.
 
 ---
 
@@ -305,6 +298,9 @@ partent dans `pending_words`, le rapport dans `oral_reports`, et la conversation
 - Voix 0 = homme, 1 = femme : imposée par le personnage dans les histoires, sinon `int(id, 16) % 2`.
 - `playRecorded()` joue l'enregistrement ; s'il manque, `speakEN()` / `crsSpeak()` utilisent la voix du
   téléphone (`speechSynthesis`). Le lingala n'a pas de voix (`CRS_META.ln.tts = null`).
+- **S'enregistrer** (`js/recorder.js`) : `MediaRecorder`, puis lecture des deux voix par Web Audio, à la suite et au même volume.
+  `recTrim()` retire les blancs pour comparer les durées. Rien n'est sauvegardé ni envoyé ; `recReset()` coupe le micro dès qu'on
+  change de phrase ou d'écran. Le micro demande `audioSession` « auto », la lecture repasse en « ambient ».
 - Voix par-dessus la musique : `voixMixApply()` déclare la page « ambient » (`navigator.audioSession`, iPhone et iOS 16.4
   ou plus) au chargement, pour ne pas mettre en pause les autres applis. Effet d'iOS : ces sons se taisent en mode
   silencieux. Réglage `voix_mix` (« 0 » = ancien comportement), propre à chaque appareil. `pronRecord()` repasse en

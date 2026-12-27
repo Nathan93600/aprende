@@ -20,3 +20,15 @@ en: squeeze sth to death
 en: shut sth out
 en: winding down => wind down
 en: sort of
+
+# ── Ajout du 27/12 : mots ratés au test de niveau, aucun dans ses cartes ──
+en: afford
+en: thorough
+en: outcome
+en: scarce
+en: plausible
+en: conspicuous
+en: alleviate
+en: sanguine
+en: pernicious
+en: obfuscate

@@ -209,6 +209,7 @@ function openPronSRS() {
   pronRender();
 }
 function pronRender() {
+  recReset();
   const box = document.getElementById('pron-card');
   document.getElementById('pron-counter').textContent = pron.queue.length ? `${pron.queue.length} à travailler` : '';
   if(!pron.queue.length) {
@@ -236,8 +237,9 @@ function pronRender() {
       <div style="display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap;margin-top:1.1rem">
         <button class="btn btn-ghost" style="padding:.55rem 1rem" onclick="speakEN(PRON_DATA[pron.queue[0]][0])">🔊 Écouter</button>
         <button class="btn btn-ghost" style="padding:.55rem 1rem" onclick="speakEN(PRON_DATA[pron.queue[0]][0], 0.65)">🐢 Lent</button>
-        ${SR ? `<button class="btn btn-ghost" id="pron-mic" style="padding:.55rem 1rem" onclick="pronRecord()">🎤 M'enregistrer</button>` : ''}
+        ${SR ? `<button class="btn btn-ghost" id="pron-mic" style="padding:.55rem 1rem" onclick="pronRecord()">👂 Me comprend-on ?</button>` : ''}
       </div>
+      ${recHTML(it[0])}
       <div id="pron-heard" style="margin-top:.8rem;text-align:center;font-size:.85rem;min-height:1.2rem"></div>
     </div>
     <div style="text-align:center;font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.15em;margin:1.2rem 0 .7rem">Répète à voix haute · comment c'était ?</div>
@@ -247,7 +249,8 @@ function pronRender() {
       <button class="srs-grade-btn srs-grade-good" onclick="pronGrade(2)">Bien<small>${srsFormatInterval(st, 2, 'p:' + key)}</small></button>
       <button class="srs-grade-btn srs-grade-easy" onclick="pronGrade(3)">Facile<small>${srsFormatInterval(st, 3, 'p:' + key)}</small></button>
     </div>`;
-  setTimeout(() => speakEN(it[0]), 250);
+  recPaint();
+  setTimeout(() => { if(!_rc) speakEN(it[0]); }, 250);
 }
 function pronGrade(g) {
   const key = pron.queue.shift();
@@ -279,8 +282,8 @@ function pronRecord() {
       out.innerHTML = `${html}<div style="margin-top:.4rem;color:var(--muted);font-size:.75rem">Compris à ${pct} % · « ${heard} »</div>`;
     };
     rec.onerror = ev => { out.innerHTML = `<span style="color:var(--muted)">Micro indisponible ici (${ev.error}). Écoute, répète et note-toi toi-même.</span>`; };
-    rec.onend = () => { voixMixApply(); if(btn) btn.textContent = '🎤 M\'enregistrer'; };
-    voixSession('auto');
+    rec.onend = () => { voixMixApply(); if(btn) btn.textContent = '👂 Me comprend-on ?'; };
+    recReset(); recPaint(); voixSession('auto');
     rec.start();
   } catch(e) { voixMixApply(); out.innerHTML = '<span style="color:var(--muted)">Reconnaissance vocale non disponible dans ce navigateur.</span>'; }
 }
@@ -564,3 +567,6 @@ Object.assign(PRON_DATA, {"coaching program": ["I'm following a coaching program
 
 // ── Génère du 25/12/2026 : prononciation ──
 Object.assign(PRON_DATA, {"front yard": ["Someone's in the front yard.", "SUM-wunz in thuh FRUNT YARD", "ˌfrʌnt ˈjɑrd", "yard : le R se prononce, YARD"], "backyard": ["There's a pool in the backyard.", "thairz uh POOL in thuh BAK-yard", "ˈbækˌjɑrd", "accent sur BACK"], "dumpster": ["He threw it in the dumpster.", "hee THROO it in thuh DUMP-ster", "ˈdʌmpstər", "dumpster = DUMP-ster"], "dockyard": ["Meet me at the dockyard.", "MEET mee at thuh DAHK-yard", "ˈdɑkjɑrd", "dock = DAHK en 🇺🇸"], "hassle": ["It's such a hassle.", "its SUH-chuh HASS-ul", "ˈhæsəl", "le A est ouvert, comme cat"], "sashay": ["She sashayed out of the room.", "shee sa-SHAYD OWD-uh thuh ROOM", "sæˈʃeɪ", "accent sur SHAY"], "delectable": ["This cake is delectable.", "this KAYK iz di-LEK-tuh-bul", "dɪˈlɛktəbəl", "di-LEK-tuh-bul, accent sur LEK"], "watch me": ["I can't do it? Watch me.", "ai KANT DOO it? WAHCH mee", "ˈwɑtʃ mi", "watch = WAHCH, accent sur WATCH"], "coochie": ["They bleeped the word coochie.", "thay BLEEPT thuh WURD KOO-chee", "ˈkutʃi", "KOO-chee"], "claw": ["The cat has sharp claws.", "thuh KAT haz SHARP KLAWZ", "klɔ", "claws = KLAWZ, Z final"], "feral": ["Those cats are feral.", "thohz KATS er FEH-rul", "ˈfɛrəl", "feral = FEH-rul"], "coil around": ["It coiled around the branch.", "it KOYLD uh-ROWND thuh BRANCH", "kɔɪl əˈraʊnd", "coiled = KOYLD, enchaîné avec around"], "squeeze sth to death": ["It squeezes its prey to death.", "it SKWEE-ziz its PRAY tuh DETH", "skwiz tə dɛθ", "death = DETH, TH soufflé"], "shut sth out": ["Just shut it out.", "JUST SHUH-di-DOWT", "ʃʌt ɪt ˈaʊt", "shut it out = SHUH-di-DOWT, T flappés"], "be up to": ["What are you up to?", "WUH-der yuh UP-tuh", "ʌp tu", "what are you = WUH-der-yuh"], "wind down": ["I need to wind down.", "ai NEED tuh WYND DOWN", "waɪnd daʊn", "wind = WYND, comme find"], "sort of": ["It sort of worked.", "it SOR-duh WURKT", "ˈsɔrɾə", "sort of = SOR-duh"]});
+
+// ── Génère du 27/12/2026 : prononciation ──
+Object.assign(PRON_DATA, {"afford": ["I can't afford it.", "ai KANT uh-FOR-dit", "əˈfɔrd", "accent sur FORD, enchaîné avec it"], "thorough": ["She's very thorough.", "sheez VEH-ree THUR-oh", "ˈθɜroʊ", "TH soufflé, langue entre les dents"], "outcome": ["What was the outcome?", "WUHT wuz thee OWT-kum", "ˈaʊtˌkʌm", "accent sur OUT ; the = THEE devant une voyelle"], "scarce": ["Jobs are scarce right now.", "JAHBZ er SKAIRSS ryte NOW", "skɛrs", "scarce = une seule syllabe, SKAIRSS"], "plausible": ["That sounds plausible.", "that SOWNDZ PLAW-zuh-bul", "ˈplɔzəbəl", "le S se dit Z : PLAW-zuh-bul"], "conspicuous": ["That car is too conspicuous.", "that KAR iz TOO kun-SPIK-yoo-us", "kənˈspɪkjuəs", "accent sur SPIK"], "alleviate": ["It alleviates the pain.", "it uh-LEE-vee-ayts thuh PAYN", "əˈliviˌeɪt", "accent sur LEE"], "sanguine": ["I'm not so sanguine.", "aim NAHT soh SANG-gwin", "ˈsæŋgwɪn", "SANG-gwin, le GU se dit GW"], "pernicious": ["It's a pernicious myth.", "its uh per-NISH-us MITH", "pərˈnɪʃəs", "CI se dit SH : per-NISH-us"], "obfuscate": ["Stop trying to obfuscate.", "STAHP TRY-ing tuh AHB-fuh-skayt", "ˈɑbfəˌskeɪt", "accent sur OB"]});

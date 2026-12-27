@@ -2803,3 +2803,19 @@ body.pop .ot-text.idio.stress b { background: none; padding: 0; font-weight: 800
 .gh-row { display: block; width: 100%; text-align: left; font: inherit; color: inherit; background: none; border: 0; border-bottom: 1px solid var(--border); padding: .7rem .1rem; cursor: pointer; }
 .gh-row b { display: block; } .gh-row span { font-size: .76rem; color: var(--muted); }
 body.pop .gh-card { background: var(--fx-field); border: 2px solid var(--ink); }
+
+/* ── S'enregistrer et comparer (js/recorder.js) ── */
+.rec { margin-top: 1rem; display: grid; gap: .55rem; --rn: #1d6fd1; --rm: #d6266b; } body.dark .rec { --rn: #7dd3fc; --rm: #ff9ac1; }
+.rec-b { font: 700 .9rem 'Poppins', sans-serif; padding: .7rem 1rem; min-height: 46px; border-radius: 999px; border: 2.5px solid var(--ink); background: var(--sun, #ffc93c); color: #2b1408; box-shadow: 0 4px 0 var(--ink); cursor: pointer; }
+.rec-b:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); } .rec-b:disabled { opacity: .7; } .rec-a .rec-b { background: var(--fx-panel); color: var(--tx); }
+.rec-b.live { background: #d62828; color: #fff; animation: recPulse 1.1s ease-in-out infinite; }
+@keyframes recPulse { 50% { box-shadow: 0 4px 0 var(--ink), 0 0 0 7px rgba(214,40,40,.3); } }
+@media (prefers-reduced-motion: reduce) { .rec-b.live { animation: none; } }
+.rec-r { display: grid; grid-template-columns: 4.4rem 1fr 2.8rem; align-items: center; gap: .6rem; width: 100%; min-height: 50px; padding: .35rem .8rem; border: 2.5px solid var(--ink); border-radius: 16px; background: var(--fx-field, #fffdf6); color: var(--tx); font: 700 .8rem 'Poppins', sans-serif; text-align: left; cursor: pointer; }
+.rec-r.on { background: var(--fx-panel); box-shadow: 0 0 0 3px var(--sun, #ffc93c); } .rec-r canvas { width: 100%; height: 34px; display: block; } .rec-r em { font-style: normal; text-align: right; font-variant-numeric: tabular-nums; }
+.rec-m { font-size: .84rem; line-height: 1.45; text-align: center; } .rec-m:empty { display: none; }
+.rec-a { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+/* ── Bandeau « Nouvelle version » ── */
+#maj { position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + .7rem); transform: translateX(-50%); z-index: 9000; display: flex; align-items: center; gap: .6rem; width: max-content; max-width: calc(100vw - 1.4rem); padding: .45rem .5rem .45rem .95rem; border: 2.5px solid var(--ink, #2b1408); border-radius: 999px; background: #fffdf6; color: #2b1408; box-shadow: 0 5px 0 var(--ink, #2b1408); font: 700 .84rem 'Poppins', sans-serif; }
+#maj button { font: inherit; padding: .5rem .85rem; border-radius: 999px; border: 2px solid var(--ink, #2b1408); background: #ffc93c; color: #2b1408; cursor: pointer; white-space: nowrap; } #maj .maj-x { background: none; border: 0; padding: .5rem .55rem; }
+body.pop.dark .modal-body [style*="color:#ffc800"] { color: var(--sun, #ffc93c) !important; }

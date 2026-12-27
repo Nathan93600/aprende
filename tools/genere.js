@@ -31,7 +31,7 @@ function loose() {   // faux navigateur : tout appel est accepté, pour charger 
 }
 function load(read) {
   const ctx = { console: { log() {}, warn() {}, error() {} }, setTimeout() {}, setInterval() {}, clearTimeout() {}, navigator: loose(), location: { search: '', href: '' }, localStorage: { getItem: () => null, setItem() {}, removeItem() {} }, document: loose(), speechSynthesis: loose(), Audio: loose(), fetch: loose(), Notification: loose(), matchMedia: loose() };
-  ctx.window = ctx; ctx.self = ctx; ctx.globalThis = ctx; ctx.addEventListener = () => {}; ctx.APRENDE_CONFIG = {};
+  ctx.window = ctx; ctx.self = ctx; ctx.globalThis = ctx; ctx.addEventListener = () => {};
   vm.createContext(ctx);
   const feedback = scriptList(read).filter(f => /^courses\/feedback/.test(f));
   const failed = [];

@@ -72,7 +72,6 @@ tu peux garder les mots existants ou repartir de zéro, sans compte ni serveur.
 
 ```
 ├── index.html        # tous les écrans
-├── config.js         # réglages : progression embarquée oui/non
 ├── js/               # logique découpée par domaine (paquets de mots, jeux, révision, histoires…)
 ├── tests/run.js      # tests automatiques
 ├── style.css         # styles et animations

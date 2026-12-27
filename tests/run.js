@@ -32,6 +32,7 @@ function serve() {
     const p = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]).replace(/^\/+/, '') || 'index.html');
     if(!p.startsWith(ROOT) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { res.writeHead(404); return res.end(); }
     res.writeHead(200, { 'Content-Type': MIME[path.extname(p)] || 'application/octet-stream' });
+    if(serve.swNew && path.basename(p) === 'sw.js') return res.end(fs.readFileSync(p, 'utf8').replace(/aprende-v(\d+)/, 'aprende-v$1b'));   // simule une nouvelle version
     fs.createReadStream(p).pipe(res);
   });
   return new Promise(r => srv.listen(0, '127.0.0.1', () => r(srv)));
@@ -141,12 +142,12 @@ const AUDIT = (min) => {
       console.log('\nDémarrage');
       const p = await open(browser, base);
       ok('l\'appli démarre sans erreur JavaScript', p.errs.length === 0, p.errs.join(' | '));
-      const g = await p.evaluate(() => ['COURSES', 'CRS_FB', 'CRS_META', 'AUDIO_MAP', 'JOURNAL_SESSIONS', 'STORIES', 'PRON_DATA', 'APRENDE_CONFIG'].filter(k => { try { return eval('typeof ' + k) === 'undefined'; } catch(e) { return true; } }));
+      const g = await p.evaluate(() => ['COURSES', 'CRS_FB', 'CRS_META', 'AUDIO_MAP', 'JOURNAL_SESSIONS', 'STORIES', 'PRON_DATA'].filter(k => { try { return eval('typeof ' + k) === 'undefined'; } catch(e) { return true; } }));
       ok('les données principales sont chargées', g.length === 0, 'manquant : ' + g);
       // aucune connexion : ni compte Google, ni serveur ; seules les polices viennent d'ailleurs
       const q = await browser.newPage(), hosts = new Set(); q.on('request', x => { const h = new URL(x.url()).hostname; if(!/^(127\.0\.0\.1|localhost|)$/.test(h)) hosts.add(h); }); await q.route(/googleapis/, x => x.abort());
       await q.goto(base + '/index.html'); await q.waitForTimeout(1200); const start = await q.evaluate(() => ({ boot: _appBooted, cards: Object.keys(srsLoad()).length > 100, login: !!document.querySelector('[id*=login],[class*=login]') })); await q.close();
-      const left = ['index.html', 'sw.js', 'config.js', 'style.css', ...fs.readdirSync(path.join(ROOT, 'js')).map(f => 'js/' + f)].filter(f => /firebase|firestore|gstatic|SYNC_LOCAL_MODE|syncCriticalFlush/i.test(fs.readFileSync(path.join(ROOT, f), 'utf8')));
+      const left = ['index.html', 'sw.js', 'style.css', ...fs.readdirSync(path.join(ROOT, 'js')).map(f => 'js/' + f)].filter(f => /firebase|firestore|gstatic|SYNC_LOCAL_MODE|syncCriticalFlush/i.test(fs.readFileSync(path.join(ROOT, f), 'utf8')));
       ok('démarre sans compte ni connexion (plus rien de Firebase)', start.boot && start.cards && !start.login && [...hosts].join() === 'fonts.googleapis.com' && !left.length && !fs.existsSync(path.join(ROOT, 'sync.js')), JSON.stringify({ start, hosts: [...hosts], left }));
       ok('une carte de révision par mot est créée au premier lancement', await p.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('srs_data') || '{}')).length > 500));
       await p.close();
@@ -616,6 +617,62 @@ const AUDIT = (min) => {
         await p.evaluate(() => { ghOpenSetup(); }); await p.waitForTimeout(600); await p.screenshot({ path: process.env.APRENDE_SHOT + '-setup.png' });
         await p.evaluate(() => { ghOpenRestore(); }); await p.waitForTimeout(600); await p.screenshot({ path: process.env.APRENDE_SHOT + '-list.png' });
       }
+      await ctx.close();
+    }
+    if(want('micro')) {
+      console.log('\nS\'enregistrer et se comparer');
+      // faux micro : 0,6 s de silence, 1,4 s de son, puis silence
+      const rate = 48000, sec = 12, wav = Buffer.alloc(44 + rate * sec * 2); wav.write('RIFF', 0); wav.writeUInt32LE(36 + rate * sec * 2, 4); wav.write('WAVEfmt ', 8); wav.writeUInt32LE(16, 16); wav.writeUInt16LE(1, 20); wav.writeUInt16LE(1, 22); wav.writeUInt32LE(rate, 24); wav.writeUInt32LE(rate * 2, 28); wav.writeUInt16LE(2, 32); wav.writeUInt16LE(16, 34); wav.write('data', 36); wav.writeUInt32LE(rate * sec * 2, 40);
+      for(let i = Math.round(rate * .6); i < rate * 2; i++) wav.writeInt16LE(Math.round(9000 * Math.sin(i / rate * 2 * Math.PI * 300)), 44 + i * 2);
+      const f = path.join(require('os').tmpdir(), 'aprende-micro-' + process.pid + '.wav'); fs.writeFileSync(f, wav);
+      const b2 = await chromium.launch({ args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', '--use-file-for-fake-audio-capture=' + f + '%noloop', '--autoplay-policy=no-user-gesture-required'] });
+      try {
+        const ctx = await b2.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', permissions: ['microphone'] });
+        await ctx.addInitScript(() => {
+          const L = window.__a = []; let t = 'auto'; Object.defineProperty(navigator, 'audioSession', { configurable: true, value: { get type() { return t; }, set type(v) { t = v; L.push(v); } } });
+          const g = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices); navigator.mediaDevices.getUserMedia = c => { L.push('micro:' + t); if(window.__no) return Promise.reject(new DOMException('non', 'NotAllowedError')); return (window.__mute ? Promise.resolve(new AudioContext().createMediaStreamDestination().stream) : g(c)).then(s => (window.__s = s)); };
+        });
+        const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); await p.route(/googleapis/, r => r.abort());
+        await p.goto(base + '/index.html'); await p.waitForFunction(() => typeof srsState !== 'undefined' && document.querySelector('.screen.active')); await p.waitForTimeout(500);
+        const st = s => p.waitForFunction(s => _rc && _rc.st === s, s, { timeout: 8000 }), off = () => p.evaluate(() => window.__s.getTracks().every(t => t.readyState === 'ended'));
+        const tap = x => p.evaluate(x => { crsCloseModal(); document.querySelector(x).click(); }, x);
+        await p.evaluate(() => openPronSRS()); await p.waitForTimeout(400); await p.evaluate(() => { window.__a.length = 0; });
+        await tap('#rec-box .rec-b'); await st('rec'); await p.waitForTimeout(3200); const live = await p.evaluate(() => document.getElementById('rec-time').textContent); await tap('#rec-box .rec-b.live'); await st('ok');
+        const r = await p.evaluate(() => ({ me: +_rc.me.len.toFixed(2), nat: _rc.nat && +_rc.nat.len.toFixed(2), mic: window.__a.find(x => /micro/.test(x)), type: navigator.audioSession.type, rows: document.querySelectorAll('#rec-box canvas').length, hint: document.querySelector('.rec-m').textContent, drawn: [...document.querySelectorAll('#rec-box canvas')].every(c => c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some(v => v)) }));
+        ok('enregistre, coupe les blancs et affiche les deux voix', /^[2-3] s$/.test(live) && r.me > 1.2 && r.me < 2 && r.nat > .4 && r.rows === 2 && r.drawn && /fois|Même|vite/.test(r.hint), JSON.stringify(r) + live);
+        ok('le micro est coupé dès la fin, et la musique peut continuer', r.mic === 'micro:auto' && r.type === 'ambient' && await off(), JSON.stringify(r));
+        const order = await p.evaluate(async () => { const o = []; recPlay('both'); for(let i = 0; i < 140; i++) { const w = _rc.on || ''; if(o[o.length - 1] !== w) o.push(w); if(o.length > 2 && !w) break; await new Promise(r => setTimeout(r, 60)); } return o.filter(Boolean).join(); });
+        if(process.env.APRENDE_SHOT) { await p.evaluate(() => crsCloseModal()); await p.waitForTimeout(300); } if(process.env.APRENDE_SHOT) { await p.screenshot({ path: process.env.APRENDE_SHOT + '-rec.png' }); await p.evaluate(() => { fxSetTheme('dark'); recPaint(); }); await p.waitForTimeout(400); await p.screenshot({ path: process.env.APRENDE_SHOT + '-recd.png' }); }
+        await p.evaluate(() => { voixSetMix(false); recPlay('me'); }); const solo = await p.evaluate(() => navigator.audioSession.type); await p.evaluate(() => voixSetMix(true));
+        ok('lit la voix américaine puis la tienne, toutes seules', order === 'nat,me' && solo === 'playback', order + ' ' + solo);
+        const next = await p.evaluate(() => { pronGrade(2); return [_rc === null, /M'enregistrer/.test(document.getElementById('rec-box').textContent)].join(); });
+        await tap('#rec-box .rec-b'); await st('rec'); await p.evaluate(() => goHome()); const left = await off() && await p.evaluate(() => _rc === null);
+        ok('phrase suivante ou écran quitté : enregistrement oublié, micro coupé', next === 'true,true' && left, next + left);
+        await p.evaluate(() => { openPronSRS(); window.__no = true; }); await tap('#rec-box .rec-b'); await p.waitForTimeout(300); const no = await p.evaluate(() => document.getElementById('rec-box').textContent);
+        await p.evaluate(() => { window.__no = false; window.__mute = true; }); await tap('#rec-box .rec-b'); await st('rec'); await p.waitForTimeout(700); await tap('#rec-box .rec-b.live'); await p.waitForTimeout(900); const mute = await p.evaluate(() => document.getElementById('rec-box').textContent);
+        ok('micro refusé ou silence : expliqué, et on peut recommencer', /Micro refusé/.test(no) && /rien entendu/.test(mute) && /M'enregistrer/.test(mute) && p.errs.length === 0, JSON.stringify([no, mute]) + p.errs.join(' | '));
+      } finally { await b2.close(); fs.unlinkSync(f); }
+    }
+    if(want('maj')) {
+      console.log('\nDémarrage et mises à jour');
+      const p = await open(browser, base);
+      const r = await p.evaluate(async () => {
+        const o = {}, wait = ms => new Promise(r => setTimeout(r, ms)), keep = cfBuild; let n = 0; cfBuild = l => { n++; return keep(l); };
+        const d = srsLoad(); Object.keys(d).filter(k => k.startsWith('en:')).slice(0, 80).forEach((k, i) => { Object.assign(d[k], { reps: 4, st: 'review', interval: 5, s: 5, d: 6, lapses: i % 3, due: Date.now() - 1e6, lr: Date.now() - 6 * 864e5 }); }); srsSave(d); _cfCountCache = {};
+        openSRS('en'); o.first = n; o.card = !!srsState.currentCard; await wait(1300); o.later = n; const b = document.getElementById('srs-confus-btn'); o.btn = b.style.display !== 'none' && /Mots confondus · \d/.test(b.textContent); o.count = _cfCountCache.en.n;
+        srsRefresh(); o.again = n; cfBuild = keep; return o;
+      });
+      ok('Réviser s\'ouvre sans attendre les mots confondus ; le bouton arrive ensuite', r.first === 0 && r.card && r.later === 1 && r.again === 1 && r.btn === (r.count >= 3), JSON.stringify(r)); await p.close();
+      // vraie mise à jour du service worker
+      const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } }), q = await ctx.newPage(); q.errs = []; q.on('pageerror', e => q.errs.push(e.message)); await q.route(/googleapis/, x => x.abort());
+      await q.goto(base + '/index.html'); await q.waitForFunction(() => navigator.serviceWorker.controller, null, { timeout: 30000 }); await q.waitForTimeout(500);
+      const first = await q.evaluate(() => !!document.getElementById('maj')); await q.reload(); await q.waitForTimeout(900); const calm = await q.evaluate(() => !!document.getElementById('maj'));
+      serve.swNew = true; await q.evaluate(() => _swReg.update()); await q.waitForSelector('#maj', { timeout: 30000 }).catch(() => {});
+      const bar = await q.evaluate(() => { const m = document.getElementById('maj'); if(!m) return null; const b = m.getBoundingClientRect(); return { t: m.textContent, fits: b.left >= 0 && b.right <= innerWidth }; });
+      if(process.env.APRENDE_SHOT) await q.screenshot({ path: process.env.APRENDE_SHOT + '-maj.png' });
+      if(bar) { await Promise.all([q.waitForNavigation(), q.evaluate(() => document.querySelector('#maj button').click())]); await q.waitForTimeout(900); }
+      const after = await q.evaluate(async () => ({ bar: !!document.getElementById('maj'), boot: _appBooted, keys: await caches.keys() })); serve.swNew = false;
+      ok('nouvelle version : annoncée une seule fois, installée d\'un toucher', !first && !calm && bar && /Nouvelle version/.test(bar.t) && bar.fits && !after.bar && after.boot && after.keys.length === 1 && /b$/.test(after.keys[0]) && q.errs.length === 0, JSON.stringify({ first, calm, bar, after }) + q.errs.join(' | '));
       await ctx.close();
     }
     if(want('voix')) {

@@ -37,11 +37,10 @@ GitHub privé, ou par fichier, depuis les Réglages.
 Le prompt 1 fait tout ; à la main, cela revient à :
 
 1. Créer un dépôt à partir de `Nathan93600/aprende` (fork, ou nouveau dépôt avec une copie des fichiers).
-2. Dans `config.js` : `embeddedProgress: false`.
-3. Dans `sw.js` : remettre `CACHE_NAME` à `'aprende-v1'` (ou un nom à toi).
-4. Dans `manifest.json` et `index.html` (`<title>`) : le nom de ton appli si tu veux le changer.
-5. Activer GitHub Pages : *Settings → Pages → Deploy from a branch → `master` (ou `main`) / root*.
-6. Ouvrir `https://<ton-compte>.github.io/<ton-dépôt>/` sur ton téléphone et l'ajouter à l'écran d'accueil.
+2. Dans `sw.js` : remettre `CACHE_NAME` à `'aprende-v1'` (ou un nom à toi).
+3. Dans `manifest.json` et `index.html` (`<title>`) : le nom de ton appli si tu veux le changer.
+4. Activer GitHub Pages : *Settings → Pages → Deploy from a branch → `master` (ou `main`) / root*.
+5. Ouvrir `https://<ton-compte>.github.io/<ton-dépôt>/` sur ton téléphone et l'ajouter à l'écran d'accueil.
 
 ---
 
@@ -51,7 +50,7 @@ Le prompt 1 fait tout ; à la main, cela revient à :
 
 Tu pars avec tout le contenu existant : environ 560 mots espagnols, 200 anglais et 150 lingala
 dans les paquets, 17 sessions de journal, les cours et leurs unités « Perso », les fiches, les
-histoires et plus de 2 200 voix. Ta progression, elle, démarre à zéro (`embeddedProgress: false`).
+histoires et plus de 2 200 voix. Ta progression, elle, démarre à zéro.
 
 À adapter quand même :
 - le prénom **Nathan** dans `courses/es.js` et `courses/ln.js` (« me llamo… », « nkombo na ngai… ») ;

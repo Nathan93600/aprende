@@ -20,8 +20,7 @@ Fais ceci, dans l'ordre :
 1. Crée le dépôt <MON-COMPTE>/aprende avec tout le contenu du dépôt d'origine (fork, ou nouveau dépôt
    public dans lequel tu pousses une copie de la branche master). Garde le nom de branche master.
 
-2. Rends l'appli autonome, sans la progression de l'auteur :
-   - config.js : embeddedProgress: false ;
+2. Rends l'appli autonome :
    - sw.js : CACHE_NAME = 'aprende-v1' ;
    - ne touche pas au reste du code.
 

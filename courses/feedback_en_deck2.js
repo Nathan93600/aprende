@@ -10181,3 +10181,237 @@ Object.assign(CRS_FB.en, {
   "tip": "🇬🇧 sort of, 🇺🇸 surtout kind of. Se dit SOR-duh. Sort of. (seul) = Un peu."
  }
 });
+
+// ── Génère du 27/12/2026 ──
+Object.assign(CRS_FB.en, {
+ "afford": {
+  "alt": [
+   [
+    "be able to pay for",
+    "plus simple"
+   ],
+   [
+    "spare",
+    "dégager : spare the time"
+   ],
+   [
+    "affordable",
+    "abordable"
+   ]
+  ],
+  "err": [
+   [
+    "*afford buying",
+    "Afford + nom, ou afford TO + verbe : I can't afford to wait."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Presque toujours avec can / can't / could. Pas seulement l'argent : we can't afford to lose = on ne peut pas se permettre de perdre."
+ },
+ "thorough": {
+  "alt": [
+   [
+    "meticulous",
+    "méticuleux"
+   ],
+   [
+    "in-depth",
+    "approfondi : an in-depth analysis"
+   ],
+   [
+    "thoroughly",
+    "à fond"
+   ]
+  ],
+  "err": [
+   [
+    "*through",
+    "Through (THROO) = à travers. Thorough (THUR-oh) = minutieux."
+   ]
+  ],
+  "tip": "🇺🇸 THUR-oh, 🇬🇧 THUH-ruh. Un mot parfait pour parler d'un bon travail : a thorough review."
+ },
+ "outcome": {
+  "alt": [
+   [
+    "result",
+    "plus courant"
+   ],
+   [
+    "upshot",
+    "ce qu'il en ressort"
+   ],
+   [
+    "income",
+    "≠ revenu"
+   ]
+  ],
+  "err": [
+   [
+    "*the issue of the match",
+    "Issue = un problème. L'issue, le résultat = the outcome."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Outcome = ce qui ressort (come out) d'une situation. A positive outcome : très courant au travail."
+ },
+ "scarce": {
+  "alt": [
+   [
+    "in short supply",
+    "en quantité limitée"
+   ],
+   [
+    "rare",
+    "peu commun, souvent précieux"
+   ],
+   [
+    "scarcely",
+    "à peine"
+   ]
+  ],
+  "err": [
+   [
+    "*a scarce coin",
+    "Peu commun = rare (a rare coin). Scarce = il n'y en a pas assez."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 La pénurie = scarcity. Make yourself scarce = éclipse-toi."
+ },
+ "plausible": {
+  "alt": [
+   [
+    "believable",
+    "crédible"
+   ],
+   [
+    "implausible",
+    "invraisemblable"
+   ],
+   [
+    "I don't buy it",
+    "je n'y crois pas"
+   ]
+  ],
+  "err": [
+   [
+    "*plausable",
+    "Ça s'écrit -ible : plausible."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Plausible deniability = pouvoir nier de façon crédible (séries d'espionnage)."
+ },
+ "conspicuous": {
+  "alt": [
+   [
+    "noticeable",
+    "visible, perceptible"
+   ],
+   [
+    "stand out",
+    "se démarquer"
+   ],
+   [
+    "inconspicuous",
+    "discret"
+   ]
+  ],
+  "err": [
+   [
+    "*suspicious",
+    "Suspicious = louche. Conspicuous = qui saute aux yeux."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Conspicuous by his absence = qui brille par son absence."
+ },
+ "alleviate": {
+  "alt": [
+   [
+    "ease",
+    "plus courant"
+   ],
+   [
+    "relieve",
+    "relieve stress"
+   ],
+   [
+    "mitigate",
+    "limiter un risque"
+   ]
+  ],
+  "err": [
+   [
+    "*alleviate a bag",
+    "Alléger un sac = lighten. Alleviate = rendre un mal moins fort."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Toujours avec quelque chose de pénible : alleviate pain, stress, concerns. Plus soutenu que ease."
+ },
+ "sanguine": {
+  "alt": [
+   [
+    "optimistic",
+    "courant"
+   ],
+   [
+    "upbeat",
+    "positif, enjoué"
+   ],
+   [
+    "hopeful",
+    "plein d'espoir"
+   ]
+  ],
+  "err": [
+   [
+    "*sanguine (sanglant)",
+    "Faux-ami : sanglant = bloody. Sanguine = optimiste."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Soutenu : presse, finance. Au Moyen Âge, on croyait que les gens joyeux avaient beaucoup de sang."
+ },
+ "pernicious": {
+  "alt": [
+   [
+    "harmful",
+    "nuisible"
+   ],
+   [
+    "insidious",
+    "sournois"
+   ],
+   [
+    "damaging",
+    "qui fait des dégâts"
+   ]
+  ],
+  "err": [
+   [
+    "*vicious",
+    "Vicious = cruel, féroce (a vicious dog). Pernicious = qui abîme lentement."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Soutenu. Souvent avec effect, influence ou myth."
+ },
+ "obfuscate": {
+  "alt": [
+   [
+    "muddy the waters",
+    "brouiller les pistes"
+   ],
+   [
+    "blur",
+    "rendre flou"
+   ],
+   [
+    "clarify",
+    "≠ clarifier"
+   ]
+  ],
+  "err": [
+   [
+    "*offuscate",
+    "Offusquer quelqu'un = offend. Obfuscate = rendre confus volontairement."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 En informatique aussi : obfuscated code = du code rendu illisible exprès."
+ }
+});

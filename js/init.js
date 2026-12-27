@@ -6,15 +6,6 @@ let _appBooted = false;
 function initApp() {
   if(_appBooted) return; _appBooted = true;
 
-  // Progression intégrée à l'appli : seulement si aucune carte n'est enregistrée
-  const existingSrs = localStorage.getItem('srs_data');
-  const embeddedOk = typeof APRENDE_CONFIG === 'undefined' || APRENDE_CONFIG.embeddedProgress !== false;
-  // … et seulement sur un appareil vierge : un héros ou un historique prouve qu'une vraie progression existe
-  const used = !!localStorage.getItem('rpg') && (srsRevlogLoad().length > 0 || !!_zLost);
-  if (embeddedOk && !used && (!existingSrs || existingSrs === '{}' || existingSrs === 'undefined')) {
-    hydrateFromBackup();
-  }
-
   try { storeBoot(); } catch(e) { console.error('[Aprende] storeBoot error:', e); }
 
   state.xp = parseInt(localStorage.getItem('xp')||'0');
