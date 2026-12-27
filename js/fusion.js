@@ -288,7 +288,7 @@ function fuRefresh(changed) {
 
 // ── Lire et écrire les fichiers ──
 async function fuPack(D) {
-  const head = { app: 'aprende', v: FU_V, dev: D.dev, day: D.day, at: D.at, n: D.n };
+  const head = { app: 'aprende', v: FU_V, dev: D.dev, day: D.day, at: D.at, n: D.n }; try { head.rap = rpForecast(RP_DAYS); } catch(e) { console.warn('[Aprende] cartes restantes', e); }   // lu par les rappels (js/rappels.js)
   if(typeof CompressionStream === 'undefined') return JSON.stringify({ ...head, d: D });
   return JSON.stringify({ ...head, z: await ghB64(await new Response(new Blob([JSON.stringify(D)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()) });
 }

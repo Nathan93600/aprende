@@ -60,7 +60,7 @@ async function ghPut(C, path, text, message, sha, leave) {
 }
 // Sauvegardes disponibles, la plus récente d'abord
 async function ghList(C) {
-  const dirs = (await ghDir(C, '')).filter(d => d.type === 'dir' && d.name !== FU_DIR), out = [];
+  const dirs = (await ghDir(C, '')).filter(d => d.type === 'dir' && !/^(\.|fusion$|rappels$)/.test(d.name)), out = [];
   for(const d of dirs) (await ghDir(C, d.path)).forEach(f => { const m = f.name.match(/^(avant-restauration-)?(\d{4}-\d{2}-\d{2})(-\d{4})?\.json$/); if(m) out.push({ path: f.path, dev: d.name, day: m[2], time: m[3] || '', safe: !!m[1], size: f.size }); });
   return out.sort((a, b) => (b.day + b.time).localeCompare(a.day + a.time));
 }

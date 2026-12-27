@@ -244,6 +244,10 @@ avec une voix d'homme ou de femme selon le personnage.
   sur l'un, l'autre, ou les deux sans connexion : à l'ouverture suivante, chaque appareil reprend les révisions de l'autre. Une même
   carte révisée des deux côtés compte ses deux révisions. L'XP et les minutes s'additionnent ; les mots en attente, rapports, leçons, badges et
   limites par jour suivent ; une réponse annulée l'est partout. Thème, fonds, sons et rappels restent propres à chaque appareil.
+- **Rappels de révision** (Réglages → Notifications) : même appli fermée, une notification par langue avec son drapeau et les cartes qu'il
+  reste (« 🇪🇸 Espagnol : 66 cartes à faire »). Chaque langue a son interrupteur et ses heures, de 8 h à 22 h ; une langue finie n'envoie rien.
+  Toucher la notification ouvre Réviser dans cette langue. Demande la sauvegarde GitHub ; les envois ont parfois quelques minutes de retard.
+  Sur iPhone, l'appli doit être ouverte depuis l'icône de l'écran d'accueil.
 - **Sur ordinateur** (1024 px ou plus) : langues et menu à gauche, recherche dans les trois langues en haut (touche `/`), profil,
   cartes à revoir et derniers mots à droite. Dans Réviser, la carte et les 4 notes restent visibles, les réglages sont sur le côté.
   Réglages → Apparence → Version ordinateur pour revenir à l'affichage du téléphone.

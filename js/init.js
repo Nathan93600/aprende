@@ -39,6 +39,7 @@ function initApp() {
   if(typeof rrShow === 'function' && !navigator.webdriver) setTimeout(() => fuReady().then(() => rrShow()), 1500);
 
   try { ghBoot(); } catch(e) { console.error('[Aprende] ghBoot error:', e); }
+  rpBoot().catch(e => console.warn('[Aprende] rappels', e));
 
   console.log('[Aprende] App ready ✓');
 }

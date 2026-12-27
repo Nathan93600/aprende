@@ -2628,3 +2628,10 @@ body.pop.dark .modal-body [style*="color:#ffc800"] { color: var(--sun, #ffc93c) 
 body.pop .intro-card .ie { color: #1e3a8a; } body.pop.dark .intro-card .ie { color: #93c5fd; }
 /* Version ordinateur (desktop.css, chargé à partir de 1024 px) : cachée partout ailleurs */
 body:not(.dk) :is(#dk-frame, #dk-rail, #dk-nav, #dk-search, #dk-panel, #dk-home) { display: none; }
+/* Rappels de révision : une ligne par langue, heures à toucher */
+.rp-h, .rp-l { display: flex; align-items: center; justify-content: space-between; gap: .8rem; } .rp-h .notif-toggle, .rp-l .notif-toggle { flex-shrink: 0; }
+.rp-l { margin-top: .7rem; padding-top: .7rem; border-top: 1px solid var(--border); } .rp-l.off .rp-n { opacity: .55; }
+.rp-n { flex: 1; min-width: 0; text-align: left; font: inherit; color: inherit; background: none; border: 0; padding: .2rem 0; cursor: pointer; } .rp-n b { display: block; font-size: .92rem; } .rp-n span { font-size: .78rem; color: var(--muted); }
+.rp-hs { display: grid; grid-template-columns: repeat(5, 1fr); gap: .4rem; margin-top: .6rem; }
+.rp-hs button { font: 600 .82rem 'Poppins', 'Nunito', sans-serif; color: inherit; background: none; border: 2px solid var(--border); border-radius: 10px; padding: .5rem 0; min-height: 40px; cursor: pointer; } .rp-hs button.on { background: #f9c533; color: #2b1408; border-color: #2b1408; }
+.rp-st { margin-top: .8rem; } body.pop .rp-hs button { border-color: var(--ink); } body.pop.dark .rp-hs button.on { border-color: #f9c533; }

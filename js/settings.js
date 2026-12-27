@@ -5,7 +5,7 @@
 function openSettingsModal() {
   const sfxOn = SFX.sfxEnabled();
   const vibeOn = SFX.vibeEnabled();
-  const s = (typeof notifGet === 'function') ? notifGet() : { enabled: false, reminderHour: 20, reminderMin: 0, streakAlert: true, goalCelebrate: true };
+  const s = (typeof notifGet === 'function') ? notifGet() : { enabled: false, streakAlert: true, goalCelebrate: true };
   const html = `
     <div style="max-width:420px;margin:auto;max-height:80vh;overflow-y:auto;padding-right:4px">
       <h3 style="margin:0 0 1.2rem;text-align:center;font-size:1.2rem">⚙️ Réglages</h3>
@@ -49,32 +49,14 @@ function openSettingsModal() {
       <!-- NOTIFICATIONS -->
       <div style="margin-bottom:1.2rem">
         <div style="font-weight:800;font-size:.95rem;margin-bottom:.5rem;color:#1cb0f6">🔔 Notifications</div>
+        <div class="gh-card rp-card">${rpCardHTML()}</div>
         <div style="display:flex;align-items:center;justify-content:space-between;padding:.8rem;background:rgba(255,255,255,.05);border-radius:12px;margin-bottom:.6rem">
-          <span style="font-weight:600">Activer les notifications</span>
-          <label class="notif-toggle">
-            <input type="checkbox" id="settings-notif-on" ${s.enabled ? 'checked' : ''} onchange="toggleNotif(this.checked); document.getElementById('settings-notif-opts').style.opacity=this.checked?1:.4; document.getElementById('settings-notif-opts').style.pointerEvents=this.checked?'auto':'none';">
-            <span class="notif-slider"></span>
-          </label>
+          <div><div style="font-weight:600">🔥 Alerte streak</div><div style="font-size:.73rem;color:var(--muted)">À 22 h, si tu vas perdre ta série et que l'appli est ouverte</div></div>
+          <label class="notif-toggle" style="flex-shrink:0"><input type="checkbox" ${s.streakAlert ? 'checked' : ''} onchange="notifOpt('streakAlert', this.checked)"><span class="notif-slider"></span></label>
         </div>
-        <div id="settings-notif-opts" style="${s.enabled ? '' : 'opacity:.4;pointer-events:none'}">
-          <div style="padding:.8rem;background:rgba(255,255,255,.05);border-radius:12px;margin-bottom:.6rem">
-            <div style="font-weight:600;margin-bottom:.4rem">⏰ Rappel quotidien</div>
-            <div style="display:flex;align-items:center;gap:.5rem">
-              <span style="color:var(--muted);font-size:.85rem">Heure :</span>
-              <input type="number" id="settings-notif-hour" value="${s.reminderHour}" min="0" max="23" style="width:50px;padding:.3rem;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.3);color:#fff;text-align:center;font-size:1rem" onchange="document.getElementById('notif-hour')&&(document.getElementById('notif-hour').value=this.value); saveNotifTime()">
-              <span style="font-weight:700">:</span>
-              <input type="number" id="settings-notif-min" value="${String(s.reminderMin).padStart(2,'0')}" min="0" max="59" step="5" style="width:50px;padding:.3rem;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.3);color:#fff;text-align:center;font-size:1rem" onchange="document.getElementById('notif-min')&&(document.getElementById('notif-min').value=this.value); saveNotifTime()">
-            </div>
-          </div>
-          <div style="display:flex;align-items:center;justify-content:space-between;padding:.8rem;background:rgba(255,255,255,.05);border-radius:12px;margin-bottom:.6rem">
-            <div><div style="font-weight:600">🔥 Alerte streak</div><div style="font-size:.73rem;color:var(--muted)">Si tu vas perdre ta série</div></div>
-            <label class="notif-toggle"><input type="checkbox" ${s.streakAlert ? 'checked' : ''} onchange="document.getElementById('notif-streak')&&(document.getElementById('notif-streak').checked=this.checked); saveNotifOptions()"><span class="notif-slider"></span></label>
-          </div>
-          <div style="display:flex;align-items:center;justify-content:space-between;padding:.8rem;background:rgba(255,255,255,.05);border-radius:12px;margin-bottom:.6rem">
-            <div><div style="font-weight:600">🎯 Objectif atteint</div><div style="font-size:.73rem;color:var(--muted)">Félicitations quand tu finis</div></div>
-            <label class="notif-toggle"><input type="checkbox" ${s.goalCelebrate ? 'checked' : ''} onchange="document.getElementById('notif-goal')&&(document.getElementById('notif-goal').checked=this.checked); saveNotifOptions()"><span class="notif-slider"></span></label>
-          </div>
-          <button onclick="testNotification()" style="width:100%;padding:.6rem;border:none;border-radius:10px;background:linear-gradient(135deg,#1cb0f6,#1899d6);color:#fff;font-weight:700;cursor:pointer;font-size:.85rem">🧪 Tester</button>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:.8rem;background:rgba(255,255,255,.05);border-radius:12px;margin-bottom:.6rem">
+          <div><div style="font-weight:600">🎯 Objectif atteint</div><div style="font-size:.73rem;color:var(--muted)">Félicitations quand tu finis ton objectif</div></div>
+          <label class="notif-toggle" style="flex-shrink:0"><input type="checkbox" ${s.goalCelebrate ? 'checked' : ''} onchange="notifOpt('goalCelebrate', this.checked)"><span class="notif-slider"></span></label>
         </div>
       </div>
 
@@ -97,7 +79,7 @@ function openSettingsModal() {
 // ═══════════════════════════════════════════════
 // NOTIFICATIONS SYSTEM
 // ═══════════════════════════════════════════════
-const NOTIF_DEFAULTS = { enabled: false, reminderHour: 20, reminderMin: 0, streakAlert: true, goalCelebrate: true };
+const NOTIF_DEFAULTS = { enabled: false, streakAlert: true, goalCelebrate: true };
 function notifGet() { try { return JSON.parse(localStorage.getItem('aprende_notif') || 'null') || NOTIF_DEFAULTS; } catch(e) { return NOTIF_DEFAULTS; } }
 function notifSave(s) { localStorage.setItem('aprende_notif', JSON.stringify(s)); }
 
@@ -109,72 +91,7 @@ function updateNotifDot() {
   dot.style.background = s.enabled ? '#58cc02' : '#888';
 }
 
-async function requestNotifPermission() {
-  if(!('Notification' in window)) { showToast('Notifications non supportées sur ce navigateur', 'error-toast'); return false; }
-  if(Notification.permission === 'granted') return true;
-  if(Notification.permission === 'denied') { showToast('Notifications bloquées — autorise-les dans les réglages du navigateur', 'error-toast'); return false; }
-  const perm = await Notification.requestPermission();
-  return perm === 'granted';
-}
-
-function openNotifSettings() {
-  const s = notifGet();
-  const html = `
-    <div style="max-width:400px;margin:auto">
-      <h3 style="margin:0 0 1rem;text-align:center">🔔 Notifications</h3>
-
-      <div style="display:flex;align-items:center;justify-content:space-between;padding:.8rem;background:rgba(255,255,255,.05);border-radius:12px;margin-bottom:.8rem">
-        <span style="font-weight:700">Activer les notifications</span>
-        <label class="notif-toggle">
-          <input type="checkbox" id="notif-enabled" ${s.enabled ? 'checked' : ''} onchange="toggleNotif(this.checked)">
-          <span class="notif-slider"></span>
-        </label>
-      </div>
-
-      <div id="notif-options" style="${s.enabled ? '' : 'opacity:.4;pointer-events:none'}">
-        <div style="padding:.8rem;background:rgba(255,255,255,.05);border-radius:12px;margin-bottom:.8rem">
-          <div style="font-weight:600;margin-bottom:.5rem">⏰ Rappel quotidien</div>
-          <div style="display:flex;align-items:center;gap:.5rem">
-            <span style="color:var(--muted);font-size:.85rem">Heure :</span>
-            <input type="number" id="notif-hour" value="${s.reminderHour}" min="0" max="23" style="width:50px;padding:.3rem;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.3);color:#fff;text-align:center;font-size:1rem" onchange="saveNotifTime()">
-            <span style="font-weight:700">:</span>
-            <input type="number" id="notif-min" value="${String(s.reminderMin).padStart(2,'0')}" min="0" max="59" step="5" style="width:50px;padding:.3rem;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.3);color:#fff;text-align:center;font-size:1rem" onchange="saveNotifTime()">
-          </div>
-          <div style="font-size:.75rem;color:var(--muted);margin-top:.3rem">Si tu n'as pas révisé, tu recevras un rappel</div>
-        </div>
-
-        <div style="display:flex;align-items:center;justify-content:space-between;padding:.8rem;background:rgba(255,255,255,.05);border-radius:12px;margin-bottom:.8rem">
-          <div>
-            <div style="font-weight:600">🔥 Alerte streak en danger</div>
-            <div style="font-size:.75rem;color:var(--muted)">Si tu vas perdre ta série</div>
-          </div>
-          <label class="notif-toggle">
-            <input type="checkbox" id="notif-streak" ${s.streakAlert ? 'checked' : ''} onchange="saveNotifOptions()">
-            <span class="notif-slider"></span>
-          </label>
-        </div>
-
-        <div style="display:flex;align-items:center;justify-content:space-between;padding:.8rem;background:rgba(255,255,255,.05);border-radius:12px;margin-bottom:.8rem">
-          <div>
-            <div style="font-weight:600">🎯 Objectif atteint</div>
-            <div style="font-size:.75rem;color:var(--muted)">Félicitations quand tu finis ton objectif</div>
-          </div>
-          <label class="notif-toggle">
-            <input type="checkbox" id="notif-goal" ${s.goalCelebrate ? 'checked' : ''} onchange="saveNotifOptions()">
-            <span class="notif-slider"></span>
-          </label>
-        </div>
-      </div>
-
-      <button onclick="testNotification()" style="width:100%;padding:.7rem;border:none;border-radius:12px;background:linear-gradient(135deg,#1cb0f6,#1899d6);color:#fff;font-weight:700;cursor:pointer;font-size:.9rem;margin-top:.5rem">
-        🧪 Tester une notification
-      </button>
-      <button onclick="closeModal('notif-modal')" style="width:100%;padding:.6rem;border:none;border-radius:12px;background:rgba(255,255,255,.1);color:#fff;cursor:pointer;margin-top:.5rem;font-size:.85rem">Fermer</button>
-    </div>
-  `;
-  showGenericModal('notif-modal', html);
-}
-
+function openNotifSettings() { openSettingsModal(); const c = document.querySelector('#settings-modal .rp-card'); if(c) c.scrollIntoView({ block: 'center' }); }
 function showGenericModal(id, html) {
   let m = document.getElementById(id);
   if(m) { if(m.style.display === 'none') document.body.appendChild(m); m.querySelector('.modal-body').innerHTML = html; m.style.display = 'flex'; return; }   // rouverte : toujours devant les autres
@@ -187,42 +104,9 @@ function showGenericModal(id, html) {
 }
 function closeModal(id) { const m = document.getElementById(id); if(m) m.style.display = 'none'; }
 
-async function toggleNotif(on) {
-  const s = notifGet();
-  if(on) {
-    const ok = await requestNotifPermission();
-    if(!ok) { document.getElementById('notif-enabled').checked = false; return; }
-    s.enabled = true;
-    notifSave(s);
-    scheduleReminder(s);
-    showToast('🔔 Notifications activées !', 'correct-toast');
-  } else {
-    s.enabled = false;
-    notifSave(s);
-    cancelReminder();
-    showToast('🔕 Notifications désactivées', '');
-  }
-  const opts = document.getElementById('notif-options');
-  if(opts) { opts.style.opacity = on ? '1' : '.4'; opts.style.pointerEvents = on ? 'auto' : 'none'; }
-  updateNotifDot();
-}
+function notifOpt(k, v) { notifSave({ ...notifGet(), [k]: v }); }
 
-function saveNotifTime() {
-  const s = notifGet();
-  s.reminderHour = parseInt(document.getElementById('notif-hour').value) || 20;
-  s.reminderMin = parseInt(document.getElementById('notif-min').value) || 0;
-  notifSave(s);
-  if(s.enabled) scheduleReminder(s);
-}
-
-function saveNotifOptions() {
-  const s = notifGet();
-  s.streakAlert = document.getElementById('notif-streak').checked;
-  s.goalCelebrate = document.getElementById('notif-goal').checked;
-  notifSave(s);
-}
-
-// ── Scheduling with setInterval (works while tab is open) + SW message ──
+// ── Alertes locales (appli ouverte) ── les rappels de révision, eux, arrivent même appli fermée : js/rappels.js
 let _notifInterval = null;
 function scheduleReminder(s) {
   cancelReminder();
@@ -230,8 +114,6 @@ function scheduleReminder(s) {
   _notifInterval = setInterval(() => {
     checkReminderTime();
   }, 60000);
-  // Also try periodic sync if available
-  tryPeriodicSync();
 }
 function cancelReminder() {
   if(_notifInterval) { clearInterval(_notifInterval); _notifInterval = null; }
@@ -243,26 +125,6 @@ function checkReminderTime() {
   const now = new Date();
   const h = now.getHours(), m = now.getMinutes();
   const todayKey = rpgDayKey();
-  const alreadySent = localStorage.getItem('notif_sent_' + todayKey);
-
-  // Daily reminder at set time — language-aware
-  if(h === s.reminderHour && m === s.reminderMin && !alreadySent) {
-    const dg = dgGet();
-    const ls = (dg.langSessions && dg.langSessions[todayKey]) || {};
-    const langNames = { es: 'espagnol', ln: 'lingala', en: 'anglais' };
-    const langFlags = { es: '🇪🇸', ln: '🇨🇩', en: '🇬🇧' };
-    const missing = ['es', 'ln', 'en'].filter(l => Math.floor((ls[l] || 0) / 60) < dg.target);
-    if(missing.length > 0) {
-      const missingText = missing.map(l => `${langFlags[l]} ${langNames[l]}`).join(', ');
-      const totalMin = Math.floor((dg.sessions[todayKey] || 0) / 60);
-      sendLocalNotification(
-        '¡Aprende! 🎓',
-        `C'est l'heure de réviser ! Il te reste : ${missingText}. ${totalMin} min étudiées aujourd'hui. Série : ${rpg ? rpg.streak : 0} j 🔥`,
-        'daily-reminder'
-      );
-      localStorage.setItem('notif_sent_' + todayKey, '1');
-    }
-  }
 
   // Streak danger alert at 22:00 — language-aware
   if(s.streakAlert && h === 22 && m === 0 && !localStorage.getItem('streak_alert_' + todayKey)) {
@@ -310,35 +172,6 @@ function notifGoalReached() {
     'Tu as atteint ton objectif quotidien ! Continue comme ça 💪',
     'goal-reached'
   );
-}
-
-// Try to register periodic background sync
-async function tryPeriodicSync() {
-  if(!('serviceWorker' in navigator)) return;
-  try {
-    const reg = await navigator.serviceWorker.ready;
-    if('periodicSync' in reg) {
-      await reg.periodicSync.register('aprende-reminder', { minInterval: 12 * 60 * 60 * 1000 });
-    }
-  } catch(e) { /* periodicSync not available — fallback to setInterval */ }
-}
-
-function testNotification() {
-  if(Notification.permission !== 'granted') {
-    requestNotifPermission().then(ok => {
-      if(ok) doTestNotif();
-    });
-  } else {
-    doTestNotif();
-  }
-}
-function doTestNotif() {
-  sendLocalNotification(
-    '¡Aprende! 🎓 — Test',
-    'Les notifications fonctionnent ! Tu recevras tes rappels quotidiens 🔥',
-    'test-notif'
-  );
-  showToast('✅ Notification de test envoyée !', 'correct-toast');
 }
 
 // ── Boot: start scheduler if enabled — now handled inside initApp()

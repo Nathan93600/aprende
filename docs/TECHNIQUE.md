@@ -29,6 +29,7 @@ js/                     la logique, découpée par domaine (26 fichiers, chargé
   store-z.js              compression transparente des grosses clés de localStorage (chargé en premier)
   revlog.js               historique des révisions au format compact, place utilisée, stockage plein
   gh-backup.js            sauvegarde automatique dans un dépôt GitHub privé
+  rappels.js              rappels de révision par notification, une par langue ; envoi : tools/rappels.js
   drapeaux.js             drapeaux sous Windows, qui n'en a pas (fonts/drapeaux.woff2, chargée seulement là)
   fusion.js               réunit la progression de plusieurs appareils, par le même dépôt
   desktop.js              version ordinateur (1024 px ou plus) : fenêtre, menu, recherche, accueil, profil ; styles dans desktop.css
@@ -106,6 +107,7 @@ Chaque navigateur, et l'appli installée sur l'écran d'accueil, a sa propre pro
 | `srs_revlog` | le même en JSON `[clé, horodatage, note 0-3, type 0-3, intervalle, durée ms]` : ancien format, et celui des sauvegardes. S'il réapparaît, il est réuni sans doublon |
 | `srs_revlog_illisible` | texte d'un historique abîmé, mis de côté pour être réparé |
 | `gh_backup`, `gh_backup_etat` | dépôt et clé de la sauvegarde GitHub, dernier envoi ou erreur. Propres à l'appareil : jamais exportés |
+| `rappels` | rappels de révision sur cet appareil : heures et interrupteur par langue, abonnement, clé. Jamais exporté |
 | `fusion` | état de la fusion sur cet appareil : son identifiant, les fichiers déjà lus, la part de chaque appareil dans l'XP, les dates des réglages, les suppressions, les annulations |
 | `srs_new_per_day` | nombre de nouvelles cartes par jour |
 | `es_xp`, `en_xp`, `ln_xp`, `score`, `streak` | XP par langue, score, série de jours |
@@ -137,6 +139,12 @@ Chaque navigateur, et l'appli installée sur l'écran d'accueil, a sa propre pro
   À la première réunion, on part de la dernière sauvegarde complète de chaque appareil. Restaurer ou importer met la fusion en pause ici.
   **Une nouvelle donnée à garder** doit être ajoutée à `buildProgressExport`/`importData` **et** à la fusion : `FU_RAW` (réglage), `FU_SETS`
   (liste qui ne fait que grandir), `fuCounters` (compteur) ou `FU_STORES` (paquet de cartes). Une carte modifiée sans être révisée doit porter `lm`.
+- **Rappels** (`js/rappels.js`, `tools/rappels.js`) : iOS ne laisse pas une page web programmer une notification, il faut un serveur. C'est le dépôt privé
+  des sauvegardes : GitHub Actions y lance `tools/rappels.js` (lu dans ce dépôt-ci) toutes les heures de la journée et à chaque changement de `rappels/`.
+  L'appli écrit les cartes restantes par langue en tête de ses fichiers de fusion (`rap`, six jours d'avance, même calcul que Réviser) et dépose
+  `rappels/<appareil>.json` : abonnement du navigateur, heures par langue, et une paire de clés créée par l'appareil, qui ne sert qu'à lui envoyer ces
+  notifications. `rappels/envoye.json` retient ce qui est parti. Aucune dépendance ; chiffrement RFC 8291, vérifié avec l'exemple officiel.
+  Tâche à créer une fois dans le dépôt privé : `.github/workflows/rappels.yml`, copie de `tools/rappels.yml`. Environ 480 minutes Actions par mois (2 000 gratuites).
 - **Compression** (`js/store-z.js`) : `srs_data`, `oral_reports`, `extra_srs` et `crs_added` sont rangés sous `clé~z`.
   `localStorage.getItem('srs_data')` rend le texte normal : rien à changer dans le code. `clé~illisible` et `clé~autre` gardent un
   texte abîmé ou une deuxième version, jamais effacés tout seuls.
@@ -334,6 +342,7 @@ partent dans `pending_words`, le rapport dans `oral_reports`, et la conversation
 | `lancer_voix.bat` (sur le PC, hors dépôt) | lance `voix_elevenlabs.py` puis `voix_google.py` et écrit tout dans `journal_voix.txt`. |
 | `voix_textes.json` | liste des textes à enregistrer `{l, k, s, id, v}` ; `v` : 0 homme, 1 femme, 2 deuxième homme, 3 deuxième femme. Dans les histoires, la voix suit l'ordre des personnages de `chars` (1er homme = 0, 1re femme = 1, 2e homme = 2, 2e femme = 3). |
 | `voix_lingala.py`, `voix_ln.json` | essai de voix lingala avec l'API Gemini (AI Studio). En pause : le quota gratuit est très faible. |
+| `rappels.js`, `rappels.yml` | envoi des rappels de révision, et la tâche GitHub Actions à copier dans le dépôt privé (§4) |
 | `reunir.js` | réunit les sauvegardes et fichiers de fusion de tous les appareils en un seul fichier, pour le « génère » : `node tools/reunir.js <copie du dépôt> <sortie.json>` |
 | `genere.js` | outil du « génère » : doublons, vérifications, liste des voix, rangement des mp3, cache (§9) |
 | `voix_gen.py` | ancienne génération locale (Piper + vérification Whisper) |
@@ -420,7 +429,7 @@ python3 -m http.server 8000      # à la racine du dépôt
   `fiches` (chaque mot a sa fiche), `audio` (chaque voix de l'index existe), `progression`
   (les cartes existantes ne bougent pas), `ecrans` (tous les écrans, clair et sombre, et lisibilité
   de chaque texte sur son fond ; détail avec `node tests/run.js ecrans --contraste`), `lecons`,
-  `histoires`, `conjugaison`, `bonus`, `rapport`, `difficiles`, `mots`, `c1`, `sauvegarde`, `github`, `fusion` (deux appareils simulés devant un faux GitHub, `tests/github.js`), `ordinateur`. À lancer avant chaque mise en ligne.
+  `histoires`, `conjugaison`, `bonus`, `rapport`, `difficiles`, `mots`, `c1`, `sauvegarde`, `github`, `fusion` (deux appareils simulés devant un faux GitHub, `tests/github.js`), `rappels`, `ordinateur`. À lancer avant chaque mise en ligne.
 - Tester avec une sauvegarde réelle : la restaurer depuis Réglages, ou l'injecter dans
   `localStorage` avec un navigateur automatisé (Playwright).
 - Publier : pousser sur la branche servie par GitHub Pages, après avoir incrémenté `CACHE_NAME`.

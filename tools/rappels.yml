@@ -1,0 +1,24 @@
+# Rappels de révision ¡Aprende! — à placer dans le dépôt privé des sauvegardes : .github/workflows/rappels.yml
+# Envoie une notification par langue où il reste des cartes, aux heures choisies dans l'appli (Réglages → Notifications).
+name: Rappels
+on:
+  schedule:
+    - cron: '53 5-20 * * *'   # heure UTC : de 6 h 53 à 21 h 53 à Paris l'hiver, une heure plus tard l'été
+  push:
+    paths: ['rappels/**', '.github/workflows/rappels.yml']   # réglages changés dans l'appli, ou essai demandé
+  workflow_dispatch:
+permissions:
+  contents: write   # pour noter ce qui a été envoyé (rappels/envoye.json)
+concurrency:
+  group: rappels
+jobs:
+  envoyer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Envoyer les rappels du moment
+        run: |
+          curl -fsSL --retry 3 https://raw.githubusercontent.com/Nathan93600/aprende/master/tools/rappels.js -o rappels.js
+          node rappels.js
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

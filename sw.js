@@ -1,5 +1,5 @@
 // ¡Aprende! Service Worker v15 — stale-while-revalidate for instant updates
-const CACHE_NAME = 'aprende-v122';
+const CACHE_NAME = 'aprende-v123';
 const ASSETS = [
   './',
   'index.html',
@@ -41,8 +41,12 @@ const ASSETS = [
   'js/recorder.js',
   'js/desktop.js',
   'js/fusion.js',
+  'js/rappels.js',
   'js/drapeaux.js',
   'fonts/drapeaux.woff2',
+  'img/drapeau-es.png',
+  'img/drapeau-en.png',
+  'img/drapeau-ln.png',
   'js/review-reminder.js',
   'js/mix-session.js',
   'js/init.js',
@@ -98,10 +102,10 @@ self.addEventListener('fetch', e => {
   // Stale-while-revalidate: serve from cache immediately, fetch fresh in background
   e.respondWith(
     caches.open(CACHE_NAME).then(cache =>
-      cache.match(e.request).then(cached => {
+      cache.match(e.request, { ignoreSearch: e.request.mode === 'navigate' }).then(cached => {
         // cache: 'no-cache' : le navigateur revérifie auprès du site (réponse légère si rien n'a changé)
         const fetchPromise = fetch(e.request, { cache: 'no-cache' }).then(resp => {
-          if (resp.ok && resp.type === 'basic') {
+          if (resp.ok && resp.type === 'basic' && !(e.request.mode === 'navigate' && new URL(e.request.url).search)) {
             cache.put(e.request, resp.clone());
           }
           return resp;
@@ -113,17 +117,20 @@ self.addEventListener('fetch', e => {
   );
 });
 
-self.addEventListener('notificationclick', e => {
-  e.notification.close();
-  e.waitUntil(
-    clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
-      if (cs.length > 0) { cs[0].focus(); } else { clients.openWindow('./'); }
-    })
-  );
+// Rappel de révision envoyé par le dépôt privé (js/rappels.js) : { t: titre, b: texte, tag, lang }
+self.addEventListener('push', e => {
+  let m = {}; try { m = e.data.json(); } catch (x) {}
+  e.waitUntil(self.registration.showNotification(m.t || '¡Aprende!', { body: m.b || 'Il te reste des cartes à réviser.', tag: m.tag || 'rappel', renotify: true, data: { lang: m.lang || '' }, ...(m.lang ? { icon: `img/drapeau-${m.lang}.png` } : {}) }));
 });
 
-self.addEventListener('periodicsync', e => {
-  if (e.tag === 'aprende-reminder') e.waitUntil(checkAndNotify());
+// Toucher un rappel ouvre Réviser dans sa langue
+self.addEventListener('notificationclick', e => {
+  const lang = (e.notification.data || {}).lang || ''; e.notification.close();
+  e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
+    if (!cs.length) return clients.openWindow(lang ? './?reviser=' + lang : './');
+    if (lang) cs[0].postMessage({ type: 'OPEN_SRS', lang });
+    return cs[0].focus();
+  }));
 });
 
 self.addEventListener('message', e => {
@@ -138,19 +145,4 @@ self.addEventListener('message', e => {
       });
     }, delay);
   }
-  if (e.data && e.data.type === 'CHECK_REMINDER') checkAndNotify();
 });
-
-async function checkAndNotify() {
-  try {
-    const cs = await clients.matchAll({ type: 'window' });
-    if (cs.length === 0) {
-      await self.registration.showNotification('¡Aprende! 🎓', {
-        body: "C'est l'heure de réviser ! Ta série t'attend 🔥",
-        tag: 'daily-reminder',
-        icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">🎓</text></svg>',
-        vibrate: [200, 100, 200], renotify: true
-      });
-    }
-  } catch(err) {}
-}
