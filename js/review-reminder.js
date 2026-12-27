@@ -74,5 +74,5 @@ function rrShow(force) {
 let _rrHiddenAt = 0;
 document.addEventListener('visibilitychange', () => {
   if(document.hidden) { _rrHiddenAt = Date.now(); return; }
-  if(_rrHiddenAt && Date.now() - _rrHiddenAt >= RR_AWAY_MS) setTimeout(() => rrShow(), 600);
+  if(_rrHiddenAt && Date.now() - _rrHiddenAt >= RR_AWAY_MS) setTimeout(() => fuReady().then(() => rrShow()), 600);
 });

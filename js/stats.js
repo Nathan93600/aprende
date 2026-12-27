@@ -703,7 +703,7 @@ function srsGrade(grade) {
   const log = srsRevlogLoad();
   log.push([key, Date.now(), grade, type, card.interval || 0, srsState.shownAt ? Math.min(60000, Date.now() - srsState.shownAt) : 0]);
   srsRevlogSave(log);
-  srsState.undo.push({ key, prev, logLen: log.length - 1, stage });
+  srsState.undo.push({ key, prev, ts: log[log.length - 1][1], stage });
   if(deck && deck.flag === 'conj') conjStageCheck();
   if(srsState.undo.length > 30) srsState.undo.shift();
   if(paused) { showToast(`🧗 « ${srsState.currentCard.word} » bloque : pause de ${paused} jours. Elle t'attend dans l'atelier, avec une autre phrase.`, 'wrong-toast'); haptic('error'); }
@@ -731,8 +731,9 @@ function srsUndo() {
   if(u.prev) data[u.key] = u.prev; else delete data[u.key];
   if(deck) deck.save(data); else srsSave(data);
   if(u.stage !== undefined) conjStageRestore(u.stage);
-  const log = srsRevlogLoad();
-  if(log.length > u.logLen) { log.length = u.logLen; srsRevlogSave(log); }
+  // on retire la révision elle-même : une fusion a pu en ajouter d'autres depuis
+  const log = srsRevlogLoad(); let i = log.length - 1; while(i >= 0 && !(log[i][0] === u.key && log[i][1] === u.ts)) i--;
+  if(i >= 0) { log.splice(i, 1); srsRevlogSave(log); fuUndone(u.key, u.ts); }
   // la carte réapparaît, sauf si on a changé de langue entre-temps (elle attend alors dans sa langue)
   const e = deck && deck.entry(u.key); srsState.forceKey = (deck ? e && e.lang : u.key.split(':')[0]) === srsState.lang ? u.key : null;
   srsState.sessionDone = Math.max(0, (srsState.sessionDone || 0) - 1);

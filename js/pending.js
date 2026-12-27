@@ -43,7 +43,7 @@ function pwAdd(word, lang, ctx) {
   list.push(item); pwSave(list);
   return { ok: true };
 }
-function pwRemove(t) { pwSave(pwLoad().filter(x => x.t !== t)); pwRender(); }
+function pwRemove(t, w) { pwSave(pwLoad().filter(x => x.t !== t || (w !== undefined && x.w !== w))); pwRender(); }   // deux mots d'un même rapport peuvent avoir la même date
 // Les mots arrivés dans l'appli depuis (après un « génère ») quittent la liste d'eux-mêmes
 function pwClean() {
   const list = pwLoad(), keep = list.filter(x => !pwKnown(x.l, x.w));
@@ -91,7 +91,7 @@ function pwSubmit() {
 function pwRender() {
   const box = document.getElementById('crs-modal-box'); if(!box) return;
   const list = pwLoad(), esc = crsEsc;
-  const groups = PW_LANGS.map(([l, flag, name]) => { const it = list.filter(x => x.l === l); return it.length ? `<div class="pw-group"><div class="pw-gh">${flag} ${name} <span>${it.length}</span></div>${it.map(x => `<div class="pw-item"><div><b>${esc(x.w)}</b>${x.c ? `<small>${esc(x.c)}</small>` : ''}</div><button type="button" onclick="pwRemove(${x.t})" aria-label="Retirer ${esc(x.w)}">✕</button></div>`).join('')}</div>` : ''; }).join('');
+  const groups = PW_LANGS.map(([l, flag, name]) => { const it = list.filter(x => x.l === l); return it.length ? `<div class="pw-group"><div class="pw-gh">${flag} ${name} <span>${it.length}</span></div>${it.map(x => `<div class="pw-item"><div><b>${esc(x.w)}</b>${x.c ? `<small>${esc(x.c)}</small>` : ''}</div><button type="button" data-w="${esc(x.w)}" onclick="pwRemove(${x.t}, this.dataset.w)" aria-label="Retirer ${esc(x.w)}">✕</button></div>`).join('')}</div>` : ''; }).join('');
   box.innerHTML = `<div class="pw-sheet">
     <div class="pw-head"><h3>📝 Noter un mot</h3><button type="button" class="pw-x" onclick="crsCloseModal()" aria-label="Fermer">✕</button></div>
     <div class="pw-langs">${PW_LANGS.map(([l, flag, name]) => `<button type="button" class="${pwLang === l ? 'on' : ''}" onclick="pwSetLang('${l}')" aria-pressed="${pwLang === l}">${flag} ${name}</button>`).join('')}</div>

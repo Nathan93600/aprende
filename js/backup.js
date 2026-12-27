@@ -52,6 +52,7 @@ function buildProgressExport() {
     crs_prog: JSON.parse(localStorage.getItem('crs_prog') || '{}'),
     crs_added: JSON.parse(localStorage.getItem('crs_added') || '{}'),
     rpg: JSON.parse(localStorage.getItem('rpg') || 'null'),
+    fusion: { cnt: (crsJ('fusion', {}) || {}).cnt || null },   // part de chaque appareil dans l'XP (js/fusion.js)
   };
   return data;
 }
@@ -313,6 +314,8 @@ function importData(data, noAsk) {
     state.streak = data.streak || state.streak;
     state.mastered = data.mastered || state.mastered;
   }
+
+  fuAfterImport();
 
   showToast(`✅ ${importSrs} cartes SRS restaurées`, 'correct-toast');
   haptic('success');

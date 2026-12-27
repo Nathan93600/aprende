@@ -447,6 +447,7 @@ function conjBump(verb, tense) {
   if(!d[k]) d[k] = { ...conjNewRec(), pri: 1 };
   else if(d[k].reps && !srsIsIntraday(d[k]) && d[k].due > now) d[k].due = now;
   else if(!d[k].reps) d[k].pri = 1;
+  d[k].lm = now;   // retouchée sans être révisée : à transmettre aux autres appareils
   conjSave(d);
   return true;
 }

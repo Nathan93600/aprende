@@ -159,6 +159,7 @@ function rpgSyncThrottled(silent) {
 }
 function rpgSync(silent) {
   if(!rpg) return;
+  if(rpg.day !== rpgDayKey() && fuHold()) return;   // nouvelle journée : on attend de savoir ce qui a été fait sur l'autre appareil (8 s au plus)
   rpgCron();
   const lx = rpgLangXP(); let gained = 0;
   ['es', 'ln', 'en'].forEach(l => { const d = lx[l] - (rpg.seen[l] || 0); if(d > 0) gained += d; });

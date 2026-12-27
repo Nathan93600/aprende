@@ -9,11 +9,12 @@
  *                                 vérifie en plus qu'une vraie sauvegarde se charge sans rien perdre
  *   node tests/run.js --globals   affiche la liste des fonctions et constantes globales (pour comparer deux versions)
  *
- * Groupes : boot, srs, jour, types, marathon, restaurer, jumelles, bloque, etapes, grammaire, niveau, donnees, fiches, audio, progression, ecrans, lecons, histoires, sauvegarde
+ * Groupes : boot, srs, jour, types, marathon, restaurer, jumelles, bloque, etapes, grammaire, niveau, donnees, fiches, audio, progression, ecrans, lecons, histoires, sauvegarde, github, fusion, ordinateur
  * À lancer avant chaque mise en ligne. Code de sortie 1 si un test échoue.
  */
 const http = require('http'), fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
+const { fakeGitHub, shaOf, TOK } = require('./github.js');
 
 const ROOT = path.resolve(__dirname, '..');
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.mp3': 'audio/mpeg', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml' };
@@ -546,29 +547,10 @@ const AUDIT = (min) => {
     }
     if(want('github')) {
       console.log('\nSauvegarde automatique sur GitHub');
-      // GitHub simulé : un dépôt en mémoire, avec les mêmes réponses que l'API
-      const G = { files: {}, priv: true, fail: 0, puts: 0, log: [], n: 0 }, TOK = 'github_pat_' + 'A1b2C3d4E5f6G7h8I9j0K1';
-      const crypto = require('crypto'), shaOf = b => crypto.createHash('sha1').update(b).digest('hex');
+      const G = { files: {}, priv: true, fail: 0, puts: 0, log: [], n: 0 };
       const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
       await ctx.route(/googleapis/, x => x.abort());
-      await ctx.route('https://api.github.com/**', async rt => {
-        const q = rt.request(), H = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization, content-type', 'access-control-allow-methods': 'GET, PUT' }, rep = (status, b, raw) => rt.fulfill({ status, headers: { ...H, 'content-type': 'application/json' }, body: raw ? b : JSON.stringify(b) });
-        if(q.method() === 'OPTIONS') return rt.fulfill({ status: 204, headers: H });
-        G.log.push(q.method() + ' ' + q.url().slice(28));
-        if(G.fail === 'net') return rt.abort(); if(G.fail) return rep(G.fail, { message: 'erreur' });
-        if(q.headers().authorization !== 'Bearer ' + TOK) return rep(401, { message: 'Bad credentials' });
-        const m = new URL(q.url()).pathname.match(/^\/repos\/moi\/aprende-sauvegardes(?:\/contents\/?(.*))?$/); if(!m) return rep(404, { message: 'Not Found' });
-        if(m[1] === undefined) return rep(200, { full_name: 'moi/aprende-sauvegardes', private: G.priv });
-        const path = decodeURIComponent(m[1]), f = G.files[path];
-        if(q.method() === 'PUT') {
-          const b = JSON.parse(q.postData()), buf = Buffer.from(b.content, 'base64'); G.puts++;
-          if(f && !b.sha) return rep(422, { message: 'Invalid request. "sha" wasn\'t supplied.' }); if(f && b.sha !== shaOf(f)) return rep(409, { message: path + ' does not match ' + b.sha });
-          G.files[path] = buf; if(/^Sauvegarde/.test(b.message)) G.msg = b.message; return rep(f ? 200 : 201, { content: { path, sha: shaOf(buf), size: buf.length } });
-        }
-        if(f) return /raw/.test(q.headers().accept) ? rep(200, f.toString(), true) : rep(200, { path, sha: shaOf(f), size: f.length, content: '', encoding: 'none' });
-        const kids = {}; Object.keys(G.files).filter(k => !path || k.startsWith(path + '/')).forEach(k => { const rest = path ? k.slice(path.length + 1) : k, n = rest.split('/')[0], full = (path ? path + '/' : '') + n; kids[n] = rest.includes('/') ? { type: 'dir', name: n, path: full, size: 0 } : { type: 'file', name: n, path: full, size: G.files[k].length, sha: shaOf(G.files[k]) }; });
-        return Object.keys(kids).length ? rep(200, Object.values(kids)) : rep(404, { message: path ? 'Not Found' : 'This repository is empty.' });
-      });
+      await ctx.route('https://api.github.com/**', fakeGitHub(G, TOK));
       const boot = async () => { const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); p.on('dialog', d => { p.asked = d.message(); d.accept(); }); await p.goto(base + '/index.html'); await p.waitForFunction(() => typeof srsState !== 'undefined' && document.querySelector('.screen.active')); await p.waitForTimeout(400); return p; };
       let p = await boot();
       const seed = n => p.evaluate(n => { const t = Date.now() - n * 1000, d = srsLoad(), ks = Object.keys(d).filter(k => k.startsWith('en:')).slice(0, 40); ks.forEach(k => { d[k].reps = 3; d[k].st = 'review'; }); srsSave(d); srsRevlogSave(Array.from({ length: n }, (_, i) => [ks[i % 40], t + i * 1000, 2, 2, 4, 3000])); }, n);
@@ -590,7 +572,7 @@ const AUDIT = (min) => {
       const tick = (add, ago, leave) => p.evaluate(async ([add, ago, leave]) => { const L = srsRevlogLoad(); for(let i = 0; i < add; i++) L.push(['en:dial', Date.now(), 2, 2, 4, 1000 + i]); if(add) srsRevlogSave(L); const S = ghState(); S.at = Date.now() - ago * 60e3; crsSetJ(GH_STATE, S); await ghTick(leave); }, [add, ago, leave]);
       const c = []; let n0 = G.puts; for(const a of [[0, 999, false], [1, 5, false], [0, 12, true], [1, 12, false], [0, 31, false]]) { await tick(...a); c.push(G.puts - n0); n0 = G.puts; }
       ok('sauvegarde seule quand il y a du nouveau, sans insister', c.join() === '0,0,1,0,1' && last().srs_revlog.length === 302, c.join());
-      G.files[Object.keys(G.files).find(k => /\d\.json$/.test(k))] = Buffer.from('{"autre":1}'); await tick(1, 40, false); s = await state();
+      G.files[Object.keys(G.files).find(k => /^\w+\/\d{4}-\d\d-\d\d\.json$/.test(k))] = Buffer.from('{"autre":1}'); await tick(1, 40, false); s = await state();
       ok('fichier modifié ailleurs entre-temps : repris tout seul', !s.s.err && last().srs_revlog.length === 303, JSON.stringify(s));
       const errs = []; for(const f of ['net', 500, 401, 403]) { G.fail = f; await p.evaluate(() => { const S = ghState(); delete S.err; crsSetJ(GH_STATE, S); }); await tick(1, 40, false); errs.push((await state()).s.err); } n0 = G.log.length; await tick(1, 40, false); const calm = G.log.length === n0; G.fail = 0;
       ok('panne, clé expirée : message clair, dernière sauvegarde affichée, pas d\'acharnement', /connexion/.test(errs[0]) && /répond pas/.test(errs[1]) && /expiré/.test(errs[2]) && /écrire/.test(errs[3]) && calm && /Dernière/.test((await state()).card) && p.errs.length === 0, JSON.stringify(errs) + p.errs.join());
@@ -602,22 +584,146 @@ const AUDIT = (min) => {
       ok('même protection si ce sont les cartes qui ont disparu', G.puts === n0 && (await state()).s.err === 'reduit');
       // nouveau téléphone : tout est vide, on recolle la clé
       await p.evaluate(() => localStorage.clear()); await p.close(); p = await boot(); await seed(5);
-      await connect(TOK, 'moi/aprende-sauvegardes'); s = await state(); n0 = G.puts; await tick(1, 99, true);
-      const asks = await p.evaluate(() => document.getElementById('gh-modal').textContent);
-      ok('nouveau téléphone : on demande laquelle garder, sans rien envoyer avant', !!s.s.wait && G.puts === n0 && /Quelle progression/.test(asks), JSON.stringify(s));
-      await p.evaluate(() => ghRestore(ghState().wait.path)); await p.waitForTimeout(300); s = await state();
+      await connect(TOK, 'moi/aprende-sauvegardes'); s = await state();
       const rest = await p.evaluate(() => Object.values(srsLoad()).filter(c => c.reps > 0).length);
-      ok('restauration : historique et cartes revenus, ancien état mis de côté', s.n === full && rest >= 40 && !s.s.wait && Object.keys(G.files).some(k => /avant-restauration/.test(k)) && p.errs.length === 0, JSON.stringify({ s, full, rest }) + p.errs.join(' | '));
+      ok('nouveau téléphone : la progression revient toute seule et s\'ajoute à celle d\'ici', s.n === full + 5 && rest >= 40 && !p.asked && last().srs_revlog.length === full + 5, JSON.stringify({ s, full, rest }));
+      const old = Object.keys(G.files).find(k => /^\w+\/\d{4}-\d\d-\d\d\.json$/.test(k)); G.files['iphone/2026-01-02.json'] = Buffer.from(JSON.stringify({ ...JSON.parse(G.files[old]), srs_revlog: JSON.parse(G.files[old]).srs_revlog.slice(0, 200) }));
+      await p.evaluate(() => ghRestore('iphone/2026-01-02.json')); await p.waitForTimeout(300); s = await state(); const paused = await p.evaluate(() => [fuOn(), /pause/.test(ghCardHTML())].join());
+      ok('restaurer : l\'ancien état revient, l\'actuel est mis de côté, la fusion attend', s.n === 200 && paused === 'false,true' && /pause/.test(p.asked) && Object.keys(G.files).some(k => /avant-restauration/.test(k)) && p.errs.length === 0, JSON.stringify({ s, paused }) + p.errs.join(' | '));
+      await p.evaluate(() => fuResume()); await p.waitForTimeout(500); s = await state();
+      ok('reprendre la fusion : tout est de nouveau là', s.n === full + 5 && await p.evaluate(() => fuOn()), JSON.stringify(s));
       await p.evaluate(() => ghOpenRestore()); await p.waitForTimeout(200);
       const rows = await p.evaluate(() => [...document.querySelectorAll('#gh-list .gh-row')].map(b => b.textContent));
       await p.reload(); await p.waitForTimeout(800); const again = await state();
-      ok('liste des sauvegardes, et tout tient après un redémarrage', rows.length === 2 && again.on && again.n === full && !(await p.evaluate(() => ghCardHTML())).includes('⚠️'), JSON.stringify({ rows, again }));
+      ok('liste des sauvegardes, et tout tient après un redémarrage', rows.length === 3 && again.on && again.n === full + 5 && !(await p.evaluate(() => ghCardHTML())).includes('⚠️'), JSON.stringify({ rows, again }));
       if(process.env.APRENDE_SHOT) {
         await p.evaluate(() => { openSettingsModal(); document.getElementById('gh-card').scrollIntoView({ block: 'center' }); }); await p.waitForTimeout(600); await p.screenshot({ path: process.env.APRENDE_SHOT + '-card.png' });
         await p.evaluate(() => { ghOpenSetup(); }); await p.waitForTimeout(600); await p.screenshot({ path: process.env.APRENDE_SHOT + '-setup.png' });
         await p.evaluate(() => { ghOpenRestore(); }); await p.waitForTimeout(600); await p.screenshot({ path: process.env.APRENDE_SHOT + '-list.png' });
       }
       await ctx.close();
+    }
+    if(want('fusion')) {
+      console.log('\nFusion entre deux appareils');
+      const G = { files: {}, priv: true, fail: 0, puts: 0, log: [] }, DAY = 864e5;
+      // horloge réglable, la même pour les deux appareils
+      const clock = () => { const R = Date, off = () => +(sessionStorage.getItem('__off') || 0); window.Date = class extends R { constructor(...a) { a.length ? super(...a) : super(R.now() + off()); } static now() { return R.now() + off(); } }; };
+      const device = async (ua, w, h) => { const c = await browser.newContext({ viewport: { width: w, height: h }, serviceWorkers: 'block', ...(ua ? { userAgent: ua } : {}) }); await c.route(/googleapis/, x => x.abort()); await c.addInitScript(clock); await c.route('https://api.github.com/**', fakeGitHub(G, TOK)); const p = await c.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); p.on('dialog', d => d.accept()); await p.goto(base + '/index.html'); await ready(p); return p; };
+      const ready = async p => { await p.waitForFunction(() => typeof srsState !== 'undefined' && document.querySelector('.screen.active')); await p.waitForTimeout(500); await p.evaluate(() => crsCloseModal()); };
+      const join = p => p.evaluate(async tok => { ghOpenSetup(); document.getElementById('gh-token').value = tok; document.getElementById('gh-repo').value = 'moi/aprende-sauvegardes'; await ghConnect(); return (document.getElementById('gh-msg') || {}).textContent; }, TOK);
+      const sync = p => p.evaluate(async () => { for(let i = 0; _ghBusy && i < 100; i++) await new Promise(ok => setTimeout(ok, 50)); let r; for(let i = 0; i < 20 && !(r = await fuSync({ pull: true, push: true })) && !fuLoad().err; i++) await new Promise(ok => setTimeout(ok, 100)); return r ? r.n : 'échec : ' + fuLoad().err; });
+      // réviser pour de vrai : une carte précise, une note
+      const grade = (p, list) => p.evaluate(list => { for(const [k, g, min] of list) { const T = Date.now; if(min) { const at = T() + min * 6e4; Date.now = () => at; } try { currentLang = k.startsWith('es:') || k.startsWith('conj:') ? 'es' : 'en'; srsState.lang = currentLang; srsState.revealed = true; srsState.conjGood = true; srsState.currentCard = { key: k, word: k.split(':').pop(), lang: currentLang }; srsGrade(g); } finally { Date.now = T; } } }, list);
+      const snap = p => p.evaluate(() => { const pick = d => Object.fromEntries(Object.entries(d).filter(([, c]) => c.reps > 0).sort(([a], [b]) => a < b ? -1 : 1).map(([k, c]) => [k, [c.reps, c.st, c.interval, Math.round(c.due / 1000), +(c.s || 0).toFixed(3), +(c.d || 0).toFixed(3), c.lapses || 0, !!c.pzOn]]));
+        return { log: srsRevlogLoad().map(r => r.join('|')).join('\n'), srs: pick(srsLoad()), xc: pick(xcLoad()), conj: pick(conjLoad()), gram: pick(gramLoad()), xp: [localStorage.es_xp, localStorage.ln_xp, localStorage.en_xp].map(x => +x || 0).join(), hero: [rpg.lvl, rpg.xp, rpg.gold, rpg.streak, rpg.streakDay, rpg.hp].join(), pw: pwLoad().map(x => x.w).sort().join(), or: orLoad().map(r => r.theme).join(), prog: JSON.stringify(crsJ('crs_prog', {})), regs: JSON.stringify([['es', 'en', 'ln'].map(l => [srsNewPerDay(l), xcPerDay('prod', l), xcPerDay('ecoute', l), srsCatchupState(l) === 'off']), conjPerDay(), gramPerDay(), conjUstedes(), srsSmoothCap(), dgGet().target, conjStageRaw(), Object.entries(fuRegs()).filter(([k]) => /^c1/.test(k)).sort()]), badges: crsJ('stories_done', []).slice().sort().join(), dg: JSON.stringify((dgGet().langSessions || {})[dgToday()] || {}), due: srsDueCount('en') + ',' + srsDueCount('es') }; });
+      const diff = (a, b) => Object.keys(a).filter(k => JSON.stringify(a[k]) !== JSON.stringify(b[k])).map(k => k + ' : ' + JSON.stringify(a[k]).slice(-140) + ' <> ' + JSON.stringify(b[k]).slice(-140)).join('\n');
+      const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Mobile/15E148 Safari/604.1';
+      const A = await device(IPHONE, 390, 844), B = await device('', 1440, 900);
+
+      // l'iPhone a déjà une progression ; le PC est neuf
+      const K = await A.evaluate(() => { const d = srsLoad(); return ['en', 'es'].flatMap(l => Object.keys(d).filter(k => k.startsWith(l + ':') && !srsHidden(k, d[k], d)).slice(0, 30)); });
+      await A.evaluate(K => { const now = Date.now(), d = srsLoad(), L = []; K.forEach((k, i) => { let c = { ...d[k] }; [30, 29, 22, 6].forEach((n, j) => { const t = now - n * 864e5 + i * 7000; c = srsNextState(c, j === 2 && i % 4 === 0 ? 0 : 2, k, t); L.push([k, t, j === 2 && i % 4 === 0 ? 0 : 2, j ? 2 : 0, c.interval, 4000]); }); d[k] = c; }); srsSave(d); srsRevlogSave(L.sort((a, b) => a[1] - b[1]));
+        localStorage.setItem('en_xp', '5000'); localStorage.setItem('es_xp', '3000'); localStorage.setItem('srs_new_per_day_en', '13'); crsSetJ('crs_prog', { en: { 0: 6, 1: 3 } }); crsSetJ('stories_done', ['en_a']); pwAdd('zorglub', 'en', ''); pwAdd('blurgh', 'en', ''); orSave([{ d: '2026-12-20', t: now - 1000, lang: 'en', theme: 'Premier vocal', strengths: [] }]); rpgInit(); }, K);
+      await A.waitForTimeout(50); const ma = await join(A), mb = await join(B); await B.waitForTimeout(1700); await sync(B); await sync(A); let a = await snap(A), b = await snap(B);
+      const same0 = diff(a, b), kinds = Object.keys(G.files).map(k => k.replace(/-[a-z0-9]{4}\//, '-xxxx/').replace(/\d{4}-\d\d-\d\d/, 'J').replace(/\d{4}-\d\d\/\d\d/, 'M/J')).sort().join(' ');
+      ok('nouvel ordinateur : tout arrive de l\'iPhone, sans question', !same0 && a.log.split('\n').length === 240 && a.xp === '3000,0,5000' && b.pw === 'blurgh,zorglub' && kinds === 'fusion/iphone-xxxx/M/J.json fusion/ordinateur-xxxx/M/J.json iphone/J.json ordinateur/J.json', [ma, mb, same0, kinds].join('\n'));
+      ok('la clé n\'est dans aucun fichier', !Object.values(G.files).some(f => f.includes(TOK)));
+
+      // chacun son tour
+      const xp = s => s.xp.split(',').map(Number), steps = [];
+      await grade(B, K.slice(0, 6).map(k => [k, 2])); await sync(B); steps.push(await sync(A)); await grade(A, K.slice(6, 9).map(k => [k, 3])); await sync(A); steps.push(await sync(B)); await sync(A); a = await snap(A); b = await snap(B);
+      ok('chacun son tour : 6 révisions puis 3, identiques des deux côtés, XP compté une fois', !diff(a, b) && steps.join() === '6,3' && xp(a)[2] === 5000 + 6 * 10 + 3 * 15, steps + '\n' + diff(a, b) + '\n' + a.xp);
+      let n0 = G.puts; for(let i = 0; i < 3; i++) { await sync(A); await sync(B); } const calm0 = G.puts - n0; n0 = G.puts; for(let i = 0; i < 3; i++) { await sync(A); await sync(B); }
+      ok('rien de neuf : plus aucun envoi (pas de ping-pong)', G.puts === n0 && calm0 <= 2, calm0 + ' puis ' + (G.puts - n0));
+
+      // chacun de son côté, sans connexion entre les deux : mêmes cartes, réglages, mots, leçons, minutes
+      await grade(A, [...K.slice(10, 18).map((k, i) => [k, i % 3 ? 2 : 0]), ['conj:tener|presente', 2], ['prod:en:' + K[1].slice(3), 1]]);
+      await A.evaluate(() => { { const l = pwLoad(); l.forEach(x => { x.t = l[0].t; }); } pwRemove(pwLoad().find(x => x.w === 'zorglub').t, 'zorglub'); pwAdd('frimp', 'es', ''); crsSetDone('en', 1, 5); dgAddTime(300, 'en'); c1Mark('listen', true); crsAddLangXP('en', 40); });
+      await B.waitForTimeout(40); await grade(B, [...K.slice(14, 22).map(k => [k, 2, 3]), ['conj:tener|presente', 0, 3], ['conj:ser|presente', 2, 3]]);
+      await B.evaluate(() => { pwAdd('snark', 'en', ''); srsSetNewPerDay(4, 'en'); crsSetDone('es', 0, 2); dgAddTime(120, 'en'); crsAddLangXP('en', 60); crsSetJ('stories_done', [...crsJ('stories_done', []), 'en_b']); orSave([...orLoad(), { d: '2026-12-27', t: Date.now(), lang: 'en', theme: 'Vocal du PC', strengths: [] }]); });
+      const before = await snap(A), xa = xp(before)[2], xb = xp(await snap(B))[2], x0 = xp(a)[2]; await sync(A); await sync(B); await sync(A); a = await snap(A); b = await snap(B);
+      const same = K.slice(14, 18).map(k => a.srs[k][0] - 4), truth = await A.evaluate(ks => ks.every(k => { const L = srsRevlogLoad().filter(r => r[0] === k); let c = { reps: 0, interval: 0, due: 0, st: 'new', ef: 2.5 }; L.forEach(r => { c = srsNextState(c, r[2], k, r[1]); }); const m = srsLoad()[k]; return c.reps === m.reps && c.interval === m.interval && Math.abs(c.s - m.s) < .01 && (c.lapses || 0) === (m.lapses || 0); }), K);
+      ok('chacun de son côté : rien de perdu, les deux finissent identiques', !diff(a, b) && a.log.split('\n').length === 249 + 10 + 10, diff(a, b) + '\n' + a.log.split('\n').length);
+      ok('même carte révisée des deux côtés : les deux révisions comptent, comme si tout avait été fait à la suite', same.join() === '2,2,2,2' && truth && a.conj['conj:tener|presente'][0] === 2, same + ' ' + truth + ' ' + JSON.stringify(a.conj));
+      ok('XP additionné, mots réunis (le mot supprimé ne revient pas), réglages, leçons, minutes et rapports transmis', xp(a)[2] === x0 + (xa - x0) + (xb - x0) && a.pw === 'blurgh,frimp,snark' && /^\[\[\[20,8,8,false\],\[17,/.test(a.regs) && /listen",true/.test(b.regs) && a.prog === '{"en":{"0":6,"1":5},"es":{"0":2}}' && a.dg === '{"en":420}' && a.or === 'Premier vocal,Vocal du PC' && a.badges === 'en_a,en_b', JSON.stringify({ x0, xa, xb, xp: a.xp, pw: a.pw, prog: a.prog, dg: a.dg, or: a.or, b: a.badges }) + a.regs);
+
+      // annuler après l'envoi
+      await grade(B, [[K[25], 0]]); await sync(B); await sync(A); const had = (await snap(A)).srs[K[25]][0]; await B.evaluate(() => srsUndo()); await B.waitForTimeout(350); await grade(A, [[K[26], 2]]); await sync(B); await sync(A); await sync(B); a = await snap(A); b = await snap(B);
+      ok('réponse annulée après l\'envoi : annulée aussi sur l\'autre appareil', had === 5 && a.srs[K[25]][0] === 4 && a.srs[K[26]][0] === 5 && !diff(a, b) && a.log.split('\n').length === 270, had + '\n' + diff(a, b));
+
+      // réseau capricieux
+      await grade(A, [[K[27], 2]]); let x1 = xp(await snap(A))[2]; G.lose = 1; const r1 = await sync(A), r2 = await sync(A); await sync(B); a = await snap(A); b = await snap(B);
+      ok('réponse de GitHub perdue : renvoyé sans compter l\'XP deux fois', /connexion/.test(r1) && r2 === 0 && xp(b)[2] === x1 && !diff(a, b), r1 + ' ' + r2 + '\n' + diff(a, b));
+      G.race = 2; await grade(A, [[K[28], 2]]); const r3 = await sync(A); G.race = 0; const bad = Object.keys(G.files).find(k => /^fusion\/iphone/.test(k)), keepf = G.files[bad]; G.files[bad] = Buffer.from('{"app":"aprende","v":1,"z":"abîmé"}'); const r4 = await sync(B); G.files[bad] = keepf; const r5 = await sync(B);
+      G.files['fusion/iphone-zzzz/' + (await A.evaluate(() => dayKeyOf().replace(/-(\d\d)$/, '/$1'))) + '.json'] = Buffer.from('{"app":"aprende","v":99,"z":""}'); const r6 = await sync(B); delete G.files[Object.keys(G.files).find(k => /zzzz/.test(k))];
+      ok('deux envois au même moment, fichier abîmé, version plus récente : géré sans rien casser', r3 === 0 && r4 === 0 && r5 === 1 && /plus récente/.test(r6) && !diff(await snap(A), await snap(B)), [r3, r4, r5, r6].join(' | ') + '\n' + diff(await snap(A), await snap(B)));
+
+      // trois jours sur l'iPhone seulement, puis retour sur le PC resté éteint
+      const go = async (p, d) => { await p.evaluate(d => sessionStorage.setItem('__off', d), d * DAY); };
+      await B.goto('about:blank');
+      for(let d = 1; d <= 3; d++) { await go(A, d); await A.reload(); await ready(A); await A.waitForTimeout(700); await grade(A, K.slice(d * 5, d * 5 + 5).map(k => [k, 2])); await A.evaluate(() => rpgSync(true)); await sync(A); }
+      a = await snap(A); await B.goto(base + '/index.html'); await go(B, 3); await B.reload(); await B.waitForFunction(() => typeof fuLoad === 'function' && _ghBusy === false && fuLoad().pull > Date.now() - 60e3, null, { timeout: 9000 }).catch(() => {}); await B.waitForTimeout(300); b = await snap(B);
+      const lost = await B.evaluate(() => rpg.log.filter(x => /Série perdue|K\.O/.test(x)).length), lostA = await A.evaluate(() => rpg.log.filter(x => /Série perdue|K\.O/.test(x)).length);
+      ok('PC rouvert après 3 jours : à jour dès l\'ouverture, ni série perdue ni dégâts à tort', !diff(a, b) && lost === lostA && +a.hero.split(',')[3] >= 4, diff(a, b) + '\n' + a.hero + ' ' + lost + '/' + lostA);
+      // hors connexion trois jours, avec des révisions des deux côtés
+      G.fail = 'net'; for(let d = 4; d <= 6; d++) { await go(B, d); await B.reload(); await ready(B); await grade(B, K.slice(30 + d, 36 + d).map(k => [k, 2])); await B.evaluate(() => rpgSync(true)); } G.fail = 0;
+      await go(A, 6); await A.reload(); await ready(A); await grade(A, K.slice(33, 39).map(k => [k, 0])); await sync(A); const got = await sync(B); await sync(A); await sync(B); a = await snap(A); b = await snap(B);
+      ok('trois jours hors connexion : 18 révisions rattrapées, puis identiques, la série tient', !diff(a, b) && got === 6 && await A.evaluate(() => srsRevlogLoad().filter(r => r[1] > Date.now() - 4 * 864e5).length) === 29 && +a.hero.split(',')[3] >= 7, got + '\n' + diff(a, b) + '\n' + a.hero);
+
+      // pendant qu'on révise : la carte affichée et ce qu'on a écrit ne bougent pas
+      await B.evaluate(() => { crsCloseModal(); openSRS('en'); srsSetType('mine'); }); await B.waitForTimeout(300); const cur = await B.evaluate(() => { srsReveal(); return srsState.currentCard && srsState.currentCard.key; }); await grade(A, [[K[2], 2], [K[3], 2]]); await sync(A); await sync(B);
+      const mid = await B.evaluate(() => [srsState.currentCard.key, srsState.revealed].join()); await B.evaluate(() => srsGrade(2)); await B.waitForTimeout(400); await sync(B); await sync(A);
+      ok('fusion pendant une révision : la carte affichée ne bouge pas', mid === cur + ',true' && !diff(await snap(A), await snap(B)), cur + ' ' + mid + '\n' + diff(await snap(A), await snap(B)));
+      // le rythme : en quittant l'appli, au retour, à l'ouverture ; jamais pour rien
+      const tick = (p, ev, ago) => p.evaluate(async ([ev, ago]) => { for(let i = 0; _ghBusy && i < 100; i++) await new Promise(ok => setTimeout(ok, 50)); if(ago) { const F = fuLoad(); F.pull -= ago * 6e4; F.push -= ago * 6e4; fuSave(F); } const r = await fuTick(ev || undefined); return r ? (r.sent ? 'envoyé ' : '') + (r.n || 0) : 'rien'; }, [ev, ago]);
+      await sync(A); await sync(B); await sync(A); await sync(B); const beat = [await tick(A), await tick(A, 'hide')]; await grade(A, [[K[6], 2]]); beat.push(await tick(A), await tick(A, 'hide'), await tick(A, 'hide'), await tick(B), await tick(B, 'show', 1)); await grade(B, [[K[7], 2]]); beat.push(await tick(B, '', 3), await tick(A, '', 5)); await sync(B); await sync(A);
+      ok('rythme : envoi en quittant l\'appli, lecture au retour, rien si rien n\'a changé', beat.join(' · ') === 'rien · rien · rien · envoyé 0 · rien · rien · 1 · envoyé 0 · 1' && !diff(await snap(A), await snap(B)), beat.join(' · '));
+      await A.evaluate(() => { const f = window.fetch; window.__no = 0; window.fetch = (u, o) => { if(o && o.keepalive) { window.__no++; return Promise.reject(new TypeError('Load failed')); } return f(u, o); }; }); await grade(A, [[K[8], 2]]); const plain = await tick(A, 'hide'), tried = await A.evaluate(() => window.__no); await sync(B); await sync(A);
+      ok('envoi « en quittant » refusé par le navigateur : envoi normal à la place', plain === 'envoyé 0' && tried === 1 && !diff(await snap(A), await snap(B)), plain + ' ' + tried);
+      // deux onglets sur le PC : chacun voit ce que l'autre vient de faire
+      const T = await B.context().newPage(); await T.goto(base + '/index.html'); await go(T, 6); await T.reload(); await ready(T); const l0 = await T.evaluate(() => srsRevlogLoad().length); await grade(B, [[K[4], 2]]); await T.waitForTimeout(150); await grade(T, [[K[5], 2]]); await B.waitForTimeout(150);
+      const tabs = await B.evaluate(([x, y]) => [srsRevlogLoad().length, srsRevlogLoad().slice(-2).map(r => r[0]).join() === x + ',' + y].join(), [K[4], K[5]]); await T.close(); const s1 = await sync(B), s2 = await sync(A);
+      ok('deux onglets ouverts : aucune révision perdue', tabs === (l0 + 2) + ',true' && !diff(await snap(A), await snap(B)), l0 + ' ' + tabs + ' ' + s1 + ' ' + s2 + '\n' + diff(await snap(A), await snap(B)));
+      const unit = await A.evaluate(() => { const k = 'en:x', D = 864e5, t = Date.now(), none = new Set(), f = () => ({ reps: 0, st: 'new', due: 0, interval: 0 }), e = (q, g) => [q, g, 2, 0, 0], c0 = srsNextState(srsNextState(f(), 3, k, t - 9 * D), 2, k, t - 5 * D), h = [e(t - 9 * D, 3), e(t - 5 * D, 2)], o = {};
+        const pz = { ...srsNextState(c0, 0, k, t - 1000), pz: t - 1000, pzN: 1, pzOn: true, st: 'review', due: t + 3 * D }, r = srsNextState(c0, 2, k, t - 5000); o.pause = [fuCard(k, pz, [...h, e(t - 1000, 0)], r, [...h, e(t - 5000, 2)], 0, none, f), fuCard(k, r, [...h, e(t - 5000, 2)], pz, [...h, e(t - 1000, 0)], 0, none, f)].every(c => c.pzOn && c.due === pz.due);
+        const lm = { ...c0, due: t + 1, lm: t }; o.lm = fuCard(k, c0, h, lm, h, 0, none, f).due === t + 1 && fuCard(k, lm, h, c0, h, 0, none, f) === lm; o.first = fuCard(k, c0, h, undefined, [], 0, new Set(h.map(x => k + '|' + x[0])), f) === null; o.same = fuCard(k, c0, h, { ...c0 }, h, 0, none, f) === c0;
+        o.streak = [[{ streak: 1, streakDay: '2026-12-27' }, { streak: 50, streakDay: '2026-12-26' }], [{ streak: 0, streakDay: '2026-12-20' }, { streak: 9, streakDay: '2026-12-27' }], [{ streak: 1, streakDay: '2026-12-27' }, { streak: 8, streakDay: '2026-12-24' }]].map(([a, b]) => fuStreak(a, b).streak + '/' + fuStreak(b, a).streak).join(); return o; });
+      ok('carte en pause, carte avancée par une leçon, première révision annulée, séries', unit.pause && unit.lm && unit.first && unit.same && unit.streak === '51/51,9/9,1/1', JSON.stringify(unit));
+      // la carte de Réglages, le résultat après un redémarrage et la place prise
+      const front = await A.evaluate(async () => { openSettingsModal(); ghOpenSetup(); await new Promise(ok => setTimeout(ok, 100)); const b = document.getElementById('gh-go').getBoundingClientRect(), e = document.elementFromPoint(b.left + 9, b.top + 9), r = !!(e && e.closest('#gh-modal')); closeModal('gh-modal'); closeModal('settings-modal'); return r; });
+      const card = await B.evaluate(() => ghCardHTML().replace(/<[^>]+>/g, ' ')); await A.reload(); await ready(A); await A.waitForTimeout(500); const kb = Math.max(...Object.entries(G.files).filter(([k]) => /^fusion/.test(k)).map(([, f]) => f.length)) / 1000;
+      ok('état affiché dans Réglages, fenêtres dans le bon ordre, fichiers légers, aucune erreur', front && /Fusion\s+✅ À jour/.test(card) && /Avec : iPhone/.test(card) && kb < 60 && !diff(await snap(A), await snap(B)) && !A.errs.length && !B.errs.length, card + kb + ' ko ' + A.errs.concat(B.errs).join(' | '));
+
+      // au hasard : 300 cartes, deux histoires qui se croisent ; les deux appareils doivent toujours tomber d'accord
+      const rnd = await A.evaluate(() => {
+        let seed = 7; const R = n => { seed = (seed * 1103515245 + 12345) % 2147483648; return Math.floor(seed / 2147483648 * n); }, bad = []; let seq = 0, cross = 0;
+        for(let i = 0; i < 300; i++) {
+          const k = 'en:x' + i, t0 = Date.now() - 30 * 864e5, fresh = () => ({ ef: 2.5, interval: 0, reps: 0, due: 0, st: 'new', lang: 'en' }), play = (c, L) => { L.forEach(e => { c = srsNextState(c, e[1], k, e[0]); }); return c; };
+          let t = t0; const step = () => { t += (1 + R(4000)) * 6e4; return [t, R(4), 0, 0, 0]; }, common = Array.from({ length: R(5) }, step), base = play(fresh(), common), mode = R(3), x = [], y = [];
+          if(mode === 0) { for(let j = R(3); j-- > 0;) x.push(step()); for(let j = R(3); j-- > 0;) y.push(step()); } else for(let j = R(6); j-- > 0;) (R(2) ? x : y).push(step());
+          const dead = new Set(), LA = common.concat(x), LB = common.concat(y), a = play(base, x), b = play(base, y);
+          const u = mode === 2 && x.length ? x[x.length - 1] : null, a2 = u ? play(base, x.slice(0, -1)) : a, LA2 = u ? LA.slice(0, -1) : LA; if(u) dead.add(k + '|' + u[0]);   // A a annulé sa dernière réponse ; B l'avait déjà reçue
+          const bL = u ? play(base, x.concat(y).sort((p, q) => p[0] - q[0])) : b, LBf = u ? common.concat(x, y).sort((p, q) => p[0] - q[0]) : LB;
+          const onA = fuCard(k, a2, LA2, bL, LBf, 0, dead, fresh), onB = fuCard(k, bL, LBf, a2, LA2, 0, dead, fresh), want = new Set(LA2.concat(LBf).map(e => e[0]).filter(q => !dead.has(k + '|' + q))).size, sig = c => c && [c.reps, c.st, c.interval, c.due, (c.s || 0).toFixed(6), (c.d || 0).toFixed(6), c.lapses || 0].join();
+          if((sig(onA) !== sig(onB) && onA.reps + onB.reps > 0) || (onA.reps || 0) !== want) bad.push([i, mode, sig(onA), sig(onB), want].join(' '));
+          if(!u && (!x.length || !y.length || x[x.length - 1][0] < y[0][0] || y[y.length - 1][0] < x[0][0])) { seq++; const all = play(base, x.concat(y).sort((p, q) => p[0] - q[0])); if(all.reps && sig(all) !== sig(onA)) bad.push('suite ' + i); } else cross++;
+          const again = fuCard(k, onA, [...new Map(LA2.concat(LBf).filter(e => !dead.has(k + '|' + e[0])).map(e => [e[0], e])).values()], bL, LBf, 0, dead, fresh); if(again.reps !== onA.reps) bad.push('relu ' + i + ' ' + again.reps + '/' + onA.reps);
+        }
+        return { bad, seq, cross };
+      });
+      ok('300 cartes au hasard : même résultat des deux côtés, et identique à une seule longue suite de révisions', !rnd.bad.length && rnd.seq > 60 && rnd.cross > 60, JSON.stringify(rnd).slice(0, 500));
+      await A.context().close(); await B.context().close();
+
+      if(process.env.APRENDE_BACKUP) {
+        G.files = {}; const real = JSON.parse(fs.readFileSync(process.env.APRENDE_BACKUP, 'utf8')), P = await device(IPHONE, 390, 844), Q = await device('', 1440, 900);
+        await P.evaluate(d => { importData(d, true); }, real); await join(P); const t0 = Date.now(); await join(Q); const ms = Date.now() - t0; let x = await snap(P), y = await snap(Q); const d0 = diff(x, y);
+        const ks = Object.keys(x.srs).filter(k => /^e[ns]:/.test(k)).slice(100, 220); await grade(P, ks.slice(0, 80).map((k, i) => [k, i % 4])); await grade(Q, ks.slice(40, 120).map((k, i) => [k, 2, 1])); await sync(P); const t1 = Date.now(); const n = await sync(Q); const ms1 = Date.now() - t1; await sync(P); x = await snap(P); y = await snap(Q);
+        const cost = await Q.evaluate(async () => { const o = {}, T = (n, f) => { const t = performance.now(); const r = f(); o[n] = Math.round(performance.now() - t); return r; }; const F = fuLoad(), B = T('préparer', () => fuBuild(fuScan(F))); T('contrôle', () => fuDirty()); const D = JSON.parse(JSON.stringify(B.D)); D.dev = 'iphone-test'; Object.values(D.h).forEach(L => L.forEach(e => { e[0] -= 5; })); T('fusionner', () => fuApply([fuView([D])])); T('fusionner, rien de neuf', () => fuApply([fuView([D])])); o['état (caractères)'] = localStorage.getItem('fusion').length; o.place = storePct() + ' %'; return o; });
+        const kb = Object.entries(G.files).filter(([k]) => /^fusion/.test(k)).map(([, f]) => Math.round(f.length / 1000));
+        ok(`ta vraie sauvegarde (${real.srs_revlog.length} révisions) : réunie sur un PC neuf, puis 80 + 80 révisions croisées`, !d0 && !diff(x, y) && n === 80 && x.log.split('\n').length === real.srs_revlog.length + 160 && !P.errs.length && !Q.errs.length, d0 + '\n' + n + '\n' + diff(x, y) + P.errs.concat(Q.errs).join(' | '));
+        console.log(`      première réunion ${ms} ms, fusion suivante ${ms1} ms, fichiers ${kb.join(' et ')} ko · en ms : ${JSON.stringify(cost)}`);
+        await P.context().close(); await Q.context().close();
+      }
     }
     if(want('micro')) {
       console.log('\nS\'enregistrer et se comparer');

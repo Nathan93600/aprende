@@ -177,7 +177,7 @@ function openNotifSettings() {
 
 function showGenericModal(id, html) {
   let m = document.getElementById(id);
-  if(m) { m.querySelector('.modal-body').innerHTML = html; m.style.display = 'flex'; return; }
+  if(m) { if(m.style.display === 'none') document.body.appendChild(m); m.querySelector('.modal-body').innerHTML = html; m.style.display = 'flex'; return; }   // rouverte : toujours devant les autres
   m = document.createElement('div');
   m.id = id;
   m.style.cssText = 'position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:1rem;backdrop-filter:blur(4px)';

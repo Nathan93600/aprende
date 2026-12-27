@@ -65,7 +65,7 @@ tu peux garder les mots existants ou repartir de zéro, sans compte ni serveur.
 - **Frontend** : HTML / CSS / JavaScript vanilla, sans étape de compilation
 - **PWA** : Service Worker + manifest.json, installable sur mobile
 - **Données** : sur l'appareil (`localStorage`, compressé), sans compte ni serveur
-- **Sauvegarde** : automatique dans un dépôt GitHub privé (facultatif), ou par fichier
+- **Sauvegarde** : automatique dans un dépôt GitHub privé (facultatif), ou par fichier ; ce dépôt réunit aussi la progression de l'iPhone et de l'ordinateur
 - **Hébergement** : GitHub Pages
 
 ## Structure

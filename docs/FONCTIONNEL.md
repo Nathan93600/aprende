@@ -238,14 +238,17 @@ avec une voix d'homme ou de femme selon le personnage.
   (partage natif sur téléphone) ; **restauration** depuis ce fichier.
 - **Sauvegarde automatique** (Réglages → Données) : la progression part toute seule dans un dépôt GitHub
   privé, un fichier par jour et par appareil. On crée le dépôt et une clé limitée à ce dépôt, puis on la colle dans
-  l'appli. **Restaurer** liste les sauvegardes ; l'état actuel est d'abord mis de côté. Sur un nouveau téléphone, coller
-  la clé suffit : l'appli propose de reprendre la sauvegarde la plus complète.
+  l'appli. **Restaurer** liste les sauvegardes ; l'état actuel est d'abord mis de côté. Une restauration met la fusion
+  en pause sur cet appareil, sinon elle ramènerait tout de suite ce qu'on vient d'enlever.
+- **Fusion** : avec une clé pour le même dépôt sur l'iPhone et sur l'ordinateur, les deux progressions n'en font qu'une. On peut réviser
+  sur l'un, l'autre, ou les deux sans connexion : à l'ouverture suivante, chaque appareil reprend les révisions de l'autre. Une même
+  carte révisée des deux côtés compte ses deux révisions. L'XP et les minutes s'additionnent ; les mots en attente, rapports, leçons, badges et
+  limites par jour suivent ; une réponse annulée l'est partout. Thème, fonds, sons et rappels restent propres à chaque appareil.
 - **Sur ordinateur** (1024 px ou plus) : langues et menu à gauche, recherche dans les trois langues en haut (touche `/`), profil,
   cartes à revoir et derniers mots à droite. Dans Réviser, la carte et les 4 notes restent visibles, les réglages sont sur le côté.
   Réglages → Apparence → Version ordinateur pour revenir à l'affichage du téléphone.
 - **Nouvelle version** : un bandeau en haut de l'écran propose de l'installer d'un toucher.
-- **Aucun compte** : tout reste sur l'appareil. L'iPhone et l'ordinateur ont chacun leur progression ; pour passer de l'un à
-  l'autre, colle ta clé GitHub sur le deuxième et restaure.
+- **Aucun compte** : sans clé GitHub, tout reste sur l'appareil et rien n'est envoyé.
 - **Bilan de la semaine** : révisions, réussite, mots les plus ratés, et un mot de l'auteur des contenus.
 
 ---
