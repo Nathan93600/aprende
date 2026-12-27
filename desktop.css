@@ -156,7 +156,8 @@ body.dk:not(.dk-side) #screen-path > #c1-widget, body.dk:not(.dk-side) #screen-p
 .dk #screen-srs .fx-row { flex-wrap: wrap; } .dk #screen-srs .fx-row .fx-npd { text-align: left; flex: 1 1 8rem; } .dk #screen-srs .fx-check { width: 100%; }
 .dk #screen-srs .fx-catchup { flex-direction: column; align-items: flex-start; } .dk #screen-srs .fx-hint { font-size: .74rem; line-height: 1.5; }
 .dk #screen-srs .fx-play { padding: 0; display: flex; flex-direction: column; min-height: 100%; }
-.dk #screen-srs .srs-stack { height: clamp(300px, calc(var(--vh) - 2 * var(--gy) - 300px), 520px); }
+.dk #screen-srs .srs-stack { --card: clamp(300px, calc(var(--vh) - 2 * var(--gy) - 300px), 520px); height: var(--card); }
+.dk #screen-srs .srs-stack.conj-mode { height: auto; } .dk #screen-srs .srs-card.conj-card.top { min-height: var(--card); }   /* carte à taper : même taille, et elle grandit avec la correction */
 .dk #screen-srs #srs-grade-area { max-width: none; position: sticky; bottom: 0; z-index: 4; padding: 14px 0 22px; margin: 0; }
 .dk #screen-srs .fx-grades { gap: 12px; } .dk #screen-srs .srs-grade-btn { position: relative; padding-top: .8rem; padding-bottom: .8rem; font-size: 1rem; }
 .dk #screen-srs .srs-grade-btn::before { content: '1'; position: absolute; left: 9px; top: 8px; min-width: 19px; line-height: 17px; border: 1.5px solid currentColor; border-radius: 6px; font: 700 .68rem/17px 'Poppins', sans-serif; opacity: .65; } .dk #screen-srs .srs-grade-hard::before { content: '2'; } .dk #screen-srs .srs-grade-good::before { content: '3'; } .dk #screen-srs .srs-grade-easy::before { content: '4'; }

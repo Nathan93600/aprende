@@ -29,6 +29,7 @@ js/                     la logique, découpée par domaine (26 fichiers, chargé
   store-z.js              compression transparente des grosses clés de localStorage (chargé en premier)
   revlog.js               historique des révisions au format compact, place utilisée, stockage plein
   gh-backup.js            sauvegarde automatique dans un dépôt GitHub privé
+  drapeaux.js             drapeaux sous Windows, qui n'en a pas (fonts/drapeaux.woff2, chargée seulement là)
   fusion.js               réunit la progression de plusieurs appareils, par le même dépôt
   desktop.js              version ordinateur (1024 px ou plus) : fenêtre, menu, recherche, accueil, profil ; styles dans desktop.css
   recorder.js             s'enregistrer et se comparer à la voix (écran Prononciation)

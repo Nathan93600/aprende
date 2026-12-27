@@ -17,7 +17,7 @@ const { chromium } = require('playwright');
 const { fakeGitHub, shaOf, TOK } = require('./github.js');
 
 const ROOT = path.resolve(__dirname, '..');
-const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.mp3': 'audio/mpeg', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml' };
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.mp3': 'audio/mpeg', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 const args = process.argv.slice(2), only = args.filter(a => !a.startsWith('--'));
 const want = g => !only.length || only.includes(g);
 
@@ -814,6 +814,13 @@ const AUDIT = (min) => {
       p.no = true; await p.evaluate(() => { currentLang = 'en'; crsStart('en', 0, 1); crs.i = 2; dkGo('stats'); }); const stay = await p.evaluate(() => _dkScreen); p.no = false; await p.evaluate(() => dkGo('stats')); await p.waitForTimeout(150);
       const left = await p.evaluate(() => [_dkScreen, crs === null, !!Object.keys(localStorage).find(k => /resume/.test(k))].join());
       ok('quitter une leçon par le menu : demandé, et la reprise est gardée', stay === 'screen-lesson' && left === 'screen-stats,true,true' && /reprendre/.test(p.asked || ''), stay + ' ' + left);
+      const typed = await p.evaluate(async () => { openSRS('es'); srsState.queue = ['ser|presente', 'ser|futuro', 'tener|presente'].map(k => conjEntryByKey('conj:' + k)); srsRenderStack(); await new Promise(r => setTimeout(r, 500)); const c = [...document.querySelectorAll('#srs-stack .srs-card')].map(x => x.getBoundingClientRect()); return [c.length, Math.round(c[1].bottom - c[0].bottom), Math.round(c[0].height)]; });
+      ok('carte à taper : la pile dépasse à peine sous la carte', typed[0] === 3 && typed[1] >= 0 && typed[1] < 30 && typed[2] >= 300, typed.join());
+      // Windows n'a pas de drapeaux : on simule des lettres noires, la petite police doit prendre le relais ; ailleurs, elle n'est pas chargée
+      const flags = await (async () => { const c = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' }), w = await c.newPage(), asked = []; w.on('request', r => { if(/drapeaux\.woff2/.test(r.url())) asked.push(1); }); await w.route(/googleapis/, x => x.abort());
+        await w.addInitScript(() => { const g = CanvasRenderingContext2D.prototype.getImageData; CanvasRenderingContext2D.prototype.getImageData = function(...a) { const r = g.apply(this, a); r.data.forEach((_, i) => { if(i % 4 < 3) r.data[i] = 0; }); return r; }; });
+        await w.goto(base + '/index.html'); await w.waitForTimeout(1200); const r = await w.evaluate(() => [flagsNative(), [...document.fonts].some(f => /1F1E6/i.test(f.unicodeRange) && f.status === 'loaded')].join()); await c.close(); return r + ',' + (asked.length > 0); })();
+      ok('drapeaux sous Windows : la petite police est chargée, et seulement là', flags === 'false,true,true' && await p.evaluate(() => flagsNative() && !document.getElementById('flags-font')), flags);
       await p.evaluate(() => showScreen('lang-select')); await p.setViewportSize({ width: 800, height: 900 }); await p.waitForTimeout(250);
       const small = await p.evaluate(() => [dkOn(), getComputedStyle(document.getElementById('dk-nav')).display, getComputedStyle(document.querySelector('.hub-logo')).display, getComputedStyle(document.querySelector('.screen.active')).position].join());
       await p.setViewportSize({ width: 1440, height: 900 }); await p.waitForTimeout(250); const again = await p.evaluate(() => { const a = dkOn(); dkSetOff(true); return a + ',' + dkOn(); }); await p.reload(); await p.waitForTimeout(700); const kept = await p.evaluate(() => { const a = dkOn(); dkSetOff(false); return a + ',' + dkOn(); });
@@ -989,6 +996,8 @@ const AUDIT = (min) => {
       const p = await open(browser, base);
       const r = await p.evaluate(list => { const d = srsLoad(), low = {}; Object.keys(d).forEach(k => { low[k.toLowerCase()] = k; });
         return list.map(x => { const ks = x.w.map(w => low[x.l + ':' + w]).filter(Boolean), hid = ks.filter(k => { const t = srsTwinOf(k, x.l, k.slice(3)); return t && d[t]; }); return { k: x.w.join('/'), n: ks.length, hid: hid.length, masked: /^masquée/.test(x.why) }; }); }, list);
+      const port = await p.evaluate(() => { const d = srsLoad(); return ['en:fan-made port', 'en:unofficial port', 'en:on an unofficial port', 'en:to bestow (sth on sb)', 'en:to bestow', 'en:bestow', 'en:hold (verb)', 'en:hold (v/n)', 'es:si', 'es:si (sans accent)'].map(k => d[k] ? +srsHidden(k, d[k], d) : 'absente').join(); });
+      ok('cas du 27/12 : « fan-made port » sort, ses deux voisines non', port === '0,1,1,0,1,1,0,1,0,1', port);
       const wrong = r.filter(x => x.masked ? x.n - x.hid > 1 : x.hid > 0);
       ok('chaque doublon connu ne sort qu\'une fois, chaque vraie paire garde ses deux cartes', wrong.length === 0 && r.length > 5, JSON.stringify(wrong));
       await p.close();
@@ -1580,7 +1589,7 @@ const AUDIT = (min) => {
         const q = srsBuildQueue('en').map(e => e.key), hid = Object.keys(d).filter(k => { const t = srsTwinOf(k, d[k].lang, k.split(':').slice(1).join(':')); return t && d[t]; });
         return { main: q.includes(M), twin: q.includes(T), kept: !!d[T], hid };
       });
-      ok('carte jumelle : seule la carte principale est proposée, rien n\'est supprimé', tw.main && !tw.twin && tw.kept && tw.hid.filter(k => !k.includes(' / ')).length < 15 && tw.hid.length < 60, JSON.stringify(tw));
+      ok('carte jumelle : seule la carte principale est proposée, rien n\'est supprimé', tw.main && !tw.twin && tw.kept && tw.hid.filter(k => !k.includes(' / ')).length < 20 && tw.hid.length < 60, JSON.stringify(tw));
       ok('les expressions ne bloquent plus les nouvelles cartes (familles = mots seuls)', q.newC >= 15 && q.fams[0] !== q.fams[1] && q.fams[2] === q.fams[3], JSON.stringify(q));
       ok('aucune erreur JavaScript', p.errs.length === 0, p.errs.join(' | '));
       await p.close();

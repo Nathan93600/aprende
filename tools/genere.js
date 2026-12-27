@@ -87,7 +87,7 @@ function twinNorm(l, w) {
   let s = String(w).toLowerCase().replace(/[’‘`´]/g, "'").replace(/[()[\]]/g, ' ');
   if(l !== 'ln') s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');   // en lingala, l'accent est un ton : il change le mot
   s = s.replace(/\b(somebody|someone)\b/g, 'sb').replace(/\bsomething\b/g, 'sth').replace(/\b(?:one|sb)'s\b/g, 'sb').replace(/[^\p{L}\p{M}0-9' ]/gu, ' ').replace(/\s+/g, ' ').trim();
-  return s.replace(l === 'es' ? /^(el|la|los|las|un|una) / : /^(to be|to|the|a|an) /, '');
+  return s.replace(l === 'es' ? /^(el|la|los|las|un|una) / : /^(to be|to|the|a|an) /, '').replace(l === 'en' ? /^(on|in|at|with|from) (a|an|the) / : /^$/, '');   // « on an unofficial port » = « unofficial port »
 }
 function twins(D) {
   const out = [];

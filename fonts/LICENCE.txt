@@ -1,0 +1,2 @@
+drapeaux.woff2 : extrait (24 drapeaux) de « Twemoji Country Flags », paquet npm country-flag-emoji-polyfill 0.1.10 (TalkJS), lui-même tiré de Twemoji Mozilla.
+Dessins : Twemoji, © Twitter, Inc et contributeurs, licence CC-BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Modification : seuls 24 drapeaux sont gardés.

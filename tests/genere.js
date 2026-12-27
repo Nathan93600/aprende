@@ -35,7 +35,7 @@ run('la forme retenue (=>) est celle qui est contrôlée', ['en: forme notée =>
   const m = { exports: {} }; new Function('require', 'module', '__dirname', '__filename', 'process', src.replace(/\nconst run = \{[\s\S]*$/, '\nmodule.exports = { twins, newTwins, twinNorm };'))(require, m, path.join(ROOT, 'tools'), G, { ...process, argv: ['node', G], exit() {}, cwd: () => ROOT });
   const D = (en, unit, ln) => ({ deck: { es: [], en: en.map(w => ({ en: w })), ln: (ln || []).map(w => ({ ln: w })) }, course: { es: {}, en: { units: [{ t: 'Test', w: unit.map(w => [w, 'x']) }] }, ln: {} }, journal: [] });
   const t = (name, ok, d) => { console.log((ok ? '  ✓ ' : '  ✗ ') + name); if(!ok) { console.log('      ' + JSON.stringify(d)); fail++; } else pass++; };
-  const T = m.exports.newTwins, a = [['to get over sth', 'get over something'], ['to be on the box', 'on the box'], ['fathom [sth]', 'fathom sth'], ['Hassle', 'a hassle']].map(([x, y]) => T(D([x], [y])).length);
+  const T = m.exports.newTwins, a = [['to get over sth', 'get over something'], ['to be on the box', 'on the box'], ['fathom [sth]', 'fathom sth'], ['Hassle', 'a hassle'], ['on an old boat', 'old boat']].map(([x, y]) => T(D([x], [y])).length);
   t('une même expression sous deux écritures est refusée (to, article, sb/sth, crochets)', a.every(n => n === 1), a);
   const b = [T(D(['to corner'], ['corner'])).length, T(D(['hold on'], ['hold off'])).length, T(D(['hassle'], ['Hassle'])).length, T(D([], [], ['Kokòma', 'Kokóma'])).length];
   t('paires autorisées, mots voisins, simple majuscule et tons du lingala ne sont pas des doublons', b.every(n => n === 0), b);

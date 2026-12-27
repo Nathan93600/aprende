@@ -410,8 +410,10 @@ function srsRecallNow(e, now) {
 // Une même expression peut exister sous deux écritures (« get hold of sb » dans le journal, « to get hold of sb »
 // dans le paquet). Seule la carte principale est proposée ; la jumelle garde ses données mais ne sort plus.
 const SRS_TWINS = {   // jumelles d'écriture trop différente pour être repérées seules
-  'es:barriga': 'es:la barriga', 'en:bestow': 'en:to bestow',
+  'es:barriga': 'es:la barriga', 'en:bestow': 'en:to bestow (sth on sb)',
   'es:hoy': 'es:hoy / hoy en día', 'es:hoy en día': 'es:hoy / hoy en día',   // ici c'est la carte double qui est déjà apprise
+  'en:unofficial port': 'en:fan-made port', 'en:on an unofficial port': 'en:fan-made port',   // trois cartes pour le même portage : une seule sort
+  'en:to bestow': 'en:to bestow (sth on sb)', 'en:hold (v/n)': 'en:hold (verb)', 'es:si (sans accent)': 'es:si',
 };
 let _srsTwinCache = {}, _srsLow = null;
 // Carte double « a / b » (despertar / despertarse) : masquée si chaque mot a déjà sa carte.
