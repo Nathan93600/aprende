@@ -24,21 +24,7 @@ function initApp() {
   // RPG init
   rpgInit();
 
-  // Desktop mode preference
-  (function applyDesktopPref() {
-    let pref = localStorage.getItem('desktop_mode');
-    if(pref === null) {
-      pref = window.innerWidth >= 1024 ? '1' : '0';
-      localStorage.setItem('desktop_mode', pref);
-    }
-    if(pref === '1') {
-      document.body.classList.add('desktop-mode');
-      const icon = document.getElementById('desktop-toggle-icon');
-      const label = document.getElementById('desktop-toggle-label');
-      if(icon) icon.textContent = '📱';
-      if(label) label.textContent = 'Mobile';
-    }
-  })();
+  try { dkApply(); } catch(e) { console.error('[Aprende] version ordinateur :', e); }
 
   // Notifications boot
   (function bootNotif() {
@@ -71,23 +57,6 @@ function initApp() {
   if(enSub) enSub.textContent = `🇬🇧 ${ENGLISH.length} mots · B2 → C1 · Oral US`;
 })();
 
-// Desktop mode toggle (persisted)
-function toggleDesktopMode() {
-  const isOn = document.body.classList.toggle('desktop-mode');
-  localStorage.setItem('desktop_mode', isOn ? '1' : '0');
-  const icon = document.getElementById('desktop-toggle-icon');
-  const label = document.getElementById('desktop-toggle-label');
-  if(isOn) {
-    icon.textContent = '📱';
-    label.textContent = 'Mobile';
-    showToast('🖥️ Mode desktop activé', 'correct-toast');
-  } else {
-    icon.textContent = '🖥️';
-    label.textContent = 'Desktop';
-    showToast('📱 Mode mobile', 'correct-toast');
-  }
-  haptic('light');
-}
 // Apply saved preference on load — now handled inside initApp()
 
 // Enter key for shuffle frappe

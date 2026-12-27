@@ -35,9 +35,6 @@ function showScreen(id) {
     // Refresh SRS due badges when returning to language selector
     if(id === 'lang-select') updateSRSDueBadges();
   }
-  // Desktop toggle only on the home screen on mobile, so it never covers game buttons
-  const dt = document.getElementById('desktop-toggle');
-  if(dt) dt.style.display = (id === 'lang-select' || document.body.classList.contains('desktop-mode')) ? '' : 'none';
 }
 
 function goHome() {

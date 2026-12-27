@@ -17,83 +17,12 @@
 <title>¡Aprende! — Langues Interactives</title>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Poppins:wght@500;600;700;800&family=Unbounded:wght@400;700;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="desktop.css" media="(min-width: 1024px)">
 <script>try{var _t=localStorage.getItem("aprende_theme")||"auto";if(_t==="dark"||(_t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("pre-dark")}catch(e){}</script>
 </head>
 <body class="pop">
 <div id="fx-wall" aria-hidden="true"></div>
 <script>try{if(document.documentElement.classList.contains("pre-dark"))document.body.classList.add("dark");if(localStorage.getItem("aprende_veil")==="0")document.body.classList.add("noveil");if(localStorage.getItem("aprende_wall")!=="0")document.body.classList.add("wall")}catch(e){}</script>
-<button id="desktop-toggle" onclick="toggleDesktopMode()" title="Basculer entre mode mobile et desktop">
-  <span id="desktop-toggle-icon">🖥️</span>
-  <span id="desktop-toggle-label">Desktop</span>
-</button>
-
-<!-- ═══════════ DESKTOP SIDEBAR (hidden on mobile) ═══════════ -->
-<aside id="desktop-sidebar">
-  <div class="ds-logo">
-    <div class="ds-logo-text">¡Aprende!</div>
-    <div class="ds-logo-sub">Vocab Trilingue</div>
-  </div>
-
-  <div class="ds-section">
-    <div class="ds-label">Langues</div>
-    <button class="ds-lang-btn" data-lang="es" onclick="selectLang('es')">
-      <span class="ds-lang-flag">🇪🇸</span>
-      <div class="ds-lang-text">
-        <div class="ds-lang-name">Espagnol</div>
-        <div class="ds-lang-sub">Castellano</div>
-      </div>
-      <span class="ds-lang-badge" id="ds-badge-es"></span>
-    </button>
-    <button class="ds-lang-btn" data-lang="ln" onclick="selectLang('ln')">
-      <span class="ds-lang-flag">🇨🇩</span>
-      <div class="ds-lang-text">
-        <div class="ds-lang-name">Lingala</div>
-        <div class="ds-lang-sub">RDC</div>
-      </div>
-      <span class="ds-lang-badge" id="ds-badge-ln"></span>
-    </button>
-    <button class="ds-lang-btn" data-lang="en" onclick="selectLang('en')">
-      <span class="ds-lang-flag">🇬🇧</span>
-      <div class="ds-lang-text">
-        <div class="ds-lang-name">Anglais</div>
-        <div class="ds-lang-sub">English</div>
-      </div>
-      <span class="ds-lang-badge" id="ds-badge-en"></span>
-    </button>
-  </div>
-
-  <div class="ds-section">
-    <div class="ds-label">Navigation</div>
-    <button class="ds-nav-btn" onclick="showScreen('lang-select')"><span>🏠</span><span>Accueil</span></button>
-    <button class="ds-nav-btn" onclick="openPath(currentLang||'es')"><span>🗺️</span><span>Parcours</span></button>
-    <button class="ds-nav-btn" onclick="tabGo('games')"><span>🎮</span><span>Jeux</span></button>
-    <button class="ds-nav-btn" onclick="openHero()"><span>⚔️</span><span>Héros</span></button>
-    <button class="ds-nav-btn" onclick="openShop()"><span>🏪</span><span>Boutique</span></button>
-    <button class="ds-nav-btn" onclick="openSRS(currentLang||'es')"><span>🧠</span><span>Révision SRS</span></button>
-    <button class="ds-nav-btn" onclick="openByDay(currentLang||'es')"><span>📆</span><span>Par jour</span></button>
-    <button class="ds-nav-btn" onclick="openShuffle(currentLang||'es')"><span>🔀</span><span>Session rapide</span></button>
-    <button class="ds-nav-btn" onclick="openJournal(currentLang||'es')"><span>📅</span><span>Journal</span></button>
-    <button class="ds-nav-btn" onclick="openStats(currentLang||'es')"><span>📊</span><span>Statistiques</span></button>
-    <button class="ds-nav-btn" onclick="openGrammarJournal()">
-      <span>📘</span><span>Grammaire</span>
-      <span id="ds-grammar-badge" style="margin-left:auto;background:linear-gradient(135deg,#a855f7,#ec4899);color:#fff;font-size:.62rem;font-weight:800;padding:.15rem .4rem;border-radius:999px;display:none"></span>
-    </button>
-  </div>
-
-  <div class="ds-spacer"></div>
-
-  <div class="ds-section ds-section-bottom">
-    <div class="ds-label">Sauvegarde</div>
-    <button class="ds-nav-btn" onclick="exportProgress()"><span>💾</span><span>Exporter</span></button>
-    <button class="ds-nav-btn" onclick="document.getElementById('import-file-input').click()"><span>📂</span><span>Importer</span></button>
-    <button class="ds-nav-btn" onclick="openNotifSettings()" id="btn-notif"><span>🔔</span><span>Notifications</span><span id="notif-status-dot" style="margin-left:auto;width:8px;height:8px;border-radius:50%;display:none"></span></button>
-    <button class="ds-nav-btn" onclick="toggleSfxBtn()" id="btn-sfx"><span>🔊</span><span>Sons</span><span id="sfx-status-dot" style="margin-left:auto;width:8px;height:8px;border-radius:50%;display:none"></span></button>
-  </div>
-
-  <div class="ds-footer">
-    <div style="font-size:.65rem;color:var(--muted);text-align:center;opacity:.6">¡Aprende! · v2026.10</div>
-  </div>
-</aside>
 <div id="confetti-layer"></div>
 
 <!-- TOAST -->
@@ -1663,6 +1592,7 @@
 <script src="js/oral-reports.js"></script>
 <script src="js/pending.js"></script>
 <script src="js/recorder.js"></script>
+<script src="js/desktop.js"></script>
 <script src="js/review-reminder.js"></script>
 <script src="js/mix-session.js"></script>
 <script src="js/init.js"></script>

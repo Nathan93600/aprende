@@ -29,6 +29,7 @@ js/                     la logique, découpée par domaine (26 fichiers, chargé
   store-z.js              compression transparente des grosses clés de localStorage (chargé en premier)
   revlog.js               historique des révisions au format compact, place utilisée, stockage plein
   gh-backup.js            sauvegarde automatique dans un dépôt GitHub privé
+  desktop.js              version ordinateur (1024 px ou plus) : fenêtre, menu, recherche, accueil, profil ; styles dans desktop.css
   recorder.js             s'enregistrer et se comparer à la voix (écran Prononciation)
   lang.js                 langue courante
   data-es.js, data-en.js, data-ln.js   paquets de mots (VOCAB, ENGLISH, LINGALA)
@@ -77,6 +78,11 @@ du cache de `sw.js`.
 
 Il n'y a rien à régler : un nouvel appareil démarre avec toutes les cartes à l'état « nouvelle ». Pour reprendre une progression :
 Réglages → Données → Activer (GitHub) ou Importer (fichier).
+
+**Version ordinateur** : à partir de 1024 px, `dkApply()` pose `body.dk` et construit la fenêtre (`#dk-rail` langues, `#dk-nav` menu,
+`#dk-search`, `#dk-panel` profil). Chaque `.screen` devient la zone centrale et défile seule : `window.scrollTo` y est redirigé.
+Pour un nouvel écran, l'ajouter à `DK_NAV` ou `DK_MORE`, et à `DK_HOME_SCREENS` s'il garde la recherche et le profil.
+Réglage `desktop_off`. `desktop.css` ne contient que la mise en page ; couleurs et contours viennent de `style.css`.
 
 Le service worker installe une nouvelle version en arrière-plan. Quand elle prend la main (`controllerchange`), `majShow()`
 affiche le bandeau « Nouvelle version » ; une appli restée ouverte revérifie au plus toutes les 30 min (`js/settings.js`).

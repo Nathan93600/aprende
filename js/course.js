@@ -865,7 +865,7 @@ function renderPath(lang) {
   animateStreak();
   setTimeout(() => {
     const el = document.getElementById(`node-${cur.u}-${cur.n}`);
-    if(el) { const y = el.getBoundingClientRect().top + window.scrollY - window.innerHeight / 2.4; window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' }); }
+    if(el) { const pane = typeof dkPane === 'function' && dkPane(), y = el.getBoundingClientRect().top + (pane ? pane.scrollTop : window.scrollY) - window.innerHeight / 2.4; window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' }); }
   }, 80);
 }
 function crsRefreshBars() {

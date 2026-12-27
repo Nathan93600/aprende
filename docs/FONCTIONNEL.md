@@ -240,6 +240,9 @@ avec une voix d'homme ou de femme selon le personnage.
   privé, un fichier par jour et par appareil. On crée le dépôt et une clé limitée à ce dépôt, puis on la colle dans
   l'appli. **Restaurer** liste les sauvegardes ; l'état actuel est d'abord mis de côté. Sur un nouveau téléphone, coller
   la clé suffit : l'appli propose de reprendre la sauvegarde la plus complète.
+- **Sur ordinateur** (1024 px ou plus) : langues et menu à gauche, recherche dans les trois langues en haut (touche `/`), profil,
+  cartes à revoir et derniers mots à droite. Dans Réviser, la carte et les 4 notes restent visibles, les réglages sont sur le côté.
+  Réglages → Apparence → Version ordinateur pour revenir à l'affichage du téléphone.
 - **Nouvelle version** : un bandeau en haut de l'écran propose de l'installer d'un toucher.
 - **Aucun compte** : tout reste sur l'appareil. L'iPhone et l'ordinateur ont chacun leur progression ; pour passer de l'un à
   l'autre, colle ta clé GitHub sur le deuxième et restaure.

@@ -697,7 +697,7 @@ function srsRenderStack() {
             <div class="fx-extras">${exampleHtml}</div>
             ${ficheHas(card.lang, card.word) ? `<button class="fx-fiche" onclick="event.stopPropagation();openFiche(srsState.currentCard.lang, srsState.currentCard.word)">＋ Fiche : variantes et pièges</button>` : ''}
           </div>
-          <div class="srs-tap-text fx-tap">Touche pour révéler</div>
+          <div class="srs-tap-text fx-tap">${dkOn() ? 'Espace ou clic pour révéler' : 'Touche pour révéler'}</div>
         </div>
         <div class="fx-prog"><span class="fx-prog-bar"><i style="width:${prevPct}%"></i></span><b>${done}/${total}</b></div>
         ${FX_SPARK('fx-spark fx-spark-a')}${FX_SPARK('fx-spark fx-spark-b')}`;
@@ -718,7 +718,7 @@ function srsRenderStack() {
               <div class="fx-tr">Erreur de rendu</div>
               <div class="fx-extras">${(cardErr.message || '').substring(0, 80)}</div>
             </div>
-            <div class="srs-tap-text fx-tap">Touche pour révéler</div>
+            <div class="srs-tap-text fx-tap">${dkOn() ? 'Espace ou clic pour révéler' : 'Touche pour révéler'}</div>
           </div>`;
         el.onclick = () => srsReveal();
       }

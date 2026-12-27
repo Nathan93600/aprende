@@ -675,6 +675,46 @@ const AUDIT = (min) => {
       ok('nouvelle version : annoncée une seule fois, installée d\'un toucher', !first && !calm && bar && /Nouvelle version/.test(bar.t) && bar.fits && !after.bar && after.boot && after.keys.length === 1 && /b$/.test(after.keys[0]) && q.errs.length === 0, JSON.stringify({ first, calm, bar, after }) + q.errs.join(' | '));
       await ctx.close();
     }
+    if(want('ordinateur')) {
+      console.log('\nVersion ordinateur');
+      const p = await browser.newPage({ viewport: { width: 1440, height: 900 } }); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); p.on('dialog', d => { p.asked = d.message(); p.no ? d.dismiss() : d.accept(); }); await p.route(/googleapis/, x => x.abort());
+      await p.goto(base + '/index.html'); await p.waitForFunction(() => typeof srsState !== 'undefined' && document.querySelector('.screen.active')); await p.waitForTimeout(700);
+      await p.evaluate(() => { crsCloseModal(); const d = srsLoad(), now = Date.now(), L = []; ['en', 'es', 'ln'].forEach(l => Object.keys(d).filter(k => k.startsWith(l + ':')).slice(0, 25).forEach((k, i) => { Object.assign(d[k], { reps: 3, st: 'review', interval: 4, s: 4, d: 6, due: now - 1e6, lr: now - 5 * 864e5 }); L.push([k, now - 5 * 864e5 + i, 2, 2, 4, 5000]); })); srsSave(d); srsRevlogSave(L.sort((a, b) => a[1] - b[1])); });
+      // aucun débordement, sur tous les formats et tous les grands écrans
+      const bad = [];
+      for(const [w, h] of [[1024, 700], [1280, 720], [1440, 900], [1920, 1080], [2560, 1440], [3440, 1440]]) {
+        await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(250);
+        for(const [name, go] of [['accueil', "showScreen('lang-select')"], ['parcours', "openPath('en')"], ['jeux', "currentLang='en';tabGo('games')"], ['réviser', "openSRS('en');srsReveal()"], ['stories', "openStories('en')"], ['stats', "openStats('en')"], ['héros', 'openHero()'], ['boutique', 'openShop()'], ['prononciation', 'openPronSRS()'], ['leçon', "crsStart('en', 0, 1)"]]) {
+          const r = await p.evaluate(async go => { crsCloseModal(); (0, eval)(go); dkPaint(true); await new Promise(r => setTimeout(r, 60)); crsCloseModal();
+            const s = document.querySelector('.screen.active'), b = s.getBoundingClientRect(), nav = document.getElementById('dk-nav').getBoundingClientRect(), z = +getComputedStyle(document.body).zoom || 1, o = [];
+            if(!dkOn()) o.push('inactif'); if(s.scrollWidth > s.clientWidth + 1) o.push('large ' + (s.scrollWidth - s.clientWidth)); if(b.left < nav.right - 2 || b.right > innerWidth || b.bottom > innerHeight || b.width < 380) o.push('hors cadre ' + [b.left, b.right, b.bottom, b.width].map(Math.round));
+            if(document.documentElement.scrollWidth > innerWidth || document.documentElement.scrollHeight > innerHeight + 1) o.push('la page défile');
+            const it = document.getElementById('dk-items'); if(innerHeight / z >= 850 && it.scrollHeight > it.clientHeight + 1) o.push('menu coupé');
+            if(s.id === 'screen-srs') { const g = document.querySelector('.srs-grade-easy').getBoundingClientRect(), c = document.querySelector('#srs-stack .srs-card').getBoundingClientRect(), t = document.querySelector('.fx-tools').getBoundingClientRect(); if(!(g.height > 0 && g.bottom <= innerHeight && c.top >= 0 && c.height > 250)) o.push('carte ou boutons hors de vue'); if(g.right > t.left) o.push('réglages par-dessus'); }
+            if(getComputedStyle(document.getElementById('crs-tabbar')).display !== 'none') o.push('double menu'); return o; }, go);
+          if(r.length) bad.push(`${w}×${h} ${name} : ${r}`);
+        }
+      }
+      ok('6 formats d\'écran, 10 écrans : rien ne déborde, la carte et ses 4 boutons toujours visibles', !bad.length, bad.join(' | '));
+      await p.setViewportSize({ width: 1440, height: 900 });
+      await p.evaluate(() => { currentLang = 'es'; showScreen('lang-select'); dkPaint(true); }); await p.waitForTimeout(150);
+      await p.keyboard.press('/'); await p.keyboard.type('afford'); await p.waitForTimeout(100); const res = await p.evaluate(() => [...document.querySelectorAll('#dk-res button')].map(b => b.textContent)); await p.keyboard.press('Enter'); await p.waitForTimeout(150);
+      const f = await p.evaluate(() => { const t = document.getElementById('crs-modal-box').textContent, on = document.getElementById('crs-modal').classList.contains('show'); crsCloseModal(); return on && /afford/.test(t); });
+      const fr = await p.evaluate(() => { const q = document.getElementById('dk-q'); q.value = 'griffe'; dkSearch(); const n = [..._dkHits].map(x => x.w); q.value = 'zzzz'; dkSearch(); const none = document.getElementById('dk-res').textContent; q.value = ''; dkSearch(); return { n, none, hid: document.getElementById('dk-res').hidden }; });
+      ok('recherche : « / », trois langues, dans les deux sens, Entrée ouvre la fiche', /🇺🇸afford/.test(res[0]) && f && fr.n.includes('claw') && /Aucun mot/.test(fr.none) && fr.hid, JSON.stringify({ res: res.slice(0, 3), f, fr }));
+      const l = await p.evaluate(async () => { const w = () => new Promise(r => setTimeout(r, 200)), o = {}; dkGo('srs'); await w(); dkPick('en'); await w(); o.srs = [srsState.lang, _dkScreen, document.querySelector('.dk-l.on').dataset.l, document.getElementById('dk-rail').style.getPropertyValue('--at'), document.body.classList.contains('t-en')].join();
+        dkGo('pron'); await w(); dkPick('es'); await w(); o.pron = _dkScreen + (document.getElementById('dk-items').textContent.includes('Prononciation') ? ' oui' : ' non'); showScreen('lang-select'); dkPaint(true); o.hero = document.querySelector('.dk-hero h1').textContent; o.cards = document.querySelectorAll('.dk-card').length; o.tiles = document.querySelectorAll('.dk-tile').length; o.rec = document.querySelectorAll('#dk-panel .dk-row').length; return o; });
+      ok('changer de langue garde la rubrique, ou va au parcours si elle n\'existe pas', l.srs === 'en,screen-srs,en,2,true' && l.pron === 'screen-path non' && /espagnol/.test(l.hero) && l.cards === 3 && l.tiles === 4 && l.rec === 7, JSON.stringify(l));
+      p.no = true; await p.evaluate(() => { currentLang = 'en'; crsStart('en', 0, 1); crs.i = 2; dkGo('stats'); }); const stay = await p.evaluate(() => _dkScreen); p.no = false; await p.evaluate(() => dkGo('stats')); await p.waitForTimeout(150);
+      const left = await p.evaluate(() => [_dkScreen, crs === null, !!Object.keys(localStorage).find(k => /resume/.test(k))].join());
+      ok('quitter une leçon par le menu : demandé, et la reprise est gardée', stay === 'screen-lesson' && left === 'screen-stats,true,true' && /reprendre/.test(p.asked || ''), stay + ' ' + left);
+      await p.evaluate(() => showScreen('lang-select')); await p.setViewportSize({ width: 800, height: 900 }); await p.waitForTimeout(250);
+      const small = await p.evaluate(() => [dkOn(), getComputedStyle(document.getElementById('dk-nav')).display, getComputedStyle(document.querySelector('.hub-logo')).display, getComputedStyle(document.querySelector('.screen.active')).position].join());
+      await p.setViewportSize({ width: 1440, height: 900 }); await p.waitForTimeout(250); const again = await p.evaluate(() => { const a = dkOn(); dkSetOff(true); return a + ',' + dkOn(); }); await p.reload(); await p.waitForTimeout(700); const kept = await p.evaluate(() => { const a = dkOn(); dkSetOff(false); return a + ',' + dkOn(); });
+      ok('fenêtre rétrécie : version téléphone ; réglage retenu', small === 'false,none,block,relative' && again === 'true,false' && kept === 'false,true' && p.errs.length === 0, JSON.stringify({ small, again, kept }) + p.errs.join(' | '));
+      await p.close();
+      const m = await open(browser, base), ph = await m.evaluate(() => [dkOn(), !!document.getElementById('dk-rail')].join()); ok('téléphone : rien ne change', ph === 'false,false', ph); await m.close();
+    }
     if(want('voix')) {
       console.log('\nVoix par-dessus la musique');
       const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });

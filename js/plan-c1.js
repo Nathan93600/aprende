@@ -27,7 +27,7 @@ function c1TaskState(t, st, log) {
 function c1DayDone(st, log) { return C1_PLAN.daily.every(t => c1TaskState(t, st, log || {}).ok); }
 function c1Render() {
   if(typeof C1_PLAN === 'undefined') return;
-  const slots = ['c1-widget', 'c1-widget-en'].map(id => document.getElementById(id)).filter(Boolean);
+  const slots = ['c1-widget', 'c1-widget-en', 'dk-c1'].map(id => document.getElementById(id)).filter(Boolean);
   if(!slots.length) return;
   const w = c1WeekIndex(), total = C1_PLAN.weeks.length;
   let html;

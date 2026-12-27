@@ -78,7 +78,7 @@ function dgSetTarget(t) {
   dgRenderWidget();
 }
 function dgRenderWidget() {
-  const el = document.getElementById('dg-widget'); if(!el) return;
+  const slots = [...document.querySelectorAll('#dg-widget, #dk-dg')]; if(!slots.length) return;   // téléphone, accueil et panneau d'ordinateur
   const dg = dgGet(), k = dgToday();
   const ls = (dg.langSessions && dg.langSessions[k]) || {};
   const totalDone = Math.floor((dg.sessions[k] || 0) / 60);
@@ -89,11 +89,12 @@ function dgRenderWidget() {
     return `<div class="dg-lang-row"><span class="dg-flag">${DG_LANG_LABELS[l]}</span><div class="dg-bar"><i style="width:${pct}%;${ok ? 'background:var(--success)' : ''}"></i></div><span class="dg-lang-val" style="${ok ? 'color:var(--success)' : ''}">${lMin}/${dg.target}</span></div>`;
   }).join('');
   const allDone = ['es', 'ln', 'en'].every(l => Math.floor((ls[l] || 0) / 60) >= dg.target);
-  el.innerHTML = `<div class="dg-wrap">
+  const html = `<div class="dg-wrap">
     <div class="dg-row"><span>🎯 Objectif quotidien par langue</span><span style="color:${allDone ? 'var(--success)' : 'var(--accent2)'};font-weight:700">${totalDone} min total ${allDone ? '✅' : ''}</span></div>
     ${langBars}
     <div class="dg-pick">${DG_OPTIONS.map(m => `<button class="${dg.target === m ? 'on' : ''}" onclick="dgSetTarget(${m})">${m} min</button>`).join('')}</div>
   </div>`;
+  slots.forEach(el => { el.innerHTML = html; });
 }
 // Session timer (per-language)
 let _dgTimer = null, _dgStart = 0, _dgLang = 'es';
