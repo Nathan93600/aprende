@@ -3,7 +3,7 @@
  * ¡Aprende! — rappels de révision : une notification par langue, avec les cartes qu'il reste.
  *
  * Lancé par GitHub Actions dans le dépôt privé des sauvegardes (.github/workflows/rappels.yml, voir docs/TECHNIQUE.md) :
- * toutes les heures de la journée, et tout de suite quand l'appli change ses réglages (rappels/<appareil>.json).
+ * plusieurs fois par heure dans la journée, et tout de suite quand l'appli change ses réglages (rappels/<appareil>.json).
  *   · Combien de cartes ? L'appli l'écrit à chaque envoi en tête de son fichier de fusion, pour aujourd'hui et les jours suivants.
  *   · À qui ? rappels/<appareil>.json : abonnement du navigateur, heures par langue, et une clé créée par l'appareil pour ce seul usage.
  *   · Déjà fait ? rappels/envoye.json, écrit ici.
@@ -11,7 +11,7 @@
  */
 const crypto = require('crypto');
 const LANGS = { es: ['🇪🇸', 'Espagnol'], en: ['🇺🇸', 'Anglais'], ln: ['🇨🇩', 'Lingala'] };
-const EARLY = 10, LATE = 100;   // minutes : un rappel de 18 h part entre 17 h 50 et 19 h 40, car GitHub lance ses tâches avec du retard
+const EARLY = 10, LATE = 120, NIGHT = 22 * 60 + 50;   // minutes : un rappel de 18 h part entre 17 h 50 et 20 h, car GitHub lance ses tâches avec du retard et en saute ; jamais après 22 h 50
 const b64u = b => Buffer.from(b).toString('base64url'), un = s => Buffer.from(s, 'base64url');
 
 function encrypt(text, keys, fixed) {
@@ -45,9 +45,10 @@ function message(lang, [n, neu], pace, last) {
 }
 // Ce qu'il faut envoyer maintenant à un appareil, et les marques à garder. S : ce qui a déjà été envoyé.
 function plan(D, dev, rap, S, now) {
-  const { day, min } = local(D.tz, now), out = [], sent = { ...(S.sent || {})[dev] }, test = !!D.test && D.test !== (S.test || {})[dev];
+  const { day, min } = local(D.tz, now), today = local(D.tz, now - 4 * 36e5).day, out = [],   // la journée de l'appli commence à 4 h
+    sent = { ...(S.sent || {})[dev] }, test = !!D.test && D.test !== (S.test || {})[dev];
   for(const l of Object.keys(LANGS)) {
-    const H = ((D.h || {})[l] || []).slice().sort((a, b) => a - b), due = H.filter(h => min >= h * 60 - EARLY && min < h * 60 + LATE).pop(), n = left(rap, l, day);
+    const H = ((D.h || {})[l] || []).slice().sort((a, b) => a - b), due = H.filter(h => min >= h * 60 - EARLY && min < Math.min(h * 60 + LATE, NIGHT)).pop(), n = left(rap, l, today);
     if((D.off || []).includes(l) || !H.length) continue;
     const slot = due === undefined ? '' : `${day} ${String(due).padStart(2, '0')}`, go = slot && !(sent[l] >= slot);
     if(go) sent[l] = slot;
@@ -75,11 +76,16 @@ async function run(env, http, now) {
     if(f === mark) continue; const dev = f.name.replace(/\.json$/, ''), D = await api('GET', f.path, null, true);
     if(!D || !D.on || !D.sub || !D.jwk || S.dead[dev] === D.sub.endpoint.slice(-24)) continue;
     const P = plan(D, dev, rap, S, now), before = JSON.stringify([S.sent[dev], S.test[dev]]);
+    // pas d'en-tête Topic : Apple le refuse selon sa longueur (« BadWebPushTopic »), et l'étiquette posée par sw.js suffit à remplacer l'ancienne notification
+    if(S.err && S.err.dev === dev && P.out.length) { delete S.err; change = true; }
     for(const m of P.out) {
-      const r = await http(D.sub.endpoint, { method: 'POST', body: encrypt(JSON.stringify(m), D.sub.keys), headers: { TTL: '7200', Urgency: 'high', Topic: m.tag, 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', Authorization: vapid(D.sub.endpoint, D, now) } });
+      const r = await http(D.sub.endpoint, { method: 'POST', body: encrypt(JSON.stringify(m), D.sub.keys), headers: { TTL: '7200', Urgency: 'high', 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', Authorization: vapid(D.sub.endpoint, D, now) } });
       log.push(`${dev} · ${m.t} · ${r.status}`);
       if(r.status === 404 || r.status === 410) { S.dead[dev] = D.sub.endpoint.slice(-24); change = true; break; }   // appli désinstallée ou notifications coupées
-      if(!r.ok) { log.push('   ' + (await r.text()).slice(0, 200)); S.err = { at: now, dev, status: r.status }; change = true; }
+      if(!r.ok) {   // refusée : le créneau reste à faire, on réessaiera au prochain passage
+        const why = (await r.text()).slice(0, 200); log.push('   ' + why); S.err = { at: Date.now(), dev, status: r.status, why }; change = true;
+        const old = ((S.sent || {})[dev] || {})[m.lang]; if(old) P.sent[m.lang] = old; else delete P.sent[m.lang];
+      }
     }
     S.sent[dev] = P.sent; if(P.test) S.test[dev] = D.test;
     if(JSON.stringify([S.sent[dev], S.test[dev]]) !== before) change = true;

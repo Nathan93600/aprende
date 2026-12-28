@@ -3,7 +3,8 @@
 name: Rappels
 on:
   schedule:
-    - cron: '53 5-20 * * *'   # heure UTC : de 6 h 53 à 21 h 53 à Paris l'hiver, une heure plus tard l'été
+    # Trois passages par heure : GitHub en saute beaucoup (2 sur 17 seulement le premier jour). Le script n'envoie chaque rappel qu'une fois.
+    - cron: '11,31,51 5-20 * * *'   # heure UTC : de 6 h 11 à 21 h 51 à Paris l'hiver, une heure plus tard l'été
   push:
     paths: ['rappels/**', '.github/workflows/rappels.yml']   # réglages changés dans l'appli, ou essai demandé
   workflow_dispatch:

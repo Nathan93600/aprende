@@ -87,7 +87,8 @@ function ltOpen() {
     <div class="c1g-opt" style="cursor:default"><span>🎙️</span><div><b>Expression orale · 3 sujets</b><small>Tu t'enregistres et Gemini évalue, puis tu importes le rapport.</small></div></div>
     <p class="pw-foot">Réponds sans chercher : si tu ne sais pas, choisis « Je ne sais pas ». Deviner fausserait ton niveau.</p>
     ${last ? `<p class="pw-foot">Dernier test (${new Date(last.d).toLocaleDateString('fr-FR')}) : vocabulaire ${last.vLevel}, grammaire ${last.gLevel}.</p>` : ''}
-    <button class="gbtn" style="width:100%" onclick="ltStart()">Commencer</button></div>`);
+    <button class="gbtn" style="width:100%" onclick="ltStart()">${last ? 'Refaire l\'écrit' : 'Commencer'}</button>
+    ${last ? '<button class="gbtn ghost" style="width:100%" onclick="ltOral()">🎙️ Passer seulement l\'oral</button>' : ''}</div>`);
 }
 function ltStart() {
   const order = (arr, mk) => LT_LEVELS.flatMap(L => ltShuffle(arr.filter(x => x[0] === L))).map(mk);
@@ -156,6 +157,12 @@ function ltCopyOral() {
   const done = () => { try { showToast('📋 Copié : envoie-le à Gemini avec ton vocal'); } catch(e) {} };
   if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, () => prompt('Copie ce texte :', txt));
   else prompt('Copie ce texte :', txt);
+}
+// Boutons du widget C1 : l'écrit d'abord, puis l'oral tant qu'aucun rapport de test oral n'est importé
+function ltButtonsHTML() {
+  if(!ltLoad().length) return '<div class="c1-row"><button class="c1-btn" onclick="ltOpen()">📝 Test de niveau</button></div>';
+  const oral = orLoad().some(r => /test de niveau/i.test(r.theme || ''));
+  return `<div class="c1-row">${oral ? '' : '<button class="c1-btn" onclick="ltOral()">🎙️ Test oral de niveau</button>'}<button class="c1-btn ghost" onclick="ltOpen()">📝 ${oral ? 'Test de niveau' : 'Test écrit'}</button></div>`;
 }
 function ltSummaryHTML() {
   const last = ltLoad().slice(-1)[0];

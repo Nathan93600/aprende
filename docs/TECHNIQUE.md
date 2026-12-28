@@ -140,11 +140,11 @@ Chaque navigateur, et l'appli installée sur l'écran d'accueil, a sa propre pro
   **Une nouvelle donnée à garder** doit être ajoutée à `buildProgressExport`/`importData` **et** à la fusion : `FU_RAW` (réglage), `FU_SETS`
   (liste qui ne fait que grandir), `fuCounters` (compteur) ou `FU_STORES` (paquet de cartes). Une carte modifiée sans être révisée doit porter `lm`.
 - **Rappels** (`js/rappels.js`, `tools/rappels.js`) : iOS ne laisse pas une page web programmer une notification, il faut un serveur. C'est le dépôt privé
-  des sauvegardes : GitHub Actions y lance `tools/rappels.js` (lu dans ce dépôt-ci) toutes les heures de la journée et à chaque changement de `rappels/`.
+  des sauvegardes : GitHub Actions y lance `tools/rappels.js` (lu dans ce dépôt-ci) trois fois par heure en journée (GitHub saute une partie des passages prévus) et à chaque changement de `rappels/`.
   L'appli écrit les cartes restantes par langue en tête de ses fichiers de fusion (`rap`, six jours d'avance, même calcul que Réviser) et dépose
   `rappels/<appareil>.json` : abonnement du navigateur, heures par langue, et une paire de clés créée par l'appareil, qui ne sert qu'à lui envoyer ces
   notifications. `rappels/envoye.json` retient ce qui est parti. Aucune dépendance ; chiffrement RFC 8291, vérifié avec l'exemple officiel.
-  Tâche à créer une fois dans le dépôt privé : `.github/workflows/rappels.yml`, copie de `tools/rappels.yml`. Environ 480 minutes Actions par mois (2 000 gratuites).
+  Tâche à créer une fois dans le dépôt privé : `.github/workflows/rappels.yml`, copie de `tools/rappels.yml`. Au plus 1 500 minutes Actions par mois (2 000 gratuites). Pour voir ce qui est parti : onglet Actions du dépôt privé.
 - **Compression** (`js/store-z.js`) : `srs_data`, `oral_reports`, `extra_srs` et `crs_added` sont rangés sous `clé~z`.
   `localStorage.getItem('srs_data')` rend le texte normal : rien à changer dans le code. `clé~illisible` et `clé~autre` gardent un
   texte abîmé ou une deuxième version, jamais effacés tout seuls.

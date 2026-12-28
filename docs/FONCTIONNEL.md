@@ -272,7 +272,7 @@ Le détail technique de ce cycle est dans [PERSONNALISER.md](PERSONNALISER.md), 
 
 ## Test de niveau d'anglais
 
-Bouton « 📝 Test de niveau » dans le widget C1 (tant qu'aucun test n'a été passé) et lien dans le bilan anglais (js/level-test.js).
+Dans le widget C1 : « 📝 Test de niveau », puis, une fois l'écrit passé, « 🎙️ Test oral de niveau » tant qu'aucun rapport de test oral n'est importé. Lien aussi dans le bilan anglais (js/level-test.js).
 - Vocabulaire : 32 questions, 8 par niveau B1, B2, C1, C2. Grammaire : 24 questions, 6 par niveau. Choix multiples + « Je ne sais pas ».
 - Niveau d'une partie : le plus haut niveau réussi à 75 % ou plus, en montant depuis le B1 sans trou.
 - Oral : trois sujets, une consigne Gemini au format du rapport habituel (THEME « Test de niveau oral »), importée avec « 📥 Importer le rapport ».
