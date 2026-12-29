@@ -144,7 +144,9 @@ Chaque navigateur, et l'appli installée sur l'écran d'accueil, a sa propre pro
   L'appli écrit les cartes restantes par langue en tête de ses fichiers de fusion (`rap`, six jours d'avance, même calcul que Réviser) et dépose
   `rappels/<appareil>.json` : abonnement du navigateur, heures par langue, et une paire de clés créée par l'appareil, qui ne sert qu'à lui envoyer ces
   notifications. `rappels/envoye.json` retient ce qui est parti. Aucune dépendance ; chiffrement RFC 8291, vérifié avec l'exemple officiel.
-  Tâche à créer une fois dans le dépôt privé : `.github/workflows/rappels.yml`, copie de `tools/rappels.yml`. Au plus 1 500 minutes Actions par mois (2 000 gratuites). Pour voir ce qui est parti : onglet Actions du dépôt privé.
+  Tâche à créer une fois dans le dépôt privé : `.github/workflows/rappels.yml`, copie de `tools/rappels.yml`. Au plus 1 500 minutes Actions par mois (2 000 gratuites). GitHub ne respecte pas ces horaires (aucun des 24 passages prévus le matin du 29/12) :
+  `tools/reveil.gs`, collé dans un projet Google Apps Script de Natha, lance donc la tâche à chaque heure pile de 8 h à 22 h (`workflow_dispatch`), avec une clé
+  GitHub limitée au droit Actions, rangée dans les propriétés du script. Pour voir ce qui est parti : onglet Actions du dépôt privé.
 - **Compression** (`js/store-z.js`) : `srs_data`, `oral_reports`, `extra_srs` et `crs_added` sont rangés sous `clé~z`.
   `localStorage.getItem('srs_data')` rend le texte normal : rien à changer dans le code. `clé~illisible` et `clé~autre` gardent un
   texte abîmé ou une deuxième version, jamais effacés tout seuls.
@@ -342,6 +344,7 @@ partent dans `pending_words`, le rapport dans `oral_reports`, et la conversation
 | `lancer_voix.bat` (sur le PC, hors dépôt) | lance `voix_elevenlabs.py` puis `voix_google.py` et écrit tout dans `journal_voix.txt`. |
 | `voix_textes.json` | liste des textes à enregistrer `{l, k, s, id, v}` ; `v` : 0 homme, 1 femme, 2 deuxième homme, 3 deuxième femme. Dans les histoires, la voix suit l'ordre des personnages de `chars` (1er homme = 0, 1re femme = 1, 2e homme = 2, 2e femme = 3). |
 | `voix_lingala.py`, `voix_ln.json` | essai de voix lingala avec l'API Gemini (AI Studio). En pause : le quota gratuit est très faible. |
+| `reveil.gs` | horloge des rappels, à coller dans Google Apps Script |
 | `rappels.js`, `rappels.yml` | envoi des rappels de révision, et la tâche GitHub Actions à copier dans le dépôt privé (§4) |
 | `reunir.js` | réunit les sauvegardes et fichiers de fusion de tous les appareils en un seul fichier, pour le « génère » : `node tools/reunir.js <copie du dépôt> <sortie.json>` |
 | `genere.js` | outil du « génère » : doublons, vérifications, liste des voix, rangement des mp3, cache (§9) |
