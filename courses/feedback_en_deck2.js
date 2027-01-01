@@ -10415,3 +10415,698 @@ Object.assign(CRS_FB.en, {
   "tip": "🇺🇸🇬🇧 En informatique aussi : obfuscated code = du code rendu illisible exprès."
  }
 });
+
+// ── Génère du 01/01/2027 ──
+Object.assign(CRS_FB.en, {
+ "tail sb": {
+  "alt": [
+   [
+    "shadow sb",
+    "suivre comme son ombre"
+   ],
+   [
+    "lose a tail",
+    "semer celui qui te suit"
+   ],
+   [
+    "we've got a tail",
+    "on est suivis"
+   ]
+  ],
+  "err": [
+   [
+    "*tail to sb",
+    "Pas de préposition : tail him."
+   ],
+   [
+    "*tailgate sb",
+    "Tailgate = coller la voiture de devant. Filer quelqu'un = tail."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Tail = la queue : on reste collé derrière. Se prononce exactement comme tale (un conte)."
+ },
+ "call in backup": {
+  "alt": [
+   [
+    "call for backup",
+    "pareil"
+   ],
+   [
+    "be called in as backup",
+    "être appelé en renfort"
+   ],
+   [
+    "back me up",
+    "soutiens-moi (verbe, en deux mots)"
+   ]
+  ],
+  "err": [
+   [
+    "*be called in backup",
+    "Il manque as : I was called in AS backup."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Backup sans article = des renforts ; a backup = une sauvegarde ou un plan B. Call in sick = se faire porter pâle."
+ },
+ "honk the horn": {
+  "alt": [
+   [
+    "honk at sb",
+    "klaxonner quelqu'un"
+   ],
+   [
+    "beep the horn",
+    "🇬🇧, ou un petit coup"
+   ],
+   [
+    "toot your own horn",
+    "se jeter des fleurs"
+   ]
+  ],
+  "err": [
+   [
+    "*to klaxon",
+    "Klaxonner = honk the horn, ou juste honk."
+   ]
+  ],
+  "tip": "🇺🇸 Lay on the horn = garder la main sur le klaxon, énervé. Honk, c'est aussi le cri de l'oie."
+ },
+ "go at it": {
+  "alt": [
+   [
+    "have a heated argument",
+    "se disputer vivement"
+   ],
+   [
+    "trade barbs",
+    "s'échanger des piques"
+   ],
+   [
+    "go at each other",
+    "s'en prendre l'un à l'autre"
+   ]
+  ],
+  "err": [
+   [
+    "*him and the girls been going at it",
+    "Très familier. Version standard : he and the girls HAVE been going at it."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Familier. Selon le contexte : se disputer, bosser dur ou s'envoyer en l'air. Online = un clash à coups de posts."
+ },
+ "stitch up": {
+  "alt": [
+   [
+    "stitches",
+    "points de suture"
+   ],
+   [
+    "frame sb",
+    "🇺🇸 faire accuser quelqu'un à tort"
+   ],
+   [
+    "be in stitches",
+    "être plié de rire"
+   ]
+  ],
+  "err": [
+   [
+    "*stitch up it",
+    "Pronom au milieu : stitch it up."
+   ],
+   [
+    "*sitch",
+    "Sans T, c'est l'argot pour situation : what's the sitch?"
+   ]
+  ],
+  "tip": "🇬🇧 I've been stitched up! = on m'a fait porter le chapeau. 🇺🇸 On dira I've been framed."
+ },
+ "glide": {
+  "alt": [
+   [
+    "slide",
+    "glisser en touchant la surface"
+   ],
+   [
+    "slip",
+    "glisser par accident"
+   ],
+   [
+    "glide through an interview",
+    "réussir un entretien les doigts dans le nez"
+   ]
+  ],
+  "err": [
+   [
+    "*I glided on the ice and fell",
+    "Glisser et tomber = slip : I slipped on the ice."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Glider = planeur, paragliding = parapente. Glided se dit en deux syllabes."
+ },
+ "put out": {
+  "alt": [
+   [
+    "put out an album",
+    "sortir un album"
+   ],
+   [
+    "put the trash out",
+    "sortir les poubelles"
+   ],
+   [
+    "I don't want to put you out",
+    "je ne veux pas te déranger"
+   ]
+  ],
+  "err": [
+   [
+    "*put out it",
+    "Pronom au milieu : put it out."
+   ],
+   [
+    "*turn off the fire",
+    "Turn off = lumière, télé. Un feu, une cigarette : put out."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Put → put → put. Put out fires au travail = gérer les urgences. Sans rien après (he put out) : argot sexuel, à éviter."
+ },
+ "foreclose on": {
+  "alt": [
+   [
+    "foreclosure",
+    "saisie immobilière"
+   ],
+   [
+    "repossess",
+    "saisir une voiture ; 🇬🇧 aussi une maison"
+   ],
+   [
+    "evict sb",
+    "expulser quelqu'un"
+   ]
+  ],
+  "err": [
+   [
+    "*foreclose the house",
+    "Il faut ON : foreclose on the house."
+   ]
+  ],
+  "tip": "🇺🇸 Va avec mortgage (le crédit immobilier) : tu ne paies plus, la banque reprend la maison."
+ },
+ "thrift store": {
+  "alt": [
+   [
+    "charity shop",
+    "🇬🇧"
+   ],
+   [
+    "go thrifting",
+    "faire les friperies"
+   ],
+   [
+    "thrifty",
+    "économe"
+   ]
+  ],
+  "err": [
+   [
+    "*a thrifts store",
+    "Le premier nom ne prend pas de S : a thrift store, two thrift stores."
+   ]
+  ],
+  "tip": "🇺🇸 Vintage store = fripes triées, souvent chères. Flea market = marché aux puces. Consignment store = dépôt-vente."
+ },
+ "cardboard": {
+  "alt": [
+   [
+    "a cardboard box",
+    "un carton de déménagement"
+   ],
+   [
+    "a carton of milk",
+    "une brique de lait"
+   ],
+   [
+    "taste like cardboard",
+    "n'avoir aucun goût"
+   ]
+  ],
+  "err": [
+   [
+    "*a cardboard",
+    "Indénombrable : a cardboard box, a piece of cardboard."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Faux-ami : a carton = une brique ou une petite boîte (milk, eggs), pas un carton de déménagement."
+ },
+ "fork": {
+  "alt": [
+   [
+    "fork over 200 bucks",
+    "lâcher 200 dollars à contrecœur 🇺🇸"
+   ],
+   [
+    "fork out",
+    "débourser 🇬🇧"
+   ],
+   [
+    "fork a repo",
+    "faire sa propre copie d'un projet"
+   ]
+  ],
+  "err": [
+   [
+    "*a price fork",
+    "Une fourchette de prix = a price range."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 A fork in the road = aussi un choix décisif. Pitchfork = fourche, forklift = chariot élévateur."
+ },
+ "skim": {
+  "alt": [
+   [
+    "skim off the top",
+    "prélever sa part en douce"
+   ],
+   [
+    "skim a report",
+    "parcourir un rapport"
+   ],
+   [
+    "skim milk",
+    "lait écrémé 🇺🇸"
+   ]
+  ],
+  "err": [
+   [
+    "*scan the article (le parcourir)",
+    "Scan = chercher une info précise. Lire en diagonale = skim."
+   ],
+   [
+    "*scam",
+    "A scam = une arnaque. Skim = se servir au passage."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 L'image : écrémer, prendre juste le dessus, que ce soit du lait, de l'argent ou un texte."
+ },
+ "tuck away": {
+  "alt": [
+   [
+    "tuck away 200 euros",
+    "mettre 200 euros de côté"
+   ],
+   [
+    "tuck sb in",
+    "border quelqu'un"
+   ],
+   [
+    "stash",
+    "planquer, plus louche"
+   ]
+  ],
+  "err": [
+   [
+    "*tuck away it",
+    "Pronom au milieu : tuck it away."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Pour un lieu, c'est « niché » : a little café tucked away in a side street."
+ },
+ "be entitled to": {
+  "alt": [
+   [
+    "you're entitled to your opinion",
+    "tu penses ce que tu veux"
+   ],
+   [
+    "be eligible for",
+    "remplir les conditions pour"
+   ],
+   [
+    "he's so entitled",
+    "il croit que tout lui est dû"
+   ]
+  ],
+  "err": [
+   [
+    "*I have right to a refund",
+    "Be entitled to, ou have A right to, avec l'article."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Entitled to + nom ou + verbe : entitled to a lawyer, entitled to ask. Tout seul, entitled est négatif."
+ },
+ "drum up": {
+  "alt": [
+   [
+    "drum up support",
+    "rallier du soutien"
+   ],
+   [
+    "drum up interest",
+    "susciter l'intérêt"
+   ],
+   [
+    "attract customers",
+    "attirer des clients, plus neutre"
+   ]
+  ],
+  "err": [
+   [
+    "*make publicity",
+    "Faire de la pub = advertise. Aller chercher les clients = drum up business."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 L'image : battre du tambour (drum) pour attirer la foule. Drum sth into sb = le lui faire rentrer dans le crâne."
+ },
+ "flesh out": {
+  "alt": [
+   [
+    "expand on",
+    "développer"
+   ],
+   [
+    "fleshed-out characters",
+    "des personnages bien construits"
+   ],
+   [
+    "in the flesh",
+    "en chair et en os"
+   ]
+  ],
+  "err": [
+   [
+    "*flush out the plan",
+    "Flush out = débusquer. Étoffer = flesh out."
+   ],
+   [
+    "*flesh out it",
+    "Pronom au milieu : flesh it out."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 L'image : mettre de la chair (flesh) sur le squelette d'une idée. Très courant en réunion."
+ },
+ "narrow down": {
+  "alt": [
+   [
+    "can you narrow it down?",
+    "tu peux être plus précis ?"
+   ],
+   [
+    "a narrow street",
+    "une rue étroite"
+   ],
+   [
+    "a narrow escape",
+    "on l'a échappé belle"
+   ]
+  ],
+  "err": [
+   [
+    "*narrow down it",
+    "Pronom au milieu : narrow it down."
+   ],
+   [
+    "*cut down on the list",
+    "Cut down on = réduire sa consommation (sugar, coffee)."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Narrow = étroit : l'entonnoir se resserre, des suspects jusqu'au coupable. Narrow-minded = étroit d'esprit."
+ },
+ "stripped-down": {
+  "alt": [
+   [
+    "bare-bones",
+    "réduit au strict minimum"
+   ],
+   [
+    "strip down an engine",
+    "démonter un moteur"
+   ],
+   [
+    "basic",
+    "de base, plus neutre"
+   ]
+  ],
+  "err": [
+   [
+    "*a striped-down version",
+    "Un seul P = striped, à rayures (STRYPT). Deux P = stripped (STRIPT)."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Strip = enlever tout ce qui dépasse. Une chanson stripped-down = en version acoustique, toute simple."
+ },
+ "go all out": {
+  "alt": [
+   [
+    "give it your all",
+    "tout donner"
+   ],
+   [
+    "go all in",
+    "tout miser sur un seul choix"
+   ],
+   [
+    "an all-out war",
+    "une guerre totale"
+   ]
+  ],
+  "err": [
+   [
+    "*I give all",
+    "Tout donner = give it my all, ou go all out."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Go all out for sb, on sth ou to do sth : he went all out on the decorations."
+ },
+ "astonishing": {
+  "alt": [
+   [
+    "astonished",
+    "stupéfait (la personne)"
+   ],
+   [
+    "staggering",
+    "ahurissant, surtout un chiffre"
+   ],
+   [
+    "to my astonishment",
+    "à ma grande stupéfaction"
+   ]
+  ],
+  "err": [
+   [
+    "*very astonishing",
+    "Le mot est déjà très fort : absolutely / truly astonishing."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Plus fort que « étonnant », qui se dit surprising."
+ },
+ "take a test": {
+  "alt": [
+   [
+    "pass a test",
+    "RÉUSSIR un test"
+   ],
+   [
+    "fail a test",
+    "rater un test"
+   ],
+   [
+    "ace a test",
+    "cartonner à un test 🇺🇸"
+   ]
+  ],
+  "err": [
+   [
+    "*I have to pass a test (le passer)",
+    "Pass = réussir. Passer un test = take a test."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 I took the test and I passed! = J'ai passé le test et je l'ai réussi."
+ },
+ "do an interview": {
+  "alt": [
+   [
+    "have an interview",
+    "avoir un entretien"
+   ],
+   [
+    "interview for a job",
+    "passer un entretien pour un poste"
+   ],
+   [
+    "a job interview",
+    "un entretien d'embauche"
+   ]
+  ],
+  "err": [
+   [
+    "*pass an interview (le passer)",
+    "Même piège que take a test : pass = le réussir."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Après any, pluriel : I didn't do any interviews."
+ },
+ "make a resolution": {
+  "alt": [
+   [
+    "set a goal",
+    "se fixer un objectif"
+   ],
+   [
+    "keep a resolution",
+    "tenir une résolution"
+   ],
+   [
+    "break a resolution",
+    "craquer"
+   ]
+  ],
+  "err": [
+   [
+    "*take a resolution",
+    "On MAKE a resolution, comme on make a decision."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 New Year's resolution = résolution du Nouvel An, avec 's."
+ },
+ "keep sth up": {
+  "alt": [
+   [
+    "keep it up!",
+    "continue comme ça !"
+   ],
+   [
+    "keep up with sb",
+    "suivre le rythme de quelqu'un"
+   ],
+   [
+    "keep going",
+    "continuer, ne pas s'arrêter"
+   ]
+  ],
+  "err": [
+   [
+    "*carry on this",
+    "Carry on WITH this, ou plus naturel : keep this up."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 This et it vont au milieu : keep this up, keep it up."
+ },
+ "a good fit": {
+  "alt": [
+   [
+    "suit sb",
+    "convenir à quelqu'un"
+   ],
+   [
+    "a bad fit",
+    "un mauvais choix"
+   ],
+   [
+    "it fits",
+    "c'est la bonne taille"
+   ]
+  ],
+  "err": [
+   [
+    "*it corresponds to me",
+    "Ça me correspond = it's a good fit for me."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 A good fit FOR sb. En entretien : I think I'd be a good fit for this role."
+ },
+ "target weight": {
+  "alt": [
+   [
+    "goal weight",
+    "pareil 🇺🇸"
+   ],
+   [
+    "target date",
+    "date cible"
+   ],
+   [
+    "hit a target",
+    "atteindre un objectif"
+   ]
+  ],
+  "err": [
+   [
+    "*my objective weight",
+    "Poids visé = target weight ou goal weight."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Target + nom = visé : target score, target price, target language."
+ },
+ "it's been two years since": {
+  "alt": [
+   [
+    "we haven't played in two years",
+    "même sens : négation + in"
+   ],
+   [
+    "it's been ages since",
+    "ça fait un bail que"
+   ],
+   [
+    "it's been a while",
+    "ça faisait longtemps"
+   ]
+  ],
+  "err": [
+   [
+    "*it's been two years since we're not playing",
+    "Après since : prétérit, sans négation. Since we played."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 Deux moules : it's been + durée + since + prétérit, ou haven't + participe + in + durée."
+ },
+ "give it a try": {
+  "alt": [
+   [
+    "it's worth a try",
+    "ça vaut le coup d'essayer"
+   ],
+   [
+    "it's worth trying",
+    "pareil : worth + -ing"
+   ],
+   [
+    "have a go",
+    "🇬🇧"
+   ]
+  ],
+  "err": [
+   [
+    "*I think it worth to give a try",
+    "Il faut be, et -ing ou un nom : it's worth trying, it's worth a try."
+   ]
+  ],
+  "tip": "🇺🇸🇬🇧 It remplace ce qu'on essaie : give the game a try, give it a try."
+ },
+ "way too many": {
+  "alt": [
+   [
+    "way too much grinding",
+    "much : ce qui ne se compte pas"
+   ],
+   [
+    "far too many",
+    "un peu plus soutenu"
+   ],
+   [
+    "a lot of battles",
+    "beaucoup de, sans trop"
+   ]
+  ],
+  "err": [
+   [
+    "*to much battles",
+    "Too avec deux O, et many devant un pluriel : too many battles."
+   ]
+  ],
+  "tip": "🇺🇸 Way renforce à l'oral : way too many, way too expensive, way better. Si le nom prend un S : many."
+ }
+});

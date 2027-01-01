@@ -1,0 +1,41 @@
+# Génère du vendredi 01/01/2027
+# Sauvegarde : progression réunie de l'iPhone et du PC (tools/reunir.js), 11 905 révisions
+# Mots notés dans l'appli : aucun
+
+# ── Mots notés dans la conversation ──
+en: drum up
+en: go all out
+en: tail sb
+en: call in backup
+en: honk the horn
+en: thrift store
+en: foreclose on
+en: fork
+en: flesh out
+en: glide
+en: be entitled to
+en: go at it
+en: put out
+en: stripped-down
+en: stitch up
+en: skim
+en: tuck away
+en: cardboard
+en: astonishing
+en: narrow down
+en: to stash ! déjà dans l'appli (stash, unité « GTA VI : voler, planquer, filer »)
+# « snuffy » n'est pas intégré : mot rare, on attend la phrase entendue (stuffy, scruffy ou sniffy ?)
+
+# ── Rapport d'oral du 28/12 ──
+en: take a test
+en: do an interview
+en: make a resolution
+en: keep sth up
+en: a good fit
+en: target weight
+en: haven't had an interview in two years => it's been two years since
+
+# ── Réponses corrigées le 31/12 (sur X) ──
+en: give it a try
+en: too many battles => way too many
+en: worth giving it a try ! même carte que « to be worth doing something » (deuxième phrase ajoutée)

@@ -302,4 +302,4 @@ Deux temps à la fois, dans l'ordre : présent, prétérit, passé composé, imp
 
 ## Grammaire anglaise
 
-Cartes « 🧩 Grammaire » mêlées aux mots anglais : phrase à trou, réponse à taper, règle et erreur typique après la réponse. 28 règles, 168 phrases (`courses/grammar_en.js`), choisies d'après le test de niveau et les rapports d'oral. Une carte = 2 phrases d'une règle ; 4 nouvelles cartes par jour au plus. Réglage « 🧩 Grammaire / jour » (8 par défaut, 0 pour couper). Les contractions sont acceptées.
+Cartes « 🧩 Grammaire » mêlées aux mots anglais : phrase à trou, réponse à taper, règle et erreur typique après la réponse. 29 règles, 174 phrases (`courses/grammar_en.js`), choisies d'après le test de niveau et les rapports d'oral. Une carte = 2 phrases d'une règle ; 4 nouvelles cartes par jour au plus. Réglage « 🧩 Grammaire / jour » (8 par défaut, 0 pour couper). Les contractions sont acceptées.

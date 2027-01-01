@@ -73,7 +73,11 @@ const GENERE_TRAITES = {
   "the game has been out for a month": "! même règle que « has been out for more than two weeks », déjà dans l'appli",
   "playing right now on an unofficial port": "on an unofficial port",
   "hand over the rent": "! déjà dans l'appli (hand over, unité « Phrasal verbs of the week »)",
-  "winding down": "wind down"
+  "winding down": "wind down",
+  "to stash": "! déjà dans l'appli (stash, unité « GTA VI : voler, planquer, filer »)",
+  "haven't had an interview in two years": "it's been two years since",
+  "too many battles": "way too many",
+  "worth giving it a try": "! même carte que « to be worth doing something » (deuxième phrase ajoutée)"
  },
  "ln": {
   "landa": "! déjà dans le deck (impératif : landa)"

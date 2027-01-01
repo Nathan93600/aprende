@@ -976,10 +976,14 @@ const AUDIT = (min) => {
       const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'Europe/Paris', serviceWorkers: 'block' });
       const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); p.on('console', m => { if(m.type() === 'error' && /SRS|FATAL|Erreur/i.test(m.text())) p.errs.push(m.text()); });
       await p.route(/googleapis/, r => r.abort());
-      let t = new Date('2026-12-26T18:00:00+01:00').getTime(); await p.clock.install({ time: t });
+      let t = new Date('2026-12-26T18:00:00+01:00').getTime();
+      if(process.env.APRENDE_BACKUP) { let bk = JSON.parse(fs.readFileSync(process.env.APRENDE_BACKUP, 'utf8')); bk = bk.data || bk; const L = typeof bk.srs_revlog === 'string' ? JSON.parse(bk.srs_revlog) : bk.srs_revlog;   // jamais avant la dernière révision de la sauvegarde : elles compteraient comme « vues aujourd'hui »
+        if(Array.isArray(L) && L.length) t = Math.max(t, L.reduce((m, r) => Math.max(m, r[1]), 0) + 864e5); }
+      await p.clock.install({ time: t });
       await p.goto(base + '/index.html'); await p.waitForFunction(() => typeof srsState !== 'undefined' && document.querySelector('.screen.active'));
       if(process.env.APRENDE_BACKUP) { const bk = JSON.parse(fs.readFileSync(process.env.APRENDE_BACKUP, 'utf8')); await p.evaluate(d => { for(const k in d) if(!['version', 'exported_at', 'app'].includes(k)) localStorage.setItem(k, typeof d[k] === 'string' ? d[k] : JSON.stringify(d[k])); }, bk.data || bk); await p.reload(); await p.waitForFunction(() => typeof srsState !== 'undefined' && document.querySelector('.screen.active')); }
-      await p.evaluate(() => { let s = 20261225; window._rnd = () => (s = (s * 1103515245 + 12345) % 2147483648) / 2147483648; window._st = { n: 0, grades: 0, undo: 0, pauses: 0, gram: 0, conj: 0, bad: [], days: new Set() }; ['es', 'en'].forEach(l => localStorage.setItem('srs_catchup_' + l, 'off')); openSRS('en'); });
+      await p.evaluate(() => { let s = 20261225; window._rnd = () => { s = s + 0x6D2B79F5 | 0; let x = Math.imul(s ^ s >>> 15, 1 | s); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; };   // mulberry32 : l'ancien tirage ne choisissait « grammaire » qu'en espagnol
+        window._st = { n: 0, grades: 0, undo: 0, pauses: 0, gram: 0, conj: 0, bad: [], days: new Set() }; ['es', 'en'].forEach(l => localStorage.setItem('srs_catchup_' + l, 'off')); openSRS('en'); });
       for(let round = 0; round < 60; round++) {
         await p.evaluate(() => {
           const S = window._st, R = window._rnd, bad = m => { if(S.bad.length < 8) S.bad.push(`#${S.n} ${srsState.lang}/${srsState.typeFilter} ${m}`); };
@@ -1217,7 +1221,7 @@ const AUDIT = (min) => {
         return o;
       });
       const J = JSON.stringify(r);
-      ok(`contenu : ${r.n} phrases bien formées, chaque réponse prévue est acceptée`, r.bad.length === 0 && r.n === 168 && r.order === 84, J);
+      ok(`contenu : ${r.n} phrases bien formées, chaque réponse prévue est acceptée`, r.bad.length === 0 && r.n === 174 && r.order === 87, J);
       ok('correction : contractions et apostrophes acceptées, mauvais temps refusé', r.forms === 'ok,ok,ok,ko,ko,ok', J);
       ok('4 nouvelles par jour, en anglais seulement, dès le début de la séance', r.first === 'gram:past_ago|0,gram:cond1|0,gram:past_ago|1,gram:used_to|0' && r.pos >= 0 && r.pos <= 2 && !r.es, J);
       ok('faux : pas de « Bien », la règle s\'affiche ; juste : la phrase change ; annuler marche', r.hides && r.ko && r.block && r.same && r.ok && r.other && r.undo, J);

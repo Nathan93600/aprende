@@ -32,6 +32,13 @@ const GRAMMAR_EN = [
     ['We\'ve known each other ___ we were kids.', 'since', 'On se connaît depuis qu\'on est petits.', 'for ou since ?'],
     ['She\'s been on vacation ___ last week.', 'since', 'Elle est en vacances depuis la semaine dernière.', 'for ou since ?'],
     ['He\'s been asleep ___ hours.', 'for', 'Il dort depuis des heures.', 'for ou since ?']] },
+  { id: 'been_since', lv: 'B1', t: 'Ça fait deux ans que je ne… pas', why: 'Deux moules : it\'s been two years since I saw him (prétérit, sans négation), ou I haven\'t seen him in two years (négation + in). Ne mélange pas les deux.', trap: ['It\'s been two years since I\'m not playing', 'It\'s been two years since I played'], s: [
+    ['It\'s been two years since we ___ together.', 'played', 'Ça fait deux ans qu\'on n\'a pas joué ensemble.', 'play'],
+    ['I haven\'t seen my cousin ___ two years.', 'in', 'Ça fait deux ans que je n\'ai pas vu mon cousin.', 'mot devant la durée, après une négation'],
+    ['It\'s been ages since I ___ to the movies.', 'went', 'Ça fait une éternité que je ne suis pas allé au cinéma.', 'go'],
+    ['We ___ a day off in three weeks.', 'haven\'t had', 'Ça fait trois semaines qu\'on n\'a pas eu un jour de repos.', 'have, à la forme négative'],
+    ['It\'s been a month since the game ___ out.', 'came', 'Ça fait un mois que le jeu est sorti.', 'come'],
+    ['How long has it ___ since you called her?', 'been', 'Ça fait combien de temps que tu ne l\'as pas appelée ?', 'be']] },
   { id: 'indirect_q', lv: 'B1', t: 'Question indirecte : sujet + verbe', why: 'Après I don\'t know, he asked me, can you tell me… l\'ordre redevient normal : sujet puis verbe, sans do ni inversion.', trap: ['He asked me where did I live', 'He asked me where I lived'], s: [
     ['He asked me where ___.', 'I lived', 'Il m\'a demandé où j\'habitais.', 'I + live, au passé'],
     ['Can you tell me where ___?', 'the station is', 'Tu peux me dire où est la gare ?', 'the station + be'],
@@ -60,6 +67,13 @@ const GRAMMAR_EN = [
     ['Everyone ___ this song.', 'knows', 'Tout le monde connaît cette chanson.', 'know'],
     ['People ___ very fast here.', 'speak', 'Les gens parlent très vite ici.', 'speak'],
     ['Any Rockstar game ___ out late on PC.', 'comes', 'N\'importe quel jeu Rockstar sort tard sur PC.', 'come']] },
+  { id: 'quantity', lv: 'B1', t: 'Much, many, a lot of, few, little', why: 'Ce qui se compte : many, few. Ce qui ne se compte pas (money, time) : much, little. Et a lot OF, plenty OF devant un nom.', trap: ['I played a lot League of Legends', 'I played a lot of League of Legends'], s: [
+    ['I used to play a lot ___ League of Legends.', 'of', 'Avant, je jouais beaucoup à League of Legends.', 'petit mot'],
+    ['How ___ money do you spend on games?', 'much', 'Tu dépenses combien d\'argent en jeux ?', 'much ou many ?'],
+    ['There are too ___ people here.', 'many', 'Il y a trop de monde ici.', 'much ou many ?'],
+    ['The game had ___ of bugs.', ['plenty', 'a lot', 'lots', 'loads', 'tons'], 'Le jeu avait plein de bugs.', 'plein : p…'],
+    ['I have very ___ time these days.', 'little', 'J\'ai très peu de temps en ce moment.', 'little ou few ?'],
+    ['Only a ___ friends came.', 'few', 'Seulement quelques amis sont venus.', 'little ou few ?']] },
   { id: 'modals', lv: 'B1', t: 'Can, will, should + base verbale', why: 'Après un modal, le verbe tout nu : ni to, ni -ing, ni S. Et un seul auxiliaire : won\'t, jamais will don\'t.', trap: ['I will don\'t have', 'I won\'t have'], s: [
     ['Next week I ___ anything to do.', 'won\'t have', 'La semaine prochaine, je n\'aurai rien à faire.', 'not + have, au futur'],
     ['I can still ___ it on PC.', 'play', 'Je peux encore y jouer sur PC.', 'play'],
@@ -158,13 +172,6 @@ const GRAMMAR_EN = [
     ['What ___ you do if you won the lottery?', 'would', 'Tu ferais quoi si tu gagnais au loto ?', 'auxiliaire'],
     ['She ___ happier if she changed jobs.', ['would be', '\'d be'], 'Elle serait plus heureuse si elle changeait de travail.', 'be'],
     ['If the game ___ cheaper, I\'d buy it.', ['were', 'was'], 'Si le jeu était moins cher, je l\'achèterais.', 'be']] },
-  { id: 'quantity', lv: 'B1', t: 'Much, many, a lot of, few, little', why: 'Ce qui se compte : many, few. Ce qui ne se compte pas (money, time) : much, little. Et a lot OF, plenty OF devant un nom.', trap: ['I played a lot League of Legends', 'I played a lot of League of Legends'], s: [
-    ['I used to play a lot ___ League of Legends.', 'of', 'Avant, je jouais beaucoup à League of Legends.', 'petit mot'],
-    ['How ___ money do you spend on games?', 'much', 'Tu dépenses combien d\'argent en jeux ?', 'much ou many ?'],
-    ['There are too ___ people here.', 'many', 'Il y a trop de monde ici.', 'much ou many ?'],
-    ['The game had ___ of bugs.', ['plenty', 'a lot', 'lots', 'loads', 'tons'], 'Le jeu avait plein de bugs.', 'plein : p…'],
-    ['I have very ___ time these days.', 'little', 'J\'ai très peu de temps en ce moment.', 'little ou few ?'],
-    ['Only a ___ friends came.', 'few', 'Seulement quelques amis sont venus.', 'little ou few ?']] },
   { id: 'relative', lv: 'B2', t: 'Who, which, whose, what', why: 'Who : une personne. Which : une chose ou toute la phrase d\'avant. Whose : possession (dont le…). What : ce que.', trap: ['the proposal, of which merits', 'the proposal, whose merits'], s: [
     ['I have a friend ___ dad is a pilot.', 'whose', 'J\'ai un ami dont le père est pilote.', 'pronom relatif'],
     ['He forgot my birthday, ___ really hurt me.', 'which', 'Il a oublié mon anniversaire, ce qui m\'a vraiment blessé.', 'pronom relatif'],

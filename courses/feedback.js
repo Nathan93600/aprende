@@ -7,13 +7,13 @@
 // Rempli à chaque « génère » du vendredi pour les mots de la semaine.
 // Le mot de la semaine, affiché dans le bilan. Réécrit à chaque « génère ».
 const CRS_WEEK = {
-  date: "25/12/2026",
+  date: "01/01/2027",
   notes: [
-    "Anglais : 906 révisions en 83 minutes, et tu retiens 91 % des cartes révisées (87 % la semaine d'avant) : ta meilleure semaine récente. 447 mots acquis, soit 106 de plus en une semaine : ton programme C1 en demande 165 à cette date, tu as beaucoup d'avance. (Correction : les 690 mots sont l'objectif de fin avril, pas de fin janvier comme je l'avais écrit la semaine dernière.) 50 jours de série, bravo.",
-    "Nouvelles cartes : 69 seulement (121 la semaine d'avant), à cause d'un bug qui en bloquait beaucoup, corrigé cette nuit. Tu peux reprendre 20 par jour.",
-    "Espagnol et conjugaison : aucune révision cette semaine, et 149 cartes sont en retard (36 en lingala). Reprends avec 10 minutes par jour ; la conjugaison ne te demande plus que deux temps à la fois, présent et prétérit.",
-    "Les plus ratés (Encore) : dial (14 fois), slim jim (10), come apart (8), rampant (7), turmoil (6). Dial = la molette ou composer un numéro ; rampant = qui sévit partout, rien à voir avec ramper. S'ils rebloquent, ils font une pause et reviennent avec une autre phrase.",
-    "Oral : aucun rapport cette semaine, alors que ton programme prévoit 10 minutes de conversation par jour pendant les fêtes. Côté mots tu es en avance, c'est donc l'oral qui te fera le plus progresser : commence par la partie orale du test de niveau. Nouveau : 17 mots en 2 unités (jardins et docks de GTA VI, griffes et serpents), l'histoire « Python in the Backyard », et les cartes de grammaire dans Réviser (4 nouvelles par jour)."
+    "Anglais : 950 révisions en 112 minutes, et tu retiens 88 % des cartes révisées (89 % la semaine d'avant) : c'est stable. 512 mots acquis, soit 65 de plus en une semaine, alors que ton programme C1 en demande 180 à cette date. 90 nouvelles cartes (contre 69) et 60 jours de série : belle fin d'année.",
+    "Espagnol : 33 révisions seulement, 69 % retenues, et 200 cartes en retard (38 en lingala). Aucune conjugaison. Plus le retard dure, plus tu oublies : 15 cartes d'espagnol par jour suffisent pour commencer à le résorber.",
+    "Les plus ratés (Encore) : sashay (5 fois), puis alleviate, thorough, sanguine, obfuscate et conspicuous (4 fois chacun), qui viennent tous les cinq de ton test de niveau. Repères : thorough = à fond, minutieux ; sanguine = optimiste ; conspicuous = qui saute aux yeux. Ils ont maintenant une deuxième phrase.",
+    "Grammaire : 72 révisions, 74 % retenues. Ce qui résiste : les questions indirectes (I don't know where HE IS, pas where is he) et used to. Nouvelle règle cette semaine : « ça fait deux ans que je ne… pas », l'erreur qui revient dans 4 de tes rapports de décembre.",
+    "Oral : le rapport du 28/12 est toujours B2, avec de vrais progrès : plus de deux minutes d'affilée, aucun mot français, Z final tenu. À corriger : take a test (pass = réussir), it's been two years since I saw him, et I started last month (pas I have started). Nouveau : 29 mots en 4 unités, l'histoire « The Thrift Store Case » et 11 deuxièmes phrases."
   ]
 };
 
